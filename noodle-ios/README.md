@@ -71,7 +71,7 @@ Set up in Xcode on the owner's Mac for the TestFlight builds, now in the repo so
 - `NoodleWeb/Noodle.entitlements`: Associated Domains, `applinks:noodle-takes.cracked.workers.dev` (song links open in the app).
 - Build settings: the owner's Apple team, iPhone only (`TARGETED_DEVICE_FAMILY = 1`; no iPad, Mac or Vision Pro).
 If Xcode changes the project file again (a new build number, a capability), commit it on a branch and push it before pulling, as was done
-here, so a pull never has to throw it away.
+here, so a pull never has to throw it away. The owner's copy-paste steps for this and for a build: `BUILD.md`.
 
 ### TestFlight
 1. https://appstoreconnect.apple.com → Apps → **+** → New App: platform iOS, name (e.g. "Noodle: Hum to Music" if "Noodle" is taken), the bundle ID from step 1, any SKU.
