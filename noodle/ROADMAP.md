@@ -182,6 +182,7 @@ Draft copy is in `noodle-ios/APP_STORE_LISTING.md`.
 - [x] Pads sound the same live as the part they make (owner, 28 Nov; see `PADS.md`).
 - [x] Play pad sweep kept as a curve and played back (owner, 28 Nov); the rule for every future pad setting is in `PADS.md`.
 - [x] Sound late after switching apps on the pad screen or while playing: the delay check now runs everywhere (owner, 28 Nov).
+- [ ] Pick the sound (and maybe Lead / Bass) on the Play pad screen (owner, 28 Nov; `PADS.md`, questions open). Batch.
 - [ ] Edit pad curves (automation) in the timeline or note editor, Pro only (owner, 28 Nov; `PADS.md`). Not started.
 - [x] Livelier rhythms (syncopation, pushes, genre grooves) in everything Noodle writes (round 29: GROOVES; chorus comping and bass syncopated, bass can lock to the kick).
 - [x] Finish song: the song's real length, its sections (marked or worked out), each filled for its role; no filling empty bars (round 29).

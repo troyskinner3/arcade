@@ -34,9 +34,16 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
   timeline or note editor is wanted, as an advanced setting for Noodle Pro only. Not built yet (ROADMAP).
 
 ## Open questions
-- None open.
+Pick a sound on the pad screen (owner, 28 Nov; batch, not built yet). Questions sent to the owner:
+1. Changing the sound on the pad changes it for the whole track (all its parts), as the track's Sound setting does? (Claude: yes, one sound per track)
+2. The Play pad works on Lead and Bass only. Switching between them on the pad: change this track's instrument, or record the take into another track of that instrument (made if needed)?
+3. Pro sounds in the list: try them on the pad with the usual Pro badge, and Noodle Pro needed to keep the take? (Claude: yes, same as everywhere)
+4. Where: an outlined dropdown at the top, under the track name (the bottom holds Record and Stop)? Small ‹ › arrows beside it to flip through sounds without opening the list?
+5. During the count-in and the take, the sound is locked (a part has one sound); change it before recording or after? (Claude: yes)
 
 ## Feedback log
+- 28 Nov: change the sound from the Play pad screen with a dropdown (top or bottom, per STYLE.md), and maybe the instrument too, only
+  instruments the Play pad records into (Lead, Bass). Batch; questions above.
 - 28 Nov: the Play pad sweep is kept and plays back (above). After switching apps, the Play pad's sound came about a second late until
   the pad was closed: the audio's delay check now runs on every screen and while playing (see `eval/README.md`, round 31).
 - 28 Nov: the pads made no sound the first time a track was armed with the Play pad (fixed 27 Nov with the silent-after-Pause fix,
