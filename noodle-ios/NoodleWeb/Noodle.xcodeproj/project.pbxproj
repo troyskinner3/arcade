@@ -14,6 +14,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		9390DD0430AEA5E600D10EED /* Noodle-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Noodle-Info.plist"; sourceTree = "<group>"; };
+		9390DD0530B25AC500D10EED /* Noodle.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Noodle.entitlements; sourceTree = "<group>"; };
 		A10000000000000000000001 /* NoodleWebApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoodleWebApp.swift; sourceTree = "<group>"; };
 		A10000000000000000000002 /* web */ = {isa = PBXFileReference; lastKnownFileType = folder; path = web; sourceTree = "<group>"; };
 		A10000000000000000000003 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -35,6 +37,8 @@
 		A10000000000000000000031 = {
 			isa = PBXGroup;
 			children = (
+				9390DD0530B25AC500D10EED /* Noodle.entitlements */,
+				9390DD0430AEA5E600D10EED /* Noodle-Info.plist */,
 				A10000000000000000000001 /* NoodleWebApp.swift */,
 				A10000000000000000000002 /* web */,
 				A10000000000000000000004 /* Assets.xcassets */,
@@ -172,10 +176,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Noodle.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 8MJRA77TV3;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Noodle-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Noodle;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Noodle uses Bluetooth to send what you play to music apps on your computer.";
@@ -191,9 +197,13 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = io.tuttii.Noodle;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -202,10 +212,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Noodle.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 8MJRA77TV3;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Noodle-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Noodle;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Noodle uses Bluetooth to send what you play to music apps on your computer.";
@@ -221,9 +233,13 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = io.tuttii.Noodle;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
