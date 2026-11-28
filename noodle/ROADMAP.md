@@ -178,6 +178,7 @@ Draft copy is in `noodle-ios/APP_STORE_LISTING.md`.
 - [x] A short pluck at bar 1 when the song's last note rings past the end (first pass now clean; exports too).
 - [x] No sound from tapping notes or keys after Pause (fixed).
 - [x] Pads silent when opened while the song plays (owner, 28 Nov: the Play pad the first time); same fix, `padsound_test` checks every pad.
+- [x] The owner's Xcode setup (Info.plist with the link scheme and background audio, Associated Domains, team, iPhone only) is in the repo (28 Nov; `noodle-ios/README.md`).
 - [x] Pads sound the same live as the part they make (owner, 28 Nov; see `PADS.md`).
 - [x] Play pad sweep kept as a curve and played back (owner, 28 Nov); the rule for every future pad setting is in `PADS.md`.
 - [x] Sound late after switching apps on the pad screen or while playing: the delay check now runs everywhere (owner, 28 Nov).
