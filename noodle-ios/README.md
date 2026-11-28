@@ -63,6 +63,16 @@ Songs shared by link live on the takes service (`noodle-api/`, `/s/<id>` is the 
 The rating prompt uses Apple's own `requestReview` after a song is shared (at most once every 120 days from Noodle; Apple shows it at most
 3 times a year). Nothing to set up.
 
+### Project settings from the owner's Mac (28 Nov)
+Set up in Xcode on the owner's Mac for the TestFlight builds, now in the repo so pulls don't clash with them:
+- `NoodleWeb/Noodle-Info.plist`: the `noodleapp://` link scheme (opens songs from links) and background audio (`UIBackgroundModes`
+  audio). Xcode merges it with the generated Info.plist (`GENERATE_INFOPLIST_FILE` stays on; the microphone and Bluetooth texts are set
+  in the build settings).
+- `NoodleWeb/Noodle.entitlements`: Associated Domains, `applinks:noodle-takes.cracked.workers.dev` (song links open in the app).
+- Build settings: the owner's Apple team, iPhone only (`TARGETED_DEVICE_FAMILY = 1`; no iPad, Mac or Vision Pro).
+If Xcode changes the project file again (a new build number, a capability), commit it on a branch and push it before pulling, as was done
+here, so a pull never has to throw it away.
+
 ### TestFlight
 1. https://appstoreconnect.apple.com → Apps → **+** → New App: platform iOS, name (e.g. "Noodle: Hum to Music" if "Noodle" is taken), the bundle ID from step 1, any SKU.
 2. Xcode: destination **Any iOS Device (arm64)** → Product → **Archive** → Distribute App → **App Store Connect** → Upload.
