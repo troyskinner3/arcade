@@ -182,6 +182,7 @@ Draft copy is in `noodle-ios/APP_STORE_LISTING.md`.
 - [x] Pads sound the same live as the part they make (owner, 28 Nov; see `PADS.md`).
 - [x] Play pad sweep kept as a curve and played back (owner, 28 Nov); the rule for every future pad setting is in `PADS.md`.
 - [x] Sound late after switching apps on the pad screen or while playing: the delay check now runs everywhere (owner, 28 Nov).
+- [ ] Glitchy, late sound after switching apps with the Drum pads open (owner, 29 Nov; `AUDIO.md`, fix proposed, questions open).
 - [ ] Open hat in the kit and recognized when beatboxing (owner, 29 Nov; `KIT.md`, agreed). Batch. **Owner:** record a beatbox take (closed hat, open hat, crash) with Share my takes on.
 - [ ] More percussion with beatbox sounds ("ding" bell and others) (owner, 29 Nov; `KIT.md`, questions open). Batch.
 - [ ] Instrument and Sound dropdowns (with ‹ › for sound) on the pad screen, as the track's header menu (owner, 28 Nov; `PADS.md`). Batch.
