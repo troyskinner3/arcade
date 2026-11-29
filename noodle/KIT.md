@@ -29,3 +29,24 @@ Owner: more percussion for the pads, the drum editor and beatboxing, with noises
 3. In every kit by default, or added from a list in Your kit? (Claude: from a list; the default kit stays at the six main drums)
 4. Free or Pro? (Claude: main kit free, extra percussion Pro, like extra instrument sounds)
 5. The reader listens for them only once they're in your kit (Claude), or always?
+
+### Owner's answers (29 Nov)
+1. All of them in the drum editor and beatboxing; worried about crowded pads. (The Drum pads already show at most 8: the kit's first 8.)
+2. A "ding" plays the song's key's root note; the octave sung picks which sound.
+3. The pads and the editor can differ; maybe 8 pads at most.
+4. Some percussion Pro; Claude to suggest.
+5. The reader listens only for drums in the kit, but the kit should hold many drums.
+
+### Proposal and follow-up questions (29 Nov)
+- Pads: two sets of 8 (Drums: the main kit; Percussion: the next 8), an outlined switch at the top, locked during a take; layer both
+  with Add more. The editor and reader use the whole kit.
+- Kit up to 24 drums (`MAX_SLOTS` 12 now).
+- Ding: the song's root note; the octave sung picks triangle (high), bell (middle) or agogo (low).
+- Free: main 6 (kick, snare, clap, hat, open hat, crash), rimshot, three toms, shaker, tambourine, cowbell, ride, triangle. Pro: bongo,
+  claves, agogo, bell, chimes, conga, woodblock, finger snap, 808 boom, laser zap (tried like Pro sounds, Pro to keep the part).
+1. Two sets of 8 pads with a switch, or choose which 8 get pads?
+2. The ding reading above right?
+3. Kit up to 24?
+4. The Free / Pro split above?
+5. New songs start with the main 6 (rest added from a list in Your kit), or with more?
+
