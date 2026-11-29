@@ -26,4 +26,8 @@
 - **Merge to `main` after every round of updates** (owner's standing instruction): once `bash noodle/eval/run.sh` ends ALL PASS, commit,
   push the working branch, open a pull request and merge it, so the next TestFlight build has the changes. No need to ask each time.
 - Privacy: `noodle-ios/NoodleWeb/PrivacyInfo.xcprivacy`, `noodle/privacy/` and `noodle-ios/APP_STORE_PRIVACY.md` must match whatever Noodle sends.
+- **Code layout** (owner agreed, 29 Nov): `noodle/js/`, `noodle/app.css`, `noodle/sw.js` and `noodle-api/src/` are formatted with Prettier
+  (`.prettierrc.json`: 140 columns, single quotes, key quotes kept). Write new code in that layout; never pack code back into long lines.
+  To reformat a file you changed: `npx prettier@3.3.3 --write <file>` (no dependency in the repo). `noodle/index.html` is left as it is:
+  the app reads some elements' children by position (`lastChild`), so reformatting its HTML could change behaviour.
 - Tests: `bash noodle/eval/run.sh` must end ALL PASS before committing Noodle changes. The evaluation log is `noodle/eval/README.md` (every round).
