@@ -25,3 +25,48 @@ dataset = "noodle_events"
 # e.g. noodle@tuttii.io) and REPORT_TO (the verified address) under Settings → Variables. Without it, reports still show in GET /v1/admin/reports.
 # [[send_email]]
 # name = "REPORT_MAIL"
+
+# The Ledger (src/ledger.js): one Durable Object for the shared daily counters, invites and the Pro code pool, so they count exactly.
+# SQLite-backed (the only kind on the Free plan: 100,000 requests and 100,000 rows written a day). The migration creates the class once.
+[[durable_objects.bindings]]
+name = "LEDGER"
+class_name = "Ledger"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Ledger"]
+
+# Rate limits a minute, per Cloudflare location (approximate). Keys are hashed in the code. Keep the numbers in step with RATE in
+# src/index.js (the in-memory fallback). If Cloudflare refuses these bindings, the deploy workflow deploys without them.
+[[ratelimits]]
+name = "RL_ADDR_WRITE"
+namespace_id = "2101"
+  [ratelimits.simple]
+  limit = 300
+  period = 60
+
+[[ratelimits]]
+name = "RL_ADDR_READ"
+namespace_id = "2102"
+  [ratelimits.simple]
+  limit = 1200
+  period = 60
+
+[[ratelimits]]
+name = "RL_INSTALL_WRITE"
+namespace_id = "2103"
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
+# Files on R2 (take audio, song files, previews): the deploy workflow adds this binding when the bucket noodle-files exists
+# (R2 has to be turned on for the account first), and sets its lifecycle rules (takes/ 365 days, songs/ 730 days).
+# [[r2_buckets]]
+# binding = "FILES"
+# bucket_name = "noodle-files"
+
+# Custom domain for song and invite links (domain still to be decided, e.g. tuttii.app; it must be on this Cloudflare account).
+# Uncomment with the domain, and set the variable LINK_ORIGIN to https://<domain> so new links use it. workers.dev links keep working.
+# [[routes]]
+# pattern = "tuttii.app"
+# custom_domain = true

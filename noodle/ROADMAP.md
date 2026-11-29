@@ -101,9 +101,10 @@ Draft copy is in `noodle-ios/APP_STORE_LISTING.md`.
         Text if missing. Don't add `DC_ENV` (TestFlight and the App Store don't use it).
   3. Same page: check `ADMIN_KEY` is long and random (32+ characters). If you replace it, tell Claude (its sessions use it too).
   4. Deploy: tell Claude, or https://github.com/Persnickety-Games/fantasy-lab/actions/workflows/noodle-takes.yml → Run workflow.
-     Afterwards: tell the app session so it turns the `finish_song` event back on.
-  5. Narrow the Cloudflare API token (My Profile → API Tokens) to Workers Scripts Edit and Workers KV Storage Edit on this account only
-     (it also controls Fan to See).
+     Afterwards: Claude runs `POST /v1/admin/ledger-import` once (moves invites and Pro codes into the Ledger) and checks
+     `GET /v1/admin/ledger`; tell the app session so it turns the `finish_song` event back on and switches takes to the `X-Owner` header.
+  5. Narrow the Cloudflare API token (My Profile → API Tokens) to Workers Scripts Edit, Workers KV Storage Edit and Workers R2 Storage
+     Edit on this account only (it also controls Fan to See; R2 is needed once files move there).
 - [x] **Owner** decided (25 Nov): takes are kept 1 year (was 3; privacy policy updated). Watch storage with `GET /v1/admin/usage`
   and move to R2 (10 GB free, needs a card; set billing alerts) when it passes about 70% of the free 1 GB.
 - [x] Daily storage alert: `.github/workflows/noodle-health.yml` reads `GET /v1/admin/usage` once a day and fails (emails you) above 700 MB
@@ -137,8 +138,11 @@ Draft copy is in `noodle-ios/APP_STORE_LISTING.md`.
       reports stop being stored after 10, Pro codes marked when handed out (no double handout), `GET /v1/admin/usage` storage meter.
 
 - [ ] **Launch blockers from the architecture review** (owner agreed 29 Nov; details in `ARCHITECTURE_REVIEW.md`):
-  - [ ] Real rate limiting (Cloudflare's rate limiting binding), per install as well as per address, so one script can't use up a day's budgets.
-  - [ ] Install ID sent as a header (`X-Owner`) and stored hashed for takes, like song links, not in the web address.
+  - [x] Real rate limiting (Cloudflare's rate limiting binding), per install as well as per address, so one script can't use up a day's budgets.
+        Done in the takes service 29 Nov (300 writes / 1,200 reads a minute per address, 60 writes per install; live after the deploy).
+  - [~] Install ID sent as a header (`X-Owner`) and stored hashed for takes, like song links, not in the web address. Server side done
+        29 Nov: accepts `X-Owner` (`PUT /v1/takes/:take/meta|audio`, `DELETE /v1/takes/:take`, `DELETE /v1/installs`) as well as the old
+        addresses, and stores takes under the hash either way. **App session:** switch once the deploy is live.
   - [ ] Email sign-ups confirmed by email before use (the Kit item above).
   - [ ] Content Security Policy on the web app; check the unescaped `data-id` in `core.js`'s project list.
   - [ ] iPhone: the native bridge answers only Noodle's own pages in the main frame; links that leave Noodle open in Safari.
@@ -146,10 +150,13 @@ Draft copy is in `noodle-ios/APP_STORE_LISTING.md`.
   throttling caused by the plan. Cloudflare's spending limit covers only Workers requests and CPU, not KV or R2 storage, so the service's own
   daily budgets are the real cap. Plan in `ARCHITECTURE_REVIEW.md` ("Capacity plan"). Steps:
   - [ ] **Owner:** subscribe to Workers Paid, set a Workers spending limit and a budget alert of about $50 a month (agreed 29 Nov; if it is reached, decide from actual sales whether to continue).
-  - [ ] Take audio, song files and previews on R2; the shared daily counters, invites and the Pro code pool in a Durable Object or D1
-        (KV allows about one write a second per key and can be up to about 60 s behind in other locations).
-  - [ ] Daily budgets raised to about 10 times the expected day, set from Worker variables; health checks and the usage meter updated for R2.
-  - [ ] Custom domain for song and invite links (before links are shared widely); the `workers.dev` address keeps working for old links.
+  - [x] Take audio, song files and previews on R2 (29 Nov: used as soon as R2 is on for the account; the deploy creates the bucket and
+        its lifecycle rules); the shared daily counters, invites and the Pro code pool in a Durable Object, the Ledger (`noodle-api/src/ledger.js`).
+        **Owner:** turn on R2 (Cloudflare → R2) once on Workers Paid, and allow the token Workers R2 Storage: Edit (step 5 above).
+  - [x] Daily budgets set from Worker variables (29 Nov), defaulting to about 10 times the expected day once files are on R2 (list in
+        `noodle-api/README.md`); the health check watches KV storage and the Ledger, and the usage meter shows R2 separately.
+  - [~] Custom domain for song and invite links (before links are shared widely); the `workers.dev` address keeps working for old links.
+        Server side ready 29 Nov (`LINK_ORIGIN` variable, a `[[routes]]` block to uncomment in `wrangler.toml`).
         **Owner:** pick the domain (probably `Tuttii.app` or a variant; `tuttii.io` isn't on Cloudflare) and add it to the Cloudflare account.
 
 ## 8. Quality

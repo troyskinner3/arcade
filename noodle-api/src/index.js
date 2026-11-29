@@ -3,16 +3,18 @@
 // No accounts: each install has a random id that only that phone knows; it can add, update and delete its own takes.
 // Nothing here stores IP addresses or anything that identifies a person.
 //
-//   PUT    /v1/takes/:install/:take/audio   body = WAV bytes
-//   PUT    /v1/takes/:install/:take/meta    body = JSON (must carry consent: {v, age13: true})
-//   DELETE /v1/takes/:install/:take         delete one take
-//   DELETE /v1/installs/:install            delete everything this install shared
+//   PUT    /v1/takes/:take/audio            body = WAV bytes; header X-Owner = the install id
+//   PUT    /v1/takes/:take/meta             body = JSON (must carry consent: {v, age13: true}); X-Owner
+//   DELETE /v1/takes/:take                  delete one take; X-Owner
+//   DELETE /v1/installs                     delete everything this install shared; X-Owner
+//   Older builds put the install id in the address instead (/v1/takes/:install/:take/..., DELETE /v1/installs/:install): still
+//   accepted. Either way takes are stored under the install id's hash (takes/<sha256>/<take>/), so both reach the same takes.
 //   PUT    /v1/signups                      body = {email, consent: {v, text}}  optional email list (news), separate from sharing takes
 //   DELETE /v1/signups                      body = {email}                      take that email off the list
 // Shared takes are kept for 1 year at most (KEEP_DAYS), counted from when the take first arrived; storage removes them on its own.
 // (Takes shared before 25 Nov 2026 were stored for 3 years; one edited after its year is up is deleted instead: 410.)
 //   PUT    /v1/errors                       body = {msg, stack, build, app, where}  an anonymous error report (no recordings, no song content)
-//                                           stored once per distinct error per day, kept 90 days, at most MAX_ERRORS_PER_DAY a day
+//                                           stored once per distinct error per day, kept 90 days, at most ERRORS_PER_DAY a day
 //   POST   /v1/events                       body = {app, build, plan, id, ev: [{e, p, v, d}]}  usage counts (no song content); id = the phone's
 //                                           random usage-stats ID (not its takes/links/invites ID), so one phone's path can be followed
 //                                           e = an event name from EVENTS, p = a short label (a part type, a sound), v = a number,
@@ -41,22 +43,27 @@
 //   GET    /v1/admin/reports                owner only: reported songs (title, reports, reasons, hidden), newest first; emailed too with REPORT_MAIL
 //   DELETE /v1/admin/songs/:id              owner only: take a song down;   PUT /v1/admin/songs/:id/restore  put a hidden one back
 //   GET/PUT /v1/admin/stats-exclude          owner only: usage-stats IDs left out of the stats (the owner's own phones), body = [ids]
-//   GET    /v1/admin/usage                  owner only: how much is stored, by kind, against the free plan's 1 GB
+//   GET    /v1/admin/usage                  owner only: how much is stored, by kind: KV (records) and files (R2, or KV without it)
+//   GET    /v1/admin/ledger                 owner only: today's counters, invites and Pro codes left, and the limits in use
+//   POST   /v1/admin/ledger-import          owner only, once: copies invites and Pro codes kept in KV (before the Ledger) into it
 //   GET    /v1/admin/stats?days=30          owner only: usage counts from Analytics Engine (needs the ANALYTICS_TOKEN secret,
 //                                           a Cloudflare token with Account Analytics: Read; CF_ACCOUNT_ID in wrangler.toml)
+// Storage: small JSON records in KV (TAKES_KV). Audio, song files and previews in R2 when the FILES bucket is bound (deploys add it
+// when the bucket exists), otherwise in KV too. Shared counters, invites and the Pro code pool in the Ledger (src/ledger.js), a
+// Durable Object, so they are exact under load. Links use LINK_ORIGIN (e.g. https://tuttii.app) once a custom domain is set.
+// Rate limits: Cloudflare's rate limiting bindings (wrangler.toml), per address and per install; in memory where they are missing.
+import { Ledger, memoryLedger } from './ledger.js';
+export { Ledger };
+
 const ORIGINS = ['noodle://app', 'https://troyskinner3.github.io'];
 const KEEP_DAYS = 365,
-  MAX_SIGNUPS_PER_DAY = 400,
-  ERROR_DAYS = 90,
-  MAX_ERRORS_PER_DAY = 150;
+  ERROR_DAYS = 90;
 const MAX_AUDIO = 3 * 1024 * 1024,
-  MAX_META = 256 * 1024,
-  MAX_TAKES_PER_DAY = 300;
+  MAX_META = 256 * 1024;
 const ID = /^[A-Za-z0-9_-]{22,64}$/,
   TAKE = /^[A-Za-z0-9_-]{6,96}$/;
 const INVITE = /^[A-Z2-9]{6}$/,
-  INVITES_FOR_PRO = 3,
-  REWARDS_PER_DAY = 25;
+  INVITES_FOR_PRO = 3;
 const EVENTS = new Set([
   'first_open',
   'first_take',
@@ -85,57 +92,83 @@ const SONG = /^[A-Za-z0-9_-]{10,32}$/,
   SONG_DAYS = 2 * 365,
   MAX_SONG = 8 * 1024 * 1024,
   MAX_PREVIEW = 1536 * 1024,
-  MAX_SONGS_PER_DAY = 250,
   REPORTS_TO_HIDE = 1; // hidden on the first report while the owner looks (owner, Nov 2026: Apple asks reports be acted on within 24 h)
-// Daily storage budgets for the whole service (all phones together), so no one can fill the free plan's 1 GB in a day.
+// Daily budgets for the whole service (all phones together): the real cap on what a day can cost, since Cloudflare's spending limit
+// doesn't cover storage. Each can be set with a Worker variable of the same name (Settings → Variables), without a code change.
+// Defaults: small while files are in KV (free plan, 1 GB); about 10 times the expected launch day once files are on R2.
 // New song links count their file plus room for the preview (a 30 s preview is about 1.3 MB); takes count their audio.
-const MB = 1024 * 1024,
-  SONG_BYTES_PER_DAY = 150 * MB,
-  AUDIO_BYTES_PER_DAY = 150 * MB;
+const MB = 1024 * 1024;
+const LIMITS = {
+  AUDIO_MB_PER_DAY: [150, 15000],
+  SONG_MB_PER_DAY: [150, 3000],
+  SONGS_PER_DAY: [250, 2500],
+  SIGNUPS_PER_DAY: [400, 5000],
+  TAKES_PER_INSTALL_PER_DAY: [300, 300],
+  REWARDS_PER_DAY: [25, 25],
+  ERRORS_PER_DAY: [150, 500],
+};
+function limits(env) {
+  const out = {},
+    r2 = !!env.FILES;
+  for (const [k, [kv, onR2]] of Object.entries(LIMITS)) {
+    const v = Number(env[k]);
+    out[k] = Number.isFinite(v) && v > 0 ? v : r2 ? onR2 : kv;
+  }
+  return out;
+}
 const sha = async (t) =>
   [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))]
     .map((x) => x.toString(16).padStart(2, '0'))
     .join('');
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-// A light brake on floods: at most RATE writes and READ_RATE reads a minute from one address, counted in this worker's memory only
-// (nothing about the address is stored). It is best-effort (each worker instance counts on its own); the free plan's daily limits are the hard stop.
-const RATE = 40,
-  READ_RATE = 240,
-  hits = new Map();
-function tooFast(req, kind = 'w') {
-  const ip = req.headers.get('CF-Connecting-IP') || '';
-  if (!ip) return false;
-  const now = Date.now(),
-    win = Math.floor(now / 60000),
-    k = kind + '|' + ip + '|' + win,
-    n = (hits.get(k) || 0) + 1;
-  hits.set(k, n);
-  if (hits.size > 5000)
-    for (const key of hits.keys()) {
-      if (!key.endsWith('|' + win)) hits.delete(key);
+// Rate limits a minute (per Cloudflare location, approximate). Many phones can share one address (mobile networks, a school), so the
+// per-address limits are generous and the per-install limit is the tight one. Keys are hashed: no address or install id is sent as is.
+// The binding limits live in wrangler.toml ([[ratelimits]]); RATE here is the same numbers for the in-memory fallback.
+const RATE = { RL_ADDR_WRITE: 300, RL_ADDR_READ: 1200, RL_INSTALL_WRITE: 60 },
+  hitMaps = new WeakMap(); // the in-memory fallback, one per store (like the Ledger), so tests don't share counts
+async function allowed(env, binding, key) {
+  const k = (await sha(binding + '|' + key)).slice(0, 32);
+  if (env[binding]) {
+    try {
+      return (await env[binding].limit({ key: k })).success;
+    } catch {
+      return true; // the limiter itself failing never blocks people
     }
-  return n > (kind === 'w' ? RATE : READ_RATE);
+  }
+  const sk = env.TAKES || env.TAKES_KV || env;
+  if (!hitMaps.has(sk)) hitMaps.set(sk, new Map());
+  const hits = hitMaps.get(sk),
+    win = Math.floor(Date.now() / 60000),
+    mk = k + '|' + win,
+    n = (hits.get(mk) || 0) + 1;
+  hits.set(mk, n);
+  if (hits.size > 5000) for (const x of hits.keys()) if (!x.endsWith('|' + win)) hits.delete(x);
+  return n <= RATE[binding];
 }
-// one shared counter a day ({n, bytes}); false when adding this would go over. One storage write per call.
-async function dayBudget(bucket, name, bytes, maxN, maxBytes) {
-  const day = new Date().toISOString().slice(0, 10),
-    k = `quota/${name}/${day}.json`,
-    cur = await bucket.get(k),
-    c = cur ? await cur.json() : {};
-  const n = c.n || 0,
-    b = c.bytes || 0;
-  if ((maxN && n >= maxN) || b + bytes > maxBytes) return false;
-  await bucket.put(k, JSON.stringify({ n: n + 1, bytes: b + bytes }), { expiresAt: Date.now() + 3 * 864e5 });
-  return true;
+async function tooFast(req, env, write, install) {
+  const ip = req.headers.get('CF-Connecting-IP') || '';
+  if (ip && !(await allowed(env, write ? 'RL_ADDR_WRITE' : 'RL_ADDR_READ', ip))) return true;
+  return !!(write && install && !(await allowed(env, 'RL_INSTALL_WRITE', install)));
 }
-// error reports a day, counted in memory (best-effort, per worker instance), so a crash loop can't use up the free plan's daily writes
-const errDays = new Map();
-function errorsToday(day) {
-  const n = (errDays.get(day) || 0) + 1;
-  errDays.clear();
-  errDays.set(day, n);
-  return n;
+// The Ledger (src/ledger.js): one Durable Object for everything shared that must count exactly.
+// Without the binding (local testing, unit tests): one in-memory Ledger per store, so each test starts empty.
+const memLedgers = new WeakMap();
+function memFor(env) {
+  const k = env.TAKES || env.TAKES_KV || env;
+  if (!memLedgers.has(k)) memLedgers.set(k, memoryLedger());
+  return memLedgers.get(k);
+}
+async function ledger(env, op, args) {
+  const ns = env.LEDGER || memFor(env),
+    stub = ns.get(ns.idFromName('main'));
+  const r = await stub.fetch('https://ledger/' + op, { method: 'POST', body: JSON.stringify(args) });
+  if (!r.ok) throw new Error('ledger ' + op + ' ' + r.status);
+  return r.json();
+}
+const today = () => new Date().toISOString().slice(0, 10);
+async function dayBudget(env, name, bytes, maxN, maxBytes) {
+  return (await ledger(env, 'budget', { day: today(), name, bytes, maxN, maxBytes })).ok;
 }
 function cors(req) {
   const o = req.headers.get('Origin') || '';
@@ -158,8 +191,7 @@ async function readLimited(req, max) {
   const buf = await req.arrayBuffer();
   return buf.byteLength > max ? null : buf;
 }
-// Storage: Cloudflare KV on the free plan (no card; when a daily or size limit is reached, writes are refused instead of billed).
-// The same four calls also fit an R2 bucket, if this ever outgrows KV: bind one as TAKES and it is used instead.
+// Records: Cloudflare KV (TAKES_KV). The same five calls also fit an R2 bucket: the unit tests bind one in memory as TAKES.
 function store(env) {
   if (env.TAKES) return env.TAKES;
   const kv = env.TAKES_KV;
@@ -202,6 +234,33 @@ function store(env) {
     },
   };
 }
+// Files (take audio, song files, previews): the R2 bucket FILES when it is bound, else the records store. R2 has no per-file expiry:
+// lifecycle rules on the bucket delete takes/ after 365 days and songs/ after 730 (the deploy sets them). Files stored in KV before
+// R2 was turned on are still read from there, and deleting removes both copies.
+const isFile = (k) => /\/(audio\.wav|song\.json|preview\.wav)$/.test(k);
+function files(env, B) {
+  if (!env.FILES) return B;
+  const R = env.FILES;
+  return {
+    r2: true,
+    async put(k, v, o) {
+      await R.put(k, v, o && o.httpMetadata ? { httpMetadata: o.httpMetadata } : {});
+    },
+    async get(k) {
+      return (await R.get(k)) || (await B.get(k));
+    },
+    async head(k) {
+      return (await R.head(k)) || (await B.head(k));
+    },
+    async delete(ks) {
+      await R.delete([].concat(ks));
+      await B.delete(ks);
+    },
+    async list(o) {
+      return R.list(o);
+    },
+  };
+}
 // Only the WAV the app writes: a plain 44-byte header, 16-bit mono PCM, sizes that match the file. Anything else is refused.
 function isWav(buf) {
   if (buf.byteLength < 44) return false;
@@ -236,7 +295,7 @@ function mailsToday() {
   mailDays.set(day, n);
   return n;
 }
-async function reportMail(env, rep, url) {
+async function reportMail(env, rep, origin) {
   if (!env.REPORT_MAIL || !env.REPORT_FROM || !env.REPORT_TO) return;
   try {
     const { EmailMessage } = await import('cloudflare:email'),
@@ -248,10 +307,10 @@ async function reportMail(env, rep, url) {
     const body = [
       `“${clean(rep.title || 'Untitled')}” has ${rep.reports} report${rep.reports === 1 ? '' : 's'}${rep.hidden ? ' and is no longer shown to anyone' : ''}.`,
       `Reasons: ${rep.reasons.map(clean).join(', ') || 'none given'}`,
-      `Listen: ${url.origin}/s/${rep.id}`,
+      `Listen: ${origin}/s/${rep.id}`,
       '',
-      `Take it down: DELETE ${url.origin}/v1/admin/songs/${rep.id}`,
-      `Put it back: PUT ${url.origin}/v1/admin/songs/${rep.id}/restore`,
+      `Take it down: DELETE ${origin}/v1/admin/songs/${rep.id}`,
+      `Put it back: PUT ${origin}/v1/admin/songs/${rep.id}/restore`,
       `(both with the admin key)`,
     ].join('\r\n');
     const raw = [
@@ -270,6 +329,9 @@ async function reportMail(env, rep, url) {
     /* email is a convenience: the report is already stored */
   }
 }
+async function deleteAll(B, F, prefix) {
+  return (await deletePrefix(B, prefix)) + (F !== B ? await deletePrefix(F, prefix) : 0);
+}
 async function deletePrefix(bucket, prefix) {
   let cursor,
     n = 0;
@@ -283,19 +345,6 @@ async function deletePrefix(bucket, prefix) {
   } while (cursor);
   return n;
 }
-// a simple daily cap per install, so one phone can't fill the bucket
-async function underDailyCap(bucket, install, take) {
-  const day = new Date().toISOString().slice(0, 10),
-    key = `quota/${install}/${day}.json`;
-  const cur = await bucket.get(key);
-  const seen = cur ? await cur.json() : [];
-  if (seen.includes(take)) return true;
-  if (seen.length >= MAX_TAKES_PER_DAY) return false;
-  seen.push(take);
-  await bucket.put(key, JSON.stringify(seen), { expiresAt: Date.now() + 3 * 864e5 });
-  return true;
-}
-
 // Usage counts for the owner's dashboard, read with Analytics Engine's SQL API. SUM(_sample_interval) counts events even when
 // Cloudflare samples at high volume. Four small queries: totals by event and label, events a day, opens by days since first open, app and plan.
 async function usageStats(env, daysArg, exclude = []) {
@@ -367,7 +416,10 @@ async function handle(req, env) {
   {
     const url = new URL(req.url),
       p = url.pathname.split('/').filter(Boolean),
-      B = store(env);
+      B = store(env),
+      F = files(env, B),
+      L = limits(env),
+      origin = env.LINK_ORIGIN || url.origin; // song and invite links: the custom domain once it is set
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
     if (p[0] === '.well-known' && p[1] === 'apple-app-site-association')
       return new Response(
@@ -376,10 +428,13 @@ async function handle(req, env) {
         }),
         { headers: { 'Content-Type': 'application/json' } },
       );
-    // writes (and the invite-code call, which makes a record the first time) count against RATE; everything else against READ_RATE
+    // writes (and the invite-code call, which makes a record the first time) count as writes; the install is the X-Owner header,
+    // or the install id in the address for older builds' takes
     const writes =
       req.method === 'PUT' || req.method === 'DELETE' || req.method === 'POST' || (p[0] === 'v1' && p[1] === 'invites' && p[2] === 'mine');
-    if (tooFast(req, writes ? 'w' : 'r')) return json(req, 429, { error: 'slow down' });
+    const install =
+      req.headers.get('X-Owner') || (p[0] === 'v1' && (p[1] === 'takes' || p[1] === 'installs') && ID.test(p[2] || '') ? p[2] : '');
+    if (await tooFast(req, env, writes, install)) return json(req, 429, { error: 'slow down' });
     if (p[0] === 's' && p.length === 2 && req.method === 'GET') return listenPage(req, env, B, p[1]);
     if (p[0] === 'i' && p.length === 2 && req.method === 'GET') return invitePage(req, env, p[1]);
     if (p[0] !== 'v1') return json(req, 404, { error: 'not found' });
@@ -389,65 +444,22 @@ async function handle(req, env) {
       if (!ID.test(owner)) return json(req, 403, { error: 'owner' });
       const oh = await sha(owner);
       if (p[2] === 'mine' && req.method === 'GET') {
-        const k = `invites/owners/${oh}.json`,
-          cur = await B.get(k);
-        let me = cur ? await cur.json() : null;
-        if (!me) {
-          let code;
-          for (let i = 0; i < 6; i++) {
-            const b = crypto.getRandomValues(new Uint8Array(6));
-            code = [...b].map((x) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x % 32]).join('');
-            if (!(await B.head(`invites/codes/${code}.json`))) break;
-          }
-          me = { code, joined: [], reward: null };
-          await B.put(`invites/codes/${code}.json`, JSON.stringify({ owner: oh }));
-          await B.put(k, JSON.stringify(me));
-        }
-        if (!me.reward && me.joined.length >= INVITES_FOR_PRO) {
-          // earned: hand out a code from the pool, if there is one today
-          const day = new Date().toISOString().slice(0, 10),
-            dk = `quota/rewards/${day}.json`,
-            dc = await B.get(dk),
-            n = dc ? (await dc.json()).n : 0,
-            pc = await B.get('rewards/pool.json'),
-            pool = pc ? await pc.json() : [];
-          // storage isn't transactional: two people earning at once could both take the first code. So each picks by its own id among the
-          // first few, skips codes already marked as given, and marks the one it takes.
-          const off = parseInt(oh.slice(0, 8), 16) % Math.max(1, Math.min(pool.length, 10)),
-            order = pool.map((_, i) => i);
-          order.unshift(...order.splice(off, 1)); // this phone's own pick among the first ten first, then the rest in order
-          let pick = -1;
-          for (const j of order) {
-            if (!(await B.head(`rewards/given/${pool[j]}.json`))) {
-              pick = j;
-              break;
-            }
-          }
-          if (pick < 0 && pool.length) await B.put('rewards/pool.json', '[]'); // every code left was already handed out
-          if (n < REWARDS_PER_DAY && pick >= 0) {
-            me.reward = pool.splice(pick, 1)[0];
-            await B.put(`rewards/given/${me.reward}.json`, JSON.stringify({ at: new Date().toISOString() }));
-            await B.put('rewards/pool.json', JSON.stringify(pool));
-            await B.put(dk, JSON.stringify({ n: n + 1 }), { expiresAt: Date.now() + 3 * 864e5 });
-            await B.put(k, JSON.stringify(me));
-          }
-        }
+        const me = await ledger(env, 'inviteMine', { oh, day: today(), need: INVITES_FOR_PRO, rewardsPerDay: L.REWARDS_PER_DAY });
         return json(req, 200, {
           code: me.code,
-          joined: me.joined.length,
+          joined: me.joined,
           need: INVITES_FOR_PRO,
           reward: me.reward,
-          url: `${url.origin}/i/${me.code}`,
+          url: `${origin}/i/${me.code}`,
         });
       }
       if (p.length === 4 && p[3] === 'join' && req.method === 'PUT') {
         const code = String(p[2] || '').toUpperCase();
         if (!INVITE.test(code)) return json(req, 400, { error: 'code' });
-        const c = await B.get(`invites/codes/${code}.json`);
-        if (!c) return json(req, 404, { error: 'no such code' });
-        const inviter = (await c.json()).owner;
-        if (inviter === oh) return json(req, 409, { error: 'own code' });
-        if (await B.head(`invites/joined/${oh}.json`)) return json(req, 200, { ok: true, already: true }); // a phone joins once, with one code
+        const look = await ledger(env, 'inviteLookup', { code, oh });
+        if (!look.owner) return json(req, 404, { error: 'no such code' });
+        if (look.owner === oh) return json(req, 409, { error: 'own code' });
+        if (look.joined) return json(req, 200, { ok: true, already: true }); // a phone joins once, with one code
         // without DeviceCheck anyone could invent friends and collect Pro codes, so joins wait (503: the app keeps the code and tries later)
         // until DC_KEY is set. INVITES_WITHOUT_DEVICECHECK = 1 is for local testing only.
         if (!env.DC_KEY && env.INVITES_WITHOUT_DEVICECHECK !== '1') return json(req, 503, { error: 'invites are not open yet' });
@@ -456,13 +468,9 @@ async function handle(req, env) {
           if (dc !== 'ok')
             return json(req, dc === 'used' ? 409 : 403, { error: dc === 'used' ? 'this iPhone already joined' : 'device check' });
         }
-        const k = `invites/owners/${inviter}.json`,
-          cur = await B.get(k),
-          me = cur ? await cur.json() : { code, joined: [], reward: null };
-        if (!me.joined.includes(oh)) me.joined.push(oh);
-        await B.put(k, JSON.stringify(me));
-        await B.put(`invites/joined/${oh}.json`, JSON.stringify({ code, at: new Date().toISOString() }));
-        return json(req, 200, { ok: true });
+        const r = await ledger(env, 'inviteJoin', { code, oh }); // checks again: two joins at once still count once
+        if (r.error) return json(req, r.error === 'own code' ? 409 : 404, { error: r.error });
+        return json(req, 200, r.already ? { ok: true, already: true } : { ok: true });
       }
       return json(req, 404, { error: 'not found' });
     }
@@ -478,7 +486,7 @@ async function handle(req, env) {
         isOwner = async () => meta && ID.test(owner) && meta.owner === (await sha(owner));
       if (req.method === 'GET') {
         if (!meta || meta.reports >= REPORTS_TO_HIDE) return json(req, 404, { error: 'not found' });
-        const o = await B.get(base + (part === 'preview' ? 'preview.wav' : 'song.json'));
+        const o = await F.get(base + (part === 'preview' ? 'preview.wav' : 'song.json'));
         if (!o) return json(req, 404, { error: 'not found' });
         return new Response(o.body, {
           headers: {
@@ -511,12 +519,12 @@ async function handle(req, env) {
           hidden: meta.reports >= REPORTS_TO_HIDE,
         });
         await B.put(REPORTS + id, JSON.stringify(rep), { expiresAt: Date.parse(meta.at) + SONG_DAYS * 864e5 });
-        if (!r0 && mailsToday() <= REPORT_MAILS_PER_DAY) await reportMail(env, rep, url); // the song's first report tells the owner straight away (REPORT_MAIL)
+        if (!r0 && mailsToday() <= REPORT_MAILS_PER_DAY) await reportMail(env, rep, origin); // the song's first report tells the owner straight away (REPORT_MAIL)
         return json(req, 200, { ok: true });
       }
       if (req.method === 'DELETE' && !part) {
         if (!(await isOwner())) return json(req, 403, { error: 'owner' });
-        return json(req, 200, { deleted: await deletePrefix(B, base) });
+        return json(req, 200, { deleted: await deleteAll(B, F, base) });
       }
       if (req.method !== 'PUT') return json(req, 405, { error: 'method' });
       if (!ID.test(owner)) return json(req, 403, { error: 'owner' });
@@ -526,7 +534,10 @@ async function handle(req, env) {
         const buf = await readLimited(req, MAX_PREVIEW);
         if (!buf) return json(req, 413, { error: 'too large' });
         if (!isWav(buf)) return json(req, 415, { error: 'wav only' });
-        await B.put(base + 'preview.wav', buf, { expiresAt: Date.parse(meta.at) + SONG_DAYS * 864e5 });
+        await F.put(base + 'preview.wav', buf, {
+          expiresAt: Date.parse(meta.at) + SONG_DAYS * 864e5,
+          httpMetadata: { contentType: 'audio/wav' },
+        });
         return json(req, 200, { ok: true });
       }
       if (part) return json(req, 404, { error: 'not found' });
@@ -540,11 +551,11 @@ async function handle(req, env) {
       }
       if (!f || f.noodle !== 'songs' || !Array.isArray(f.songs) || f.songs.length !== 1 || !f.songs[0].song)
         return json(req, 400, { error: 'song file' });
-      if (!meta && !(await dayBudget(B, 'songs', buf.byteLength + MAX_PREVIEW, MAX_SONGS_PER_DAY, SONG_BYTES_PER_DAY)))
+      if (!meta && !(await dayBudget(env, 'songs', buf.byteLength + MAX_PREVIEW, L.SONGS_PER_DAY, L.SONG_MB_PER_DAY * MB)))
         return json(req, 429, { error: 'daily limit' });
       const at = meta ? meta.at : new Date().toISOString(),
         exp = Date.parse(at) + SONG_DAYS * 864e5;
-      await B.put(base + 'song.json', buf, { expiresAt: exp });
+      await F.put(base + 'song.json', buf, { expiresAt: exp, httpMetadata: { contentType: 'application/json' } });
       await B.put(
         metaKey,
         JSON.stringify({
@@ -555,12 +566,13 @@ async function handle(req, env) {
         }),
         { expiresAt: exp },
       );
-      return json(req, 200, { ok: true, url: `${url.origin}/s/${id}` });
+      return json(req, 200, { ok: true, url: `${origin}/s/${id}` });
     }
 
     if (p[1] === 'admin') {
       const auth = req.headers.get('Authorization') || '';
-      if (!env.ADMIN_KEY || auth !== `Bearer ${env.ADMIN_KEY}`) return json(req, 401, { error: 'unauthorized' });
+      // compared as hashes, so the time taken doesn't hint at how much of a guess was right
+      if (!env.ADMIN_KEY || (await sha(auth)) !== (await sha(`Bearer ${env.ADMIN_KEY}`))) return json(req, 401, { error: 'unauthorized' });
       if (p[2] === 'stats-exclude' && req.method === 'PUT') {
         const buf = await readLimited(req, 16384);
         let ids;
@@ -583,19 +595,42 @@ async function handle(req, env) {
           return json(req, 400, { error: 'json' });
         }
         if (!Array.isArray(codes)) return json(req, 400, { error: 'list' });
-        const cur = await B.get('rewards/pool.json'),
-          pool = cur ? await cur.json() : [];
-        for (const c of codes)
-          if (typeof c === 'string' && /^[A-Z0-9]{6,32}$/.test(c) && !pool.includes(c) && !(await B.head(`rewards/given/${c}.json`)))
-            pool.push(c); // never a code already handed out
-        await B.put('rewards/pool.json', JSON.stringify(pool));
-        return json(req, 200, { pool: pool.length });
+        const ok = codes.filter((c) => typeof c === 'string' && /^[A-Z0-9]{6,32}$/.test(c)); // never a code already handed out (the Ledger checks)
+        return json(req, 200, await ledger(env, 'poolAdd', { codes: ok }));
+      }
+      if (p[2] === 'ledger-import' && req.method === 'POST') {
+        // once, after the Ledger is deployed: invites and Pro codes that were kept in KV before it
+        const all = async (prefix) => {
+            const out = [];
+            let cursor;
+            do {
+              const page = await B.list({ prefix, cursor, limit: 1000 });
+              for (const o of page.objects) {
+                const r = await B.get(o.key);
+                if (r) out.push([o.key.slice(prefix.length).replace(/\.json$/, ''), await r.json()]);
+              }
+              cursor = page.truncated ? page.cursor : undefined;
+            } while (cursor);
+            return out;
+          },
+          pc = await B.get('rewards/pool.json');
+        return json(
+          req,
+          200,
+          await ledger(env, 'importLegacy', {
+            owners: await all('invites/owners/'),
+            codes: (await all('invites/codes/')).map(([c, v]) => [c, v.owner]),
+            joined: await all('invites/joined/'),
+            given: (await all('rewards/given/')).map(([c]) => c),
+            pool: pc ? await pc.json() : [],
+          }),
+        );
       }
       if (p[2] === 'songs' && SONG.test(p[3] || '')) {
         // the owner deals with a reported song: take it down, or put it back
         const base = `songs/${p[3]}/`;
         if (req.method === 'DELETE') {
-          const n = await deletePrefix(B, base);
+          const n = await deleteAll(B, F, base);
           await B.delete(REPORTS + p[3]);
           return json(req, 200, { deleted: n });
         }
@@ -626,7 +661,8 @@ async function handle(req, env) {
         );
       }
       if (p[2] === 'list') {
-        const page = await B.list({
+        // records; with files=1, the files store (R2) instead
+        const page = await (url.searchParams.get('files') === '1' ? F : B).list({
           prefix: url.searchParams.get('prefix') || 'takes/',
           cursor: url.searchParams.get('cursor') || undefined,
           limit: 1000,
@@ -637,26 +673,40 @@ async function handle(req, env) {
         });
       }
       if (p[2] === 'usage') {
-        // how much is stored, by kind (the free plan holds 1 GB); reads every key's size, so it is for the owner only
-        const by = {};
-        let cursor,
-          total = 0,
-          keys = 0;
-        do {
-          const page = await B.list({ cursor, limit: 1000 });
-          for (const o of page.objects) {
-            const k = o.key.split('/')[0],
-              z = o.size || 0;
-            by[k] = by[k] || { keys: 0, mb: 0 };
-            by[k].keys++;
-            by[k].mb += z / 1048576;
-            total += z;
-            keys++;
-          }
-          cursor = page.truncated ? page.cursor : undefined;
-        } while (cursor);
-        for (const v of Object.values(by)) v.mb = Math.round(v.mb * 10) / 10;
-        return json(req, 200, { keys, mb: Math.round(total / 104857.6) / 10, of: 1024, by });
+        // how much is stored, by kind. mb/of: the KV store (1 GB included on both plans; the health check watches it).
+        // files: the R2 bucket once it is used (no 1 GB limit; about $0.015 a GB a month). Reads every key's size: for the owner only.
+        const measure = async (st) => {
+          const by = {};
+          let cursor,
+            total = 0,
+            keys = 0;
+          do {
+            const page = await st.list({ cursor, limit: 1000 });
+            for (const o of page.objects) {
+              const k = o.key.split('/')[0],
+                z = o.size || 0;
+              by[k] = by[k] || { keys: 0, mb: 0 };
+              by[k].keys++;
+              by[k].mb += z / MB;
+              total += z;
+              keys++;
+            }
+            cursor = page.truncated ? page.cursor : undefined;
+          } while (cursor);
+          for (const v of Object.values(by)) v.mb = Math.round(v.mb * 10) / 10;
+          return { keys, mb: Math.round((total / MB) * 10) / 10, by };
+        };
+        const kv = await measure(B);
+        return json(req, 200, { ...kv, of: 1024, files: F === B ? { in: 'kv' } : { in: 'r2', ...(await measure(F)) } });
+      }
+      if (p[2] === 'ledger') {
+        return json(req, 200, {
+          ledger: env.LEDGER ? 'durable-object' : 'memory (no LEDGER binding: counts are per Worker instance)',
+          files: F === B ? 'kv' : 'r2',
+          rateLimits: ['RL_ADDR_WRITE', 'RL_ADDR_READ', 'RL_INSTALL_WRITE'].map((b) => `${b}: ${env[b] ? 'binding' : 'memory'}`),
+          limits: L,
+          ...(await ledger(env, 'summary', { day: today() })),
+        });
       }
       if (p[2] === 'stats-exclude') {
         const o = await B.get('stats/exclude.json');
@@ -669,7 +719,7 @@ async function handle(req, env) {
       if (p[2] === 'get') {
         const key = url.searchParams.get('key') || '';
         if (!/^(takes|signups|errors|songs|invites|rewards)\//.test(key)) return json(req, 400, { error: 'key' });
-        const o = await B.get(key);
+        const o = await (isFile(key) ? F : B).get(key);
         if (!o) return json(req, 404, { error: 'not found' });
         return new Response(o.body, { headers: { 'Content-Type': key.endsWith('.json') ? 'application/json' : 'audio/wav', ...NOSNIFF } });
       }
@@ -700,12 +750,7 @@ async function handle(req, env) {
       if (!m.consent || !m.consent.v || typeof m.consent.text !== 'string' || !m.consent.text.trim())
         return json(req, 403, { error: 'consent' });
       if (await B.head('signups/' + h + '.json')) return json(req, 200, { ok: true });
-      const day = new Date().toISOString().slice(0, 10),
-        ck = `quota/signups/${day}.json`,
-        cur = await B.get(ck),
-        n = cur ? (await cur.json()).n : 0;
-      if (n >= MAX_SIGNUPS_PER_DAY) return json(req, 429, { error: 'daily limit' });
-      await B.put(ck, JSON.stringify({ n: n + 1 }), { expiresAt: Date.now() + 3 * 864e5 });
+      if (!(await dayBudget(env, 'signups', 0, L.SIGNUPS_PER_DAY, 0))) return json(req, 429, { error: 'daily limit' });
       await B.put(
         'signups/' + h + '.json',
         JSON.stringify({
@@ -777,25 +822,36 @@ async function handle(req, env) {
         .join('');
       const key = `errors/${day}/${h}.json`;
       if (await B.head(key)) return json(req, 200, { ok: true });
-      if (errorsToday(day) > MAX_ERRORS_PER_DAY) return json(req, 429, { error: 'daily limit' });
+      if (!(await dayBudget(env, 'errors', 0, L.ERRORS_PER_DAY, 0))) return json(req, 429, { error: 'daily limit' });
       await B.put(key, JSON.stringify({ ...rec, at: new Date().toISOString() }), {
         httpMetadata: { contentType: 'application/json' },
         expiresAt: Date.now() + ERROR_DAYS * 864e5,
       });
       return json(req, 200, { ok: true });
     }
-    if (p[1] === 'installs' && p.length === 3 && req.method === 'DELETE') {
-      if (!ID.test(p[2])) return json(req, 400, { error: 'id' });
-      const n = await deletePrefix(B, `takes/${p[2]}/`);
-      await deletePrefix(B, `quota/${p[2]}/`);
+    // Takes. The install id comes in the X-Owner header (current builds) or in the address (older builds); either way the takes are
+    // stored under its hash. Takes shared before this change were stored under the install id itself: deleting removes those too.
+    const owner = req.headers.get('X-Owner') || '';
+    if (p[1] === 'installs' && req.method === 'DELETE' && (p.length === 2 || p.length === 3)) {
+      const inst = p.length === 3 ? p[2] : owner;
+      if (!ID.test(inst)) return json(req, 400, { error: 'id' });
+      const h = await sha(inst);
+      const n = (await deleteAll(B, F, `takes/${h}/`)) + (await deleteAll(B, F, `takes/${inst}/`));
+      await deletePrefix(B, `quota/${inst}/`); // daily lists kept in KV before the Ledger
       return json(req, 200, { deleted: n });
     }
-
-    if (p[1] === 'takes' && (p.length === 4 || p.length === 5)) {
-      const [, , install, take, part] = p;
-      if (!ID.test(install) || !TAKE.test(take)) return json(req, 400, { error: 'id' });
-      const base = `takes/${install}/${take}/`;
-      if (req.method === 'DELETE' && !part) return json(req, 200, { deleted: await deletePrefix(B, base) });
+    if (p[1] === 'takes' && p.length >= 3 && p.length <= 5) {
+      // with X-Owner: /v1/takes/:take[/part]; without: /v1/takes/:install/:take[/part]
+      const head = !!owner,
+        inst = head ? owner : p[2],
+        take = head ? p[2] : p[3],
+        part = head ? p[3] : p[4];
+      if (head ? p.length > 4 : p.length < 4) return json(req, 404, { error: 'not found' });
+      if (!ID.test(inst) || !TAKE.test(take || '')) return json(req, 400, { error: 'id' });
+      const who = await sha(inst),
+        base = `takes/${who}/${take}/`;
+      if (req.method === 'DELETE' && !part)
+        return json(req, 200, { deleted: (await deleteAll(B, F, base)) + (await deleteAll(B, F, `takes/${inst}/${take}/`)) });
       if (req.method !== 'PUT') return json(req, 405, { error: 'method' });
       if (part === 'meta') {
         const buf = await readLimited(req, MAX_META);
@@ -809,7 +865,8 @@ async function handle(req, env) {
         // sharing is opt-in and 13+: the record itself must say so, or it is not stored
         if (!m || typeof m !== 'object' || !m.consent || m.consent.age13 !== true || !m.consent.v)
           return json(req, 403, { error: 'consent' });
-        if (!(await underDailyCap(B, install, take))) return json(req, 429, { error: 'daily limit' });
+        if (!(await ledger(env, 'takeCap', { day: today(), who, take, max: L.TAKES_PER_INSTALL_PER_DAY })).ok)
+          return json(req, 429, { error: 'daily limit' });
         const prev = await B.get(base + 'meta.json');
         let first = null;
         try {
@@ -820,7 +877,7 @@ async function handle(req, env) {
         m.updatedAt = new Date().toISOString();
         const exp = Date.parse(m.receivedAt) + KEEP_DAYS * 864e5; // storage refuses an expiry in the past, and the take's year is up anyway
         if (exp < Date.now() + 864e5) {
-          await deletePrefix(B, base);
+          await deleteAll(B, F, base);
           return json(req, 410, { error: 'expired' });
         }
         await B.put(base + 'meta.json', JSON.stringify(m), { httpMetadata: { contentType: 'application/json' }, expiresAt: exp });
@@ -835,14 +892,14 @@ async function handle(req, env) {
           at = Date.parse((await rec.json()).receivedAt) || at;
         } catch {}
         if (at + KEEP_DAYS * 864e5 < Date.now() + 864e5) {
-          await deletePrefix(B, base);
+          await deleteAll(B, F, base);
           return json(req, 410, { error: 'expired' });
         }
         const buf = await readLimited(req, MAX_AUDIO);
         if (!buf) return json(req, 413, { error: 'too large' });
         if (!isWav(buf)) return json(req, 415, { error: 'wav only' });
-        if (!(await dayBudget(B, 'audio', buf.byteLength, 0, AUDIO_BYTES_PER_DAY))) return json(req, 429, { error: 'daily limit' }); // the app keeps the take
-        await B.put(base + 'audio.wav', buf, { httpMetadata: { contentType: 'audio/wav' }, expiresAt: at + KEEP_DAYS * 864e5 });
+        if (!(await dayBudget(env, 'audio', buf.byteLength, 0, L.AUDIO_MB_PER_DAY * MB))) return json(req, 429, { error: 'daily limit' }); // the app keeps the take
+        await F.put(base + 'audio.wav', buf, { httpMetadata: { contentType: 'audio/wav' }, expiresAt: at + KEEP_DAYS * 864e5 });
         return json(req, 200, { ok: true });
       }
     }
