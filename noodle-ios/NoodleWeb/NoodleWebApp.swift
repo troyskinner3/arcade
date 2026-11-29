@@ -17,6 +17,19 @@ import CoreMIDI
 import CoreAudioKit
 
 let liveURL = URL(string: "https://troyskinner3.github.io/arcade/noodle/")!
+/* Noodle's own pages: the bundled copy (noodle://) or the live site under /arcade/noodle/ (architecture review, 29 Nov) */
+func isNoodleURL(_ u: URL?) -> Bool {
+  guard let u = u else { return false }
+  if u.scheme == "noodle" { return true }
+  let base = liveURL.path.hasSuffix("/") ? String(liveURL.path.dropLast()) : liveURL.path
+  return u.scheme == "https" && u.host == liveURL.host && (u.path == base || u.path.hasPrefix(base + "/"))
+}
+/* the native bridge answers only Noodle's own page in the main frame: any other page that ended up in the web view, or a frame inside it,
+   can't start a purchase, ask for a device token, send MIDI or open Settings (architecture review, 29 Nov) */
+func fromNoodle(_ m: WKScriptMessage) -> Bool {
+  let f = m.frameInfo
+  return f.isMainFrame && (f.securityOrigin.`protocol` == "noodle" || isNoodleURL(f.request.url))
+}
 let bundledURL = URL(string: "noodle://app/index.html")!
 let webRoot = Bundle.main.url(forResource: "web", withExtension: nil)   // folder reference in the app bundle
 
@@ -28,7 +41,7 @@ final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
     guard let url = task.request.url, let root = webRoot else { task.didFailWithError(URLError(.fileDoesNotExist)); return }
     var path = url.path; if path.isEmpty || path == "/" { path = "/index.html" }
     let file = root.appendingPathComponent(String(path.dropFirst())).standardizedFileURL
-    guard file.path.hasPrefix(root.standardizedFileURL.path), let data = try? Data(contentsOf: file) else {   // nothing outside the web folder
+    guard file.path.hasPrefix(root.standardizedFileURL.path + "/"), let data = try? Data(contentsOf: file) else {   // nothing outside the web folder
       task.didReceive(HTTPURLResponse(url: url, statusCode: 404, httpVersion: "HTTP/1.1", headerFields: [:])!); task.didReceive(Data()); task.didFinish(); return }
     let type = Self.types[file.pathExtension.lowercased()] ?? "application/octet-stream"
     task.didReceive(HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1",
@@ -80,6 +93,7 @@ final class ProStore: NSObject, WKScriptMessageHandler {
   }
   func restore() async { try? await AppStore.sync(); await refresh(); result(owned ? "restored" : "none") }
   func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {   // WebKit calls this on the main thread
+    guard fromNoodle(m) else { return }
     let what = m.body as? String ?? ""
     Task {
       switch what {
@@ -182,7 +196,7 @@ final class NativeBridge: NSObject, WKScriptMessageHandler {
     web?.evaluateJavaScript("window.noodleMidi && window.noodleMidi(\(json))")
   }
   func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {   // WebKit calls this on the main thread
-    guard let d = m.body as? [String: Any], let type = d["type"] as? String else { return }
+    guard fromNoodle(m), let d = m.body as? [String: Any], let type = d["type"] as? String else { return }
     switch type {
     case "haptic":
       switch d["style"] as? String {
@@ -381,6 +395,9 @@ struct NoodleWeb: UIViewRepresentable {
       if let u = action.request.url, let sch = u.scheme?.lowercased(), !["http", "https", "noodle", "about", "blob", "data"].contains(sch) {
         UIApplication.shared.open(u); decisionHandler(.cancel); return }
       if let u = action.request.url, action.targetFrame == nil, u.scheme != "noodle" { UIApplication.shared.open(u); decisionHandler(.cancel); return }   // new-window links (Privacy, the App Store) open in Safari, including our own site
+      // a link in the page that leaves Noodle's own pages opens in Safari too: only Noodle is ever shown in the app (architecture review, 29 Nov)
+      if let u = action.request.url, action.targetFrame?.isMainFrame == true, ["http", "https"].contains(u.scheme?.lowercased() ?? ""), !isNoodleURL(u) {
+        UIApplication.shared.open(u); decisionHandler(.cancel); return }
       decisionHandler(.allow)
     }
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
@@ -390,7 +407,8 @@ struct NoodleWeb: UIViewRepresentable {
     func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) { download.delegate = self }
     private var pending: URL?
     func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
-      let url = FileManager.default.temporaryDirectory.appendingPathComponent(suggestedFilename)
+      let name = (suggestedFilename as NSString).lastPathComponent   // the name only: a suggested name can't point outside the temp folder
+      let url = FileManager.default.temporaryDirectory.appendingPathComponent(name.isEmpty || name == ".." ? "Noodle" : name)
       try? FileManager.default.removeItem(at: url); pending = url; completionHandler(url)
     }
     func downloadDidFinish(_ download: WKDownload) {

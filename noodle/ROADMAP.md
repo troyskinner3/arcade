@@ -140,8 +140,12 @@ Draft copy is in `noodle-ios/APP_STORE_LISTING.md`.
   - [ ] Real rate limiting (Cloudflare's rate limiting binding), per install as well as per address, so one script can't use up a day's budgets.
   - [ ] Install ID sent as a header (`X-Owner`) and stored hashed for takes, like song links, not in the web address.
   - [ ] Email sign-ups confirmed by email before use (the Kit item above).
-  - [ ] Content Security Policy on the web app; check the unescaped `data-id` in `core.js`'s project list.
-  - [ ] iPhone: the native bridge answers only Noodle's own pages in the main frame; links that leave Noodle open in Safari.
+  - [x] Content Security Policy on the web app; the `data-id` in `core.js`'s project list (29 Nov, app session: escaped, and a loaded song's
+    settings are always numbers and text, since an imported file's tempo reached the page unescaped; blocked items come in as crash reports).
+  - [x] iPhone: the native bridge answers only Noodle's own pages in the main frame; links that leave Noodle open in Safari (29 Nov, app
+    session; plus the two small path fixes). **Owner:** checked by the next Xcode build (can't be compiled here).
+  - [ ] App: send the install ID as a header once the takes service accepts it and is deployed (takes-service session first).
+  - [ ] App: switch to the new link domain once it's chosen.
 - [ ] **Owner, before any marketing: Cloudflare Workers Paid plan with a cap** (owner, 29 Nov). Target: at least 1,000 users on day 1, with no
   throttling caused by the plan. Cloudflare's spending limit covers only Workers requests and CPU, not KV or R2 storage, so the service's own
   daily budgets are the real cap. Plan in `ARCHITECTURE_REVIEW.md` ("Capacity plan"). Steps:

@@ -1153,3 +1153,21 @@ the note editor's Today / Tap notes button flips one take between them. The fing
 - Prettier over `noodle/js/`, `app.css`, `sw.js` and `noodle-api/src/` (plan and proof in `ARCHITECTURE_REVIEW.md`, "Done: the formatting
   commit"). Before and after, the syntax trees and comments are the same for all 19 files. `index.html` is not formatted.
 - Result: ALL PASS (102 scripts; the takes replay was skipped because the owner's takes aren't in this checkout); `noodle-api` 27/27.
+
+## Round 33, architecture review: the app's part (29 Nov)
+- After the reformat (pull request #52, Prettier layout kept; changed files run through `npx prettier@3.3.3 --write`), the app session's
+  share of `ARCHITECTURE_REVIEW.md` → "Proposed: who does what":
+  - Content Security Policy in `index.html` (meta tag): scripts only from Noodle itself plus its audio worklets (blob:), no inline
+    scripts or handlers, inline styles allowed (the app writes many), requests to https services and localhost (tests). A blocked item
+    is sent as a crash report (`securitypolicyviolation`), and is a page error in local tests, so the suite catches any.
+  - The project list's `data-id` and its tempo line are escaped. Found while checking: an imported song file's tempo was written into the
+    page unescaped (here and in other screens). Every way a song is loaded now goes through `stateFrom`, which turns any setting whose
+    default is a number or text back into one.
+  - iPhone (`NoodleWebApp.swift`): both bridge handlers answer only Noodle's own page in the main frame (`fromNoodle`: noodle:// or the
+    live site under /arcade/noodle/); a link that leaves Noodle's pages opens in Safari; the bundle folder check needs a trailing `/`;
+    downloads use only the file name's last part. Not compiled here: the owner's Xcode archive is the check.
+  - Waiting: the install ID as a header (after the takes service accepts it and is deployed), the new link domain (not chosen yet).
+- The first full run with the policy failed in 25 scripts: every slider's number readout was an inline `oninput` handler (`s2Fld`), which
+  the policy blocks. Replaced by one shared listener; no other inline handlers in the app.
+- Tests: `csp_test.js` (new): the policy is there, injected scripts and handlers don't run, the app plays, loads worklets and samples
+  with no violations, a hostile song file (markup as tempo, title and key) leaves no markup in the list and loads with clean settings.
