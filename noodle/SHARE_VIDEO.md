@@ -56,3 +56,9 @@ round's decisions here and tick action items off. **agreed** = owner confirmed; 
 - 1080×1920, 9:16; keep text out of the bottom and right edges (each app's buttons).
 - TikTok Share Kit (iOS) opens TikTok with the video from Photos (Photos access needed); Instagram's `instagram-reels://share` needs a Meta app ID.
 - No common, documented "hum → song" before/after format found on TikTok: open space.
+- Sources (read 28 Nov 2026): [TikTok Share Kit iOS](https://developers.tiktok.com/docs/en/share-kit-ios-quickstart-v2),
+  [TikTok Video Kit iOS](https://developers.tiktok.com/docs/en/video-kit-ios-video-kit-with-swift),
+  [Instagram Sharing to Reels (iOS)](https://developers.facebook.com/docs/ios/sharing-to-reels-instagram/),
+  [hook timing (dev.to)](https://dev.to/bulkdl/hook-engineering-the-science-of-the-first-3-seconds-in-short-form-video-2026-2jp9),
+  [Opus: 34k-clip hook analysis](https://www.opus.pro/blog/tiktok-hooks-that-go-viral-2026) (vendor data),
+  [Shorts specs (vidIQ)](https://vidiq.com/blog/post/youtube-shorts-vertical-video), [Shorts safe zone (Kapwing)](https://www.kapwing.com/video-editor/youtube-shorts/safe-zone).
