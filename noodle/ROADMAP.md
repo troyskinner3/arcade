@@ -145,11 +145,12 @@ Draft copy is in `noodle-ios/APP_STORE_LISTING.md`.
 - [ ] **Owner, before any marketing: Cloudflare Workers Paid plan with a cap** (owner, 29 Nov). Target: at least 1,000 users on day 1, with no
   throttling caused by the plan. Cloudflare's spending limit covers only Workers requests and CPU, not KV or R2 storage, so the service's own
   daily budgets are the real cap. Plan in `ARCHITECTURE_REVIEW.md` ("Capacity plan"). Steps:
-  - [ ] **Owner:** subscribe to Workers Paid, set a Workers spending limit and a budget alert (amount to be agreed; proposed about $50 a month).
+  - [ ] **Owner:** subscribe to Workers Paid, set a Workers spending limit and a budget alert of about $50 a month (agreed 29 Nov; if it is reached, decide from actual sales whether to continue).
   - [ ] Take audio, song files and previews on R2; the shared daily counters, invites and the Pro code pool in a Durable Object or D1
         (KV allows about one write a second per key and can be up to about 60 s behind in other locations).
   - [ ] Daily budgets raised to about 10 times the expected day, set from Worker variables; health checks and the usage meter updated for R2.
   - [ ] Custom domain for song and invite links (before links are shared widely); the `workers.dev` address keeps working for old links.
+        **Owner:** pick the domain (probably `Tuttii.app` or a variant; `tuttii.io` isn't on Cloudflare) and add it to the Cloudflare account.
 
 ## 8. Quality
 - [ ] Crash reports reviewed and the top crashes fixed.

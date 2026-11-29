@@ -167,12 +167,42 @@ R2 rates, https://www.cloudflare.com/rates/ . Prices change often: confirm them 
 6. Update `noodle-health.yml` and the usage meter for the new storage (R2 size, not 1 GB of KV), and update `noodle-api/README.md`
    ("Cost: none, by design" stops being true).
 
+## Owner's answers, second round (29 Nov 2026)
+- **Spending ceiling: agreed at about $50 a month** (spending limit and budget alert). If it is ever reached, the owner decides from actual
+  sales whether to keep going.
+- **Link domain: still to be decided.** Probably `Tuttii.app` or a variant. `tuttii.io` isn't on Cloudflare. Whichever domain is chosen
+  has to be added to the Cloudflare account (moved there, or bought through Cloudflare Registrar) before the Worker can use it.
+- **Formatting commit and who does the server work:** the owner asked Claude to propose. The proposal (below) is waiting for the
+  owner's OK.
+
+## Proposed: the formatting commit
+- **When:** in a short window when no Noodle work is in progress anywhere. All the other Noodle branches were already merged into
+  `main` on 29 Nov, apart from one stale branch from a week earlier. Steps:
+  1. The owner tells the other sessions: "finish and merge your current round, then stop until I say".
+  2. This session formats, runs `bash noodle/eval/run.sh` (must be ALL PASS), runs `noodle-ios/sync-web.sh`, and merges to `main`.
+     About an hour.
+  3. The owner tells the other sessions to update from `main` before continuing.
+- **What:** `noodle/js/`, `noodle/app.css`, `noodle/index.html`, `noodle/sw.js` and `noodle-api/src/`, with Prettier (run once with
+  `npx`; no new dependency kept in the repo). Not touched: `noodle/vendor/`, data files, `noodle/eval/` and the bundled copy, which
+  `sync-web.sh` regenerates. The commit is listed in `.git-blame-ignore-revs`, so "who changed this line" history still points at the
+  real changes.
+- **Check:** besides the eval suite, a script confirms that the formatted code has the same structure as before (same syntax tree,
+  ignoring layout). That proves nothing but spacing changed.
+
+## Proposed: who does what
+Keep the folder split that's already in place (two sessions, from 25 Nov), so no two sessions edit the same files:
+- **The takes-service session** (owns `noodle-api/` and the deploy): R2 storage, moving the shared counters, invites and the Pro code
+  pool into a Durable Object or D1, daily budgets set from variables, the rate limiting binding, accepting the install ID as a header,
+  custom domain support, and the health check and README updates.
+- **The app session** (owns `noodle/` and `noodle-ios/`): the CSP and the `data-id` check, the iPhone bridge fix (main frame and
+  Noodle's own pages only, other links to Safari), the small iPhone path fixes, sending the install ID as a header, and switching to
+  the new link domain.
+- **This session:** the formatting commit (one cross-cutting job, done in the window above), then nothing else in those folders
+  unless the owner says so.
+- **Order for the one change both sides touch (install ID as a header):** the server accepts both the header and the old web address
+  first and is deployed, then the app switches. Older builds keep working.
+
 ## Open questions for the owner
-1. The formatting commit: should it happen when you say the other Noodle session is idle, or should the other session do it at the end
-   of its current round?
-2. Is $5–15 a month expected and about $50 a month worst case the right range for the spending cap and budget alert? (The worst case is
-   set by the daily budgets above.)
-3. Which domain should song and invite links use (for example `noodle.tuttii.io` or `links.tuttii.io`)? Is `tuttii.io` already on the
-   Cloudflare account?
-4. Should the server changes (R2, counters, budgets, rate limits, domain) be done by the security/takes-service session, which owns
-   `noodle-api/`, or by this one?
+1. OK to go ahead with the formatting commit as proposed? If so, tell this session once the other sessions have stopped.
+2. OK with the who-does-what split?
+3. Link domain: still to be decided. Tell Claude once it's chosen and on Cloudflare.
