@@ -1154,6 +1154,19 @@ the note editor's Today / Tap notes button flips one take between them. The fing
   commit"). Before and after, the syntax trees and comments are the same for all 19 files. `index.html` is not formatted.
 - Result: ALL PASS (102 scripts; the takes replay was skipped because the owner's takes aren't in this checkout); `noodle-api` 27/27.
 
+## Takes service for launch (29 Nov, takes-service session)
+From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`). Service only (`noodle-api/`) plus the deploy workflow
+(fantasy-lab) and the health check:
+- The Ledger (`noodle-api/src/ledger.js`), a Durable Object: daily budgets, each phone's takes a day, invites and the Pro code pool, one
+  request at a time (KV could count two requests at once both as first). `GET /v1/admin/ledger`; `POST /v1/admin/ledger-import` once.
+- Files (take audio, song files, previews) on R2 when the bucket is bound, records in KV; older files still read from KV.
+- Daily budgets from Worker variables, defaulting to launch values on R2. Rate limits with Cloudflare's bindings: 300 writes and 1,200
+  reads a minute per address, 60 writes per install (in memory without the bindings).
+- Takes accept the install id in `X-Owner` and are stored under its hash either way (older builds keep working). `LINK_ORIGIN` for the
+  custom domain. The admin key is compared as hashes.
+- Tests: `noodle-api` 34 of 34 (new: header form, R2 split, requests at the same moment, KV import, link domain, old counters removed,
+  the rate limiting binding). `wrangler deploy --dry-run` lists the Ledger and the three rate limiters.
+
 ## Round 33, architecture review: the app's part (29 Nov)
 - After the reformat (pull request #52, Prettier layout kept; changed files run through `npx prettier@3.3.3 --write`), the app session's
   share of `ARCHITECTURE_REVIEW.md` → "Proposed: who does what":

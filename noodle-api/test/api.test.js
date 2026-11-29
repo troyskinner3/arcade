@@ -1,5 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import worker from '../src/index.js';
+import { memoryLedger } from '../src/ledger.js';
 // an in-memory stand-in for the R2 bucket
 function bucket() { const m = new Map(); return { m,
   async put(k, v) { m.set(k, typeof v === 'string' ? new TextEncoder().encode(v).buffer : v); },
@@ -8,6 +10,7 @@ function bucket() { const m = new Map(); return { m,
   async delete(ks) { for (const k of [].concat(ks)) m.delete(k); },
   async list({ prefix = '' }) { return { objects: [...m.keys()].filter((k) => k.startsWith(prefix)).map((k) => ({ key: k, size: m.get(k).byteLength, uploaded: new Date() })), truncated: false }; } }; }
 const I = 'a'.repeat(22), I2 = 'b'.repeat(22), U = 'https://x.test';
+const hash = (t) => createHash('sha256').update(t).digest('hex'), HI = hash(I), HI2 = hash(I2);   // takes are stored under the install id's hash
 // a WAV like the app's: 44-byte header, 16-bit mono PCM, sizes matching the file
 const wav = (bytes = 100) => { const b = new ArrayBuffer(bytes), d = new DataView(b), w = (o, t) => [...t].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0)));
   w(0, 'RIFF'); d.setUint32(4, bytes - 8, true); w(8, 'WAVE'); w(12, 'fmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
@@ -22,9 +25,10 @@ test('meta needs consent; audio needs meta first; both are stored', async () => 
   assert.equal((await call(env, 'PUT', `/v1/takes/${I}/take01/meta`, JSON.stringify({ consent: { v: 1, age13: false } }))).status, 403);
   assert.equal((await call(env, 'PUT', `/v1/takes/${I}/take01/meta`, meta())).status, 200);
   assert.equal((await call(env, 'PUT', `/v1/takes/${I}/take01/audio`, wav())).status, 200);
-  const stored = JSON.parse(new TextDecoder().decode(env.TAKES.m.get(`takes/${I}/take01/meta.json`)));
+  const stored = JSON.parse(new TextDecoder().decode(env.TAKES.m.get(`takes/${HI}/take01/meta.json`)));
   assert.equal(stored.ua, undefined); assert.ok(stored.receivedAt);
-  assert.ok(env.TAKES.m.has(`takes/${I}/take01/audio.wav`));
+  assert.ok(env.TAKES.m.has(`takes/${HI}/take01/audio.wav`));
+  assert.equal([...env.TAKES.m.keys()].some((k) => k.includes(I)), false);   // the install id itself is never stored
 });
 test('rejects bad ids, non-WAV audio and oversized bodies', async () => {
   const env = { TAKES: bucket() };
@@ -39,8 +43,8 @@ test('an install deletes only its own takes', async () => {
   const env = { TAKES: bucket() };
   for (const i of [I, I2]) { await call(env, 'PUT', `/v1/takes/${i}/take01/meta`, meta()); await call(env, 'PUT', `/v1/takes/${i}/take01/audio`, wav()); }
   const r = await call(env, 'DELETE', `/v1/installs/${I}`); assert.equal((await r.json()).deleted, 2);
-  assert.equal([...env.TAKES.m.keys()].filter((k) => k.includes(I)).length, 0);
-  assert.equal([...env.TAKES.m.keys()].filter((k) => k.startsWith(`takes/${I2}/`)).length, 2);
+  assert.equal([...env.TAKES.m.keys()].filter((k) => k.startsWith(`takes/${HI}/`)).length, 0);
+  assert.equal([...env.TAKES.m.keys()].filter((k) => k.startsWith(`takes/${HI2}/`)).length, 2);
   await call(env, 'DELETE', `/v1/takes/${I2}/take01`); assert.equal([...env.TAKES.m.keys()].filter((k) => k.startsWith('takes/')).length, 0);
 });
 test('admin needs the key; daily cap holds', async () => {
@@ -50,8 +54,11 @@ test('admin needs the key; daily cap holds', async () => {
   assert.equal((await call({ TAKES: env.TAKES }, 'GET', '/v1/admin/list', undefined, { Authorization: 'Bearer undefined' })).status, 401);
   const l = await (await call(env, 'GET', '/v1/admin/list', undefined, { Authorization: 'Bearer k' })).json(); assert.equal(l.keys.length, 1);
   assert.equal((await call(env, 'GET', `/v1/admin/get?key=quota/x`, undefined, { Authorization: 'Bearer k' })).status, 400);
-  env.TAKES.m.set(`quota/${I}/${new Date().toISOString().slice(0, 10)}.json`, new TextEncoder().encode(JSON.stringify(Array.from({ length: 300 }, (_, i) => 't' + i))).buffer);
+  env.TAKES_PER_INSTALL_PER_DAY = '2';   // a phone's takes a day (a Worker variable; 300 by default)
+  assert.equal((await call(env, 'PUT', `/v1/takes/${I}/take01/meta`, meta())).status, 200);   // the same take again is free
+  assert.equal((await call(env, 'PUT', `/v1/takes/${I}/take02/meta`, meta())).status, 200);
   assert.equal((await call(env, 'PUT', `/v1/takes/${I}/take99x/meta`, meta())).status, 429);
+  assert.equal((await call(env, 'PUT', `/v1/takes/${I2}/take99x/meta`, meta())).status, 200);   // another phone isn't affected
 });
 test('CORS answers the app and the site only', async () => {
   const env = { TAKES: bucket() };
@@ -91,17 +98,29 @@ test('takes expire 1 year after they first arrived, even when the record is upda
   const puts = [], B = bucket(), put0 = B.put; B.put = async (k, v, o) => { puts.push([k, o && o.expiresAt]); return put0(k, v); };
   const env = { TAKES: B };
   await call(env, 'PUT', `/v1/takes/${I}/take01/meta`, meta()); await call(env, 'PUT', `/v1/takes/${I}/take01/audio`, wav());
-  const first = JSON.parse(new TextDecoder().decode(B.m.get(`takes/${I}/take01/meta.json`))).receivedAt;
+  const first = JSON.parse(new TextDecoder().decode(B.m.get(`takes/${HI}/take01/meta.json`))).receivedAt;
   await new Promise((r) => setTimeout(r, 15)); await call(env, 'PUT', `/v1/takes/${I}/take01/meta`, meta({ now: { notes: [1] } }));
   const exp = puts.filter(([k]) => k.startsWith('takes/')).map(([, e]) => e), want = Date.parse(first) + 365 * 864e5;
   assert.equal(exp.length, 3); for (const e of exp) assert.equal(e, want);
-  assert.equal(JSON.parse(new TextDecoder().decode(B.m.get(`takes/${I}/take01/meta.json`))).receivedAt, first);
+  assert.equal(JSON.parse(new TextDecoder().decode(B.m.get(`takes/${HI}/take01/meta.json`))).receivedAt, first);
 });
-test('more than 40 writes a minute from one address are refused; other addresses are not affected', async () => {
-  const env = { TAKES: bucket() }; let last = 0;
-  for (let i = 0; i < 45; i++) last = (await call(env, 'PUT', `/v1/takes/${I}/take${String(i).padStart(3, '0')}/meta`, meta(), { 'CF-Connecting-IP': '203.0.113.9' })).status;
+test('rate limits: 60 writes a minute per install, 300 per address (many phones share one), other installs and addresses unaffected', async () => {
+  const env = { TAKES: bucket() }, ip = (n) => ({ 'CF-Connecting-IP': '203.0.113.' + n }), T = (i) => `take${String(i).padStart(3, '0')}`;
+  let last = 0;
+  for (let i = 0; i < 61; i++) last = (await call(env, 'PUT', `/v1/takes/${I}/${T(i)}/meta`, meta(), ip(9))).status;
   assert.equal(last, 429);
-  assert.equal((await call(env, 'PUT', `/v1/takes/${I2}/take001/meta`, meta(), { 'CF-Connecting-IP': '203.0.113.10' })).status, 200);
+  assert.equal((await call(env, 'PUT', `/v1/takes/${I2}/take001/meta`, meta(), ip(9))).status, 200);   // another phone on the same address
+  assert.equal((await call(env, 'PUT', `/v1/takes/${I}/${T(99)}/meta`, meta({}), { 'X-Owner': I, ...ip(10) })).status, 429);   // the same phone elsewhere
+  for (let i = 0; i < 300; i++) last = (await call(env, 'PUT', `/v1/takes/${'p' + String(i).padStart(21, '0')}/take001/meta`, meta(), ip(11))).status;
+  assert.equal(last, 200);   // 300 phones behind one address all get through
+  assert.equal((await call(env, 'PUT', `/v1/takes/${'q'.repeat(22)}/take001/meta`, meta(), ip(11))).status, 429);
+});
+test('rate limits use Cloudflare\'s binding when it is there, with hashed keys only', async () => {
+  const keys = [], env = { TAKES: bucket(), RL_INSTALL_WRITE: { limit: async ({ key }) => (keys.push(key), { success: false }) } };
+  assert.equal((await call(env, 'PUT', `/v1/takes/${I}/take01/meta`, meta())).status, 429);
+  assert.equal(keys.length, 1); assert.match(keys[0], /^[0-9a-f]{32}$/);
+  env.RL_INSTALL_WRITE = { limit: async () => { throw new Error('down'); } };   // the limiter failing never blocks people
+  assert.equal((await call(env, 'PUT', `/v1/takes/${I}/take01/meta`, meta())).status, 200);
 });
 
 test('error reports: stored once per distinct error a day, capped, admin can read them', async () => {
@@ -179,9 +198,10 @@ test('invites: a code per phone, friends join once (never your own code), 3 frie
   let r = await mine(I); assert.equal(r.joined, 3); assert.equal(r.reward, null);   // earned, but the pool is empty
   assert.equal((await call(env, 'PUT', '/v1/admin/codes', JSON.stringify(['PROCODE1', 'PROCODE2', 'bad code']), { Authorization: 'Bearer k' })).status, 200);
   r = await mine(I); assert.ok(['PROCODE1', 'PROCODE2'].includes(r.reward)); assert.equal((await mine(I)).reward, r.reward);
-  assert.ok(env.TAKES.m.has(`rewards/given/${r.reward}.json`));   // marked, so it is never handed out again
+  const led = async () => (await call(env, 'GET', '/v1/admin/ledger', null, { Authorization: 'Bearer k' })).json();
+  let l = await led(); assert.equal(l.given, 1); assert.equal(l.pool, 1);   // marked as handed out, so never handed out again
   await call(env, 'PUT', '/v1/admin/codes', JSON.stringify([r.reward]), { Authorization: 'Bearer k' });   // re-uploading it doesn't put it back
-  assert.deepEqual(JSON.parse(new TextDecoder().decode(env.TAKES.m.get('rewards/pool.json'))), ['PROCODE1', 'PROCODE2'].filter((c) => c !== r.reward));
+  l = await led(); assert.equal(l.pool, 1); assert.equal(l.today.rewards.n, 1);
   assert.match(await (await call(env, 'GET', `/i/${me.code}`)).text(), new RegExp(me.code));
 });
 test('invites with DeviceCheck: a join needs a real device token, and an iPhone can join only once', async () => {
@@ -255,24 +275,27 @@ test('invites stay closed (503, the app tries later) until DeviceCheck is set up
   assert.equal((await call(env, 'PUT', `/v1/invites/${me.code}/join`, null, { 'X-Owner': I2 })).status, 503);
   assert.equal((await call(env, 'GET', '/v1/invites/mine', null, { 'X-Owner': I })).status, 200);
 });
-test('daily storage budgets: song links and take audio stop at their daily total, across all phones', async () => {
-  const env = { TAKES: bucket() }, day = new Date().toISOString().slice(0, 10), enc = (o) => new TextEncoder().encode(JSON.stringify(o)).buffer;
+test('daily budgets: song links and take audio stop at their daily total, across all phones; set by Worker variables', async () => {
   const song = JSON.stringify({ noodle: 'songs', songs: [{ title: 'x', song: { tracks: [] } }] });
-  env.TAKES.m.set(`quota/songs/${day}.json`, enc({ n: 3, bytes: 150 * 1024 * 1024 - 1024 * 1024 }));   // 1 MB left: less than a song plus its preview
+  let env = { TAKES: bucket(), ADMIN_KEY: 'k', SONG_MB_PER_DAY: '1' };   // 1 MB: less than a song plus room for its preview
   assert.equal((await call(env, 'PUT', '/v1/songs/sBUDGET0001', song, { 'X-Owner': I })).status, 429);
-  env.TAKES.m.set(`quota/songs/${day}.json`, enc({ n: 3, bytes: 0 }));
+  env = { TAKES: bucket(), ADMIN_KEY: 'k', SONGS_PER_DAY: '1' };
   assert.equal((await call(env, 'PUT', '/v1/songs/sBUDGET0001', song, { 'X-Owner': I })).status, 200);
-  assert.ok(JSON.parse(new TextDecoder().decode(env.TAKES.m.get(`quota/songs/${day}.json`))).bytes > 1024 * 1024);   // preview room counted
+  assert.equal((await call(env, 'PUT', '/v1/songs/sBUDGET0001', song, { 'X-Owner': I })).status, 200);   // replacing your own song is free
+  assert.equal((await call(env, 'PUT', '/v1/songs/sBUDGET0002', song, { 'X-Owner': I })).status, 429);   // a second new link today isn't
+  const l = await (await call(env, 'GET', '/v1/admin/ledger', null, { Authorization: 'Bearer k' })).json();
+  assert.ok(l.today.songs.bytes > 1024 * 1024); assert.equal(l.limits.SONGS_PER_DAY, 1); assert.equal(l.limits.AUDIO_MB_PER_DAY, 150);   // preview room counted
   assert.equal((await call(env, 'PUT', '/v1/songs/sBUDGET0001/preview', wav(1600 * 1024), { 'X-Owner': I })).status, 413);   // previews are 1.5 MB at most
-  await call(env, 'PUT', `/v1/takes/${I}/take01/meta`, meta());
-  env.TAKES.m.set(`quota/audio/${day}.json`, enc({ n: 9, bytes: 150 * 1024 * 1024 - 50 }));
-  assert.equal((await call(env, 'PUT', `/v1/takes/${I}/take01/audio`, wav())).status, 429);
-  env.TAKES.m.set(`quota/audio/${day}.json`, enc({ n: 9, bytes: 0 }));
+  env = { TAKES: bucket(), AUDIO_MB_PER_DAY: String(150 / 1048576) };   // 150 bytes: one 100-byte take fits, a second doesn't
+  for (const t of ['take01', 'take02']) await call(env, 'PUT', `/v1/takes/${I}/${t}/meta`, meta());
   assert.equal((await call(env, 'PUT', `/v1/takes/${I}/take01/audio`, wav())).status, 200);
+  assert.equal((await call(env, 'PUT', `/v1/takes/${I}/take02/audio`, wav())).status, 429);
+  env.AUDIO_MB_PER_DAY = 'nonsense';   // not a number: the default applies
+  assert.equal((await call(env, 'PUT', `/v1/takes/${I}/take02/audio`, wav())).status, 200);
 });
-test('reads are limited too (240 a minute from one address), so a flood cannot use up the free plan for everyone', async () => {
+test('reads are limited too (1,200 a minute from one address), so a flood cannot use up the day for everyone', async () => {
   const env = { TAKES: bucket() }; let last = 0;
-  for (let i = 0; i < 245; i++) last = (await call(env, 'GET', '/v1/songs/sNOSUCHSONG1', null, { 'CF-Connecting-IP': '203.0.113.20' })).status;
+  for (let i = 0; i < 1201; i++) last = (await call(env, 'GET', '/v1/songs/sNOSUCHSONG1', null, { 'CF-Connecting-IP': '203.0.113.20' })).status;
   assert.equal(last, 429);
   assert.equal((await call(env, 'GET', '/v1/songs/sNOSUCHSONG1', null, { 'CF-Connecting-IP': '203.0.113.21' })).status, 404);
 });
@@ -297,13 +320,13 @@ test('reports stop being stored after 10 (the song is hidden from the first); th
 
 test('a take older than its year (stored under the old 3-year rule) is deleted when it is sent again, not re-stored', async () => {
   const env = { TAKES: bucket() }, old = new Date(Date.now() - 400 * 864e5).toISOString();
-  env.TAKES.m.set(`takes/${I}/take01/meta.json`, new TextEncoder().encode(JSON.stringify({ consent: { v: 1, age13: true }, receivedAt: old })).buffer);
-  env.TAKES.m.set(`takes/${I}/take01/audio.wav`, wav());
+  env.TAKES.m.set(`takes/${HI}/take01/meta.json`, new TextEncoder().encode(JSON.stringify({ consent: { v: 1, age13: true }, receivedAt: old })).buffer);
+  env.TAKES.m.set(`takes/${HI}/take01/audio.wav`, wav());
   assert.equal((await call(env, 'PUT', `/v1/takes/${I}/take01/audio`, wav())).status, 410);
   assert.equal([...env.TAKES.m.keys()].filter((k) => k.startsWith('takes/')).length, 0);
-  env.TAKES.m.set(`takes/${I}/take02/meta.json`, new TextEncoder().encode(JSON.stringify({ consent: { v: 1, age13: true }, receivedAt: old })).buffer);
+  env.TAKES.m.set(`takes/${HI}/take02/meta.json`, new TextEncoder().encode(JSON.stringify({ consent: { v: 1, age13: true }, receivedAt: old })).buffer);
   assert.equal((await call(env, 'PUT', `/v1/takes/${I}/take02/meta`, meta())).status, 410);
-  assert.equal(env.TAKES.m.has(`takes/${I}/take02/meta.json`), false);
+  assert.equal(env.TAKES.m.has(`takes/${HI}/take02/meta.json`), false);
 });
 
 test('usage events: finish_song is counted; unknown names are still skipped', async () => {
@@ -316,4 +339,83 @@ test('usage events: daw (Send to computer) is counted with its label', async () 
   const pts = [], env = { TAKES: bucket(), EVENTS: { writeDataPoint: (d) => pts.push(d) } };
   const r = await (await call(env, 'POST', '/v1/events', JSON.stringify({ app: 'ios', build: 'b1', plan: 'free', id: 'x'.repeat(20), ev: [{ e: 'daw', p: 'delay ms', v: 4 }] }))).json();
   assert.equal(r.n, 1); assert.equal(pts[0].blobs[1], 'delay ms'); assert.equal(pts[0].doubles[0], 4);
+});
+
+test('install id as a header (X-Owner): same takes as the address form, and old builds keep working', async () => {
+  const env = { TAKES: bucket() }, H = { 'X-Owner': I };
+  assert.equal((await call(env, 'PUT', '/v1/takes/take01/meta', meta(), H)).status, 200);
+  assert.equal((await call(env, 'PUT', '/v1/takes/take01/audio', wav(), H)).status, 200);
+  assert.ok(env.TAKES.m.has(`takes/${HI}/take01/audio.wav`));
+  assert.equal((await call(env, 'PUT', `/v1/takes/${I}/take02/meta`, meta())).status, 200);   // an older build, same phone
+  assert.ok(env.TAKES.m.has(`takes/${HI}/take02/meta.json`));
+  assert.equal((await call(env, 'PUT', '/v1/takes/take01/meta', meta(), { 'X-Owner': 'short' })).status, 400);
+  assert.equal((await call(env, 'PUT', '/v1/takes/take01', meta())).status, 404);   // no header and no install id
+  assert.equal((await (await call(env, 'DELETE', '/v1/takes/take01', null, H)).json()).deleted, 2);
+  env.TAKES.m.set(`takes/${I}/old01/meta.json`, new TextEncoder().encode('{}').buffer);   // shared before takes were stored by hash
+  assert.equal((await (await call(env, 'DELETE', '/v1/installs', null, H)).json()).deleted, 2);   // take02 and the old one
+  assert.equal([...env.TAKES.m.keys()].filter((k) => k.startsWith('takes/')).length, 0);
+  assert.equal((await call(env, 'DELETE', '/v1/installs')).status, 400);
+});
+test('files on R2: audio, song files and previews go to FILES, records stay in KV; older files are still read; defaults rise', async () => {
+  const env = { TAKES: bucket(), FILES: bucket(), ADMIN_KEY: 'k' }, A = { Authorization: 'Bearer k' };
+  const song = JSON.stringify({ noodle: 'songs', songs: [{ title: 'x', song: { tracks: [] } }] });
+  await call(env, 'PUT', `/v1/takes/${I}/take01/meta`, meta()); await call(env, 'PUT', `/v1/takes/${I}/take01/audio`, wav());
+  await call(env, 'PUT', '/v1/songs/sFILES00001', song, { 'X-Owner': I }); await call(env, 'PUT', '/v1/songs/sFILES00001/preview', wav(), { 'X-Owner': I });
+  assert.deepEqual([...env.FILES.m.keys()].sort(), [`songs/sFILES00001/preview.wav`, `songs/sFILES00001/song.json`, `takes/${HI}/take01/audio.wav`]);
+  assert.ok(env.TAKES.m.has(`takes/${HI}/take01/meta.json`) && env.TAKES.m.has('songs/sFILES00001/meta.json'));
+  assert.equal((await call(env, 'GET', '/v1/songs/sFILES00001')).status, 200);
+  env.TAKES.m.set('songs/sOLDKV00001/meta.json', new TextEncoder().encode(JSON.stringify({ owner: hash(I), title: 'old', at: new Date().toISOString(), reports: 0 })).buffer);
+  env.TAKES.m.set('songs/sOLDKV00001/song.json', new TextEncoder().encode(song).buffer);   // a song shared before R2
+  assert.equal((await call(env, 'GET', '/v1/songs/sOLDKV00001')).status, 200);
+  assert.equal((await call(env, 'GET', `/v1/admin/get?key=takes/${HI}/take01/audio.wav`, null, A)).status, 200);
+  const u = await (await call(env, 'GET', '/v1/admin/usage', null, A)).json();
+  assert.equal(u.files.in, 'r2'); assert.equal(u.files.keys, 3); assert.equal(u.by.songs.keys, 3);
+  const l = await (await call(env, 'GET', '/v1/admin/ledger', null, A)).json();
+  assert.equal(l.files, 'r2'); assert.equal(l.limits.AUDIO_MB_PER_DAY, 15000); assert.equal(l.limits.SONGS_PER_DAY, 2500);
+  assert.equal((await (await call(env, 'DELETE', '/v1/songs/sOLDKV00001', null, { 'X-Owner': I })).json()).deleted, 2);
+  assert.equal((await (await call(env, 'DELETE', `/v1/installs/${I}`)).json()).deleted, 2);
+  assert.equal(env.FILES.m.size, 2);   // only the shared song's files are left
+});
+test('the Ledger counts exactly when requests arrive at the same moment', async () => {
+  const env = { TAKES: bucket(), ADMIN_KEY: 'k', INVITES_WITHOUT_DEVICECHECK: '1', SONGS_PER_DAY: '3' }, A = { Authorization: 'Bearer k' };
+  const song = JSON.stringify({ noodle: 'songs', songs: [{ title: 'x', song: { tracks: [] } }] });
+  const st = await Promise.all(Array.from({ length: 8 }, (_, i) => call(env, 'PUT', `/v1/songs/sSAMETIME0${i}`, song, { 'X-Owner': I }).then((r) => r.status)));
+  assert.equal(st.filter((x) => x === 200).length, 3);   // exactly the day's 3, not more
+  const owners = ['c', 'd'].map((c) => c.repeat(22)), codes = [];
+  for (const o of owners) codes.push((await (await call(env, 'GET', '/v1/invites/mine', null, { 'X-Owner': o })).json()).code);
+  const friend = 'f'.repeat(22);
+  const joins = await Promise.all([...codes, ...codes].map((c) => call(env, 'PUT', `/v1/invites/${c}/join`, null, { 'X-Owner': friend }).then((r) => r.json())));
+  assert.equal(joins.filter((j) => j.ok && !j.already).length, 1);   // one phone joins once, even all at once
+  for (const [o, c] of owners.map((o, i) => [o, codes[i]])) for (const x of 'ghi') await call(env, 'PUT', `/v1/invites/${c}/join`, null, { 'X-Owner': x.repeat(21) + o[0] });
+  await call(env, 'PUT', '/v1/admin/codes', JSON.stringify(['PROA1234', 'PROB1234']), A);
+  const got = await Promise.all(owners.map((o) => call(env, 'GET', '/v1/invites/mine', null, { 'X-Owner': o }).then((r) => r.json())));
+  assert.deepEqual(got.map((g) => g.reward).sort(), ['PROA1234', 'PROB1234']);   // two people earning at once get different codes
+});
+test('invites and Pro codes kept in KV before the Ledger are imported once by the owner', async () => {
+  const env = { TAKES: bucket(), ADMIN_KEY: 'k', INVITES_WITHOUT_DEVICECHECK: '1' }, A = { Authorization: 'Bearer k' }, put = (k, v) => env.TAKES.m.set(k, new TextEncoder().encode(JSON.stringify(v)).buffer);
+  put(`invites/owners/${hash(I)}.json`, { code: 'ABCDEF', joined: [hash(I2)], reward: null });
+  put('invites/codes/ABCDEF.json', { owner: hash(I) });
+  put(`invites/joined/${hash(I2)}.json`, { code: 'ABCDEF', at: '2026-11-20T00:00:00Z' });
+  put('rewards/pool.json', ['OLDCODE1', 'USEDCODE']); put('rewards/given/USEDCODE.json', { at: 'x' });
+  const r = await (await call(env, 'POST', '/v1/admin/ledger-import', null, A)).json();
+  assert.equal(r.pool, 1);   // the code already handed out isn't put back
+  const me = await (await call(env, 'GET', '/v1/invites/mine', null, { 'X-Owner': I })).json();
+  assert.equal(me.code, 'ABCDEF'); assert.equal(me.joined, 1);
+  assert.equal((await (await call(env, 'PUT', '/v1/invites/ABCDEF/join', null, { 'X-Owner': I2 })).json()).already, true);
+  assert.equal((await call(env, 'POST', '/v1/admin/ledger-import', null, A)).status, 200);   // running it again changes nothing
+  assert.equal((await (await call(env, 'GET', '/v1/invites/mine', null, { 'X-Owner': I })).json()).joined, 1);
+});
+test('links use LINK_ORIGIN (the custom domain) once it is set', async () => {
+  const env = { TAKES: bucket(), LINK_ORIGIN: 'https://tuttii.example' }, song = JSON.stringify({ noodle: 'songs', songs: [{ title: 'x', song: { tracks: [] } }] });
+  assert.equal((await (await call(env, 'PUT', '/v1/songs/sDOMAIN0001', song, { 'X-Owner': I })).json()).url, 'https://tuttii.example/s/sDOMAIN0001');
+  assert.match((await (await call(env, 'GET', '/v1/invites/mine', null, { 'X-Owner': I })).json()).url, /^https:\/\/tuttii\.example\/i\/[A-Z2-9]{6}$/);
+  assert.match((await (await call({ TAKES: bucket() }, 'PUT', '/v1/songs/sDOMAIN0001', song, { 'X-Owner': I })).json()).url, /^https:\/\/x\.test\/s\//);
+});
+test('the Ledger removes counters older than 3 days when a new day starts', async () => {
+  const L = memoryLedger(), op = async (o, a) => (await L.get().fetch('https://ledger/' + o, { method: 'POST', body: JSON.stringify(a) })).json();
+  for (const day of ['2026-11-01', '2026-11-02', '2026-11-03']) { await op('budget', { day, name: 'audio', bytes: 5 }); await op('takeCap', { day, who: 'w', take: 't', max: 9 }); }
+  assert.equal([...L.m.keys()].filter((k) => k.startsWith('d:') || k.startsWith('c:')).length, 6);
+  await op('budget', { day: '2026-11-04', name: 'audio', bytes: 5 });
+  assert.deepEqual([...L.m.keys()].filter((k) => k.startsWith('d:')).map((k) => k.slice(2, 12)).sort(), ['2026-11-02', '2026-11-03', '2026-11-04']);
+  assert.equal((await L.get().fetch('https://ledger/constructor', { method: 'POST', body: '{}' })).status, 404);   // only the listed operations
 });
