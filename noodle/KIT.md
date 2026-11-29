@@ -50,3 +50,16 @@ Owner: more percussion for the pads, the drum editor and beatboxing, with noises
 4. The Free / Pro split above?
 5. New songs start with the main 6 (rest added from a list in Your kit), or with more?
 
+### Owner's answers (29 Nov, second round)
+1. Two sets of 8 pads with a switch: yes. 2. Ding as above: yes. 3. Kit up to 24: yes. 4. Free / Pro split: yes.
+5. Kits start with more drums in, at least a full 8.
+
+### Proposal and questions (29 Nov, third round)
+- New songs start with 16 free drums, both pad sets full. Drums: Kick, Snare, Clap, Closed hat, Open hat, Crash, Rimshot, Ride.
+  Percussion: Triangle, Shaker, Tambourine, Cowbell, High tom, Mid tom, Floor tom, Conga. Pro extras added from the list in Your kit.
+- Existing songs keep their kit and only gain the open hat.
+- Found by sound when beatboxing: the main kit, open hat, triangle "ding", shaker "chk", claves "tok", bongo "pop"; the others once taught.
+1. New songs start with these 16?
+2. Conga moves to free (so all 16 are free)?
+3. Existing songs only gain the open hat?
+
