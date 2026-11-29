@@ -141,7 +141,7 @@ function statsFlush(){ clearTimeout(statsT); statsT=0; if(!statsQ.length) return
   try{ fetch(NOODLE_API+'/v1/events',{method:'POST',headers:{'Content-Type':'text/plain'},keepalive:true,body:JSON.stringify({app:/NoodleApp/.test(navigator.userAgent)?'ios':'web', build:NOODLE_BUILD, plan:isPro()?'pro':'free', id:statsId(), ev})}).catch(()=>{}); }catch(e){} }
 /* once a day: an open (return rates), and a session's totals when the app goes to the background */
 function statsOpen(){ try{ const day=new Date().toISOString().slice(0,10); if(localStorage.getItem('noodle.ev.open')===day) return; trackOnce('first_open'); localStorage.setItem('noodle.ev.open',day); }catch(e){ return; } track('open'); }
-function statsSessionEnd(){ const s=statsSess; if(s.takes||s.edits){ track('session','takes',s.takes); track('session','edits',s.edits); track('session','minutes',Math.round((Date.now()-s.at)/6e4)); } s.takes=0; s.edits=0; s.at=Date.now(); }
+function statsSessionEnd(){ const s=statsSess; if(s.takes||s.edits){ track('session','takes',s.takes); track('session','edits',s.edits); track('session','minutes',Math.round((Date.now()-s.at)/6e4)); } if(s.lagFix) track('session','sound fell behind',s.lagFix); s.lagFix=0; s.takes=0; s.edits=0; s.at=Date.now(); }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ statsSessionEnd(); statsFlush(); } else statsOpen(); });
 statsOpen();
 const NOODLE_API=(()=>{ try{ return localStorage.getItem('noodle.api')||'https://noodle-takes.cracked.workers.dev'; }catch(e){ return 'https://noodle-takes.cracked.workers.dev'; } })();   /* 'noodle.api' is for tests */

@@ -39,17 +39,25 @@ let audioRestarts=0;
 let audioBusy=0;   /* a video is being recorded from the live sound */
 function audioLagCheck(){ if(!ctx||recState||audioBusy||ctx.state!=='running'||document.hidden) return; if(tapIn&&(tapIn.state==='count'||tapIn.state==='take')) return; const d=outDelay();
   if(ctx._base==null){ if(ctx.currentTime>1.5) ctx._base=d; return; }
-  if(d>Math.max(0.12,ctx._base+0.08)) audioRestart(); }
+  if(d>Math.max(0.12,ctx._base+0.08)){ try{ statsSess.lagFix=(statsSess.lagFix||0)+1; }catch(e){} audioRestart(); } }   /* usage: how often the sound still falls behind (should be rare now) */
 function audioRestart(){ const old=ctx, T=tapIn, padWas=!!(T&&T.playing), was=playing&&!padWas, L0=loopLen(), at=was?(((ctx.currentTime-t0)%L0)+L0)%L0:playFrom; try{ stopAll(); }catch(e){} playing=false; try{ mfxStop(); }catch(e){}
-  S.tracks.forEach(t=>{ try{ disposeTrack(t); }catch(e){} t._g=null; t._p=null; t._snd=null; t._src=null; t._dirty=true; });
-  metroGain=null; metroSrc=null; metroBuf=null; metroDirty=true; renderedLen=0; ctx=null; chain=null; audioRestarts++;
-  try{ old.close(); }catch(e){} ctxMake(); try{ applyAllMix(); }catch(e){} scheduleRender();
+  S.tracks.forEach(t=>{ try{ disposeTrack(t); }catch(e){} t._g=null; t._p=null; t._snd=null; t._src=null; });   /* the parts already made are kept (a sound file plays in any audio context): no re-render, so a restart takes a moment, not seconds */
+  metroGain=null; metroSrc=null; ctx=null; chain=null; audioRestarts++; audioRestartAt=performance.now();
+  try{ old.close(); }catch(e){} ctxMake(); try{ applyAllMix(); }catch(e){}
   if(T){ T.bus=null; T.playing=false; if(T.xy){ T.xy.rel=null; T.xy.cur=null; T.xy.down=false; } if(padWas) tapPlay(); }   /* the pad's sound is rebuilt on the next touch (padBus) */
   else if(was){ playFrom=at; togglePlay(); } }
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeout(audioLagCheck,800); });
+/* 29 Nov (owner): after switching between Noodle and Chrome with the Drum pads open, a sample's start repeated a few times, then everything
+   sounded late. iOS changes the audio while Noodle is away and doesn't report it as a delay, so the check above never fired. Leaving
+   Noodle stops everything (onHide; the owner chose the most stable option: nothing plays in the background); coming back makes a fresh
+   audio context straight away (the app re-applies its audio session first: noodleForeground), unless something is being recorded. */
+let audioRestartAt=0, hiddenAt=0;
+function audioReturn(){ if(!ctx||document.hidden||recState||audioBusy) return; if(tapIn&&(tapIn.state==='count'||tapIn.state==='take')) return;
+  if(performance.now()-audioRestartAt<1500) return; audioRestart(); }
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ hiddenAt=performance.now(); return; } if(hiddenAt&&performance.now()-hiddenAt>300) audioReturn(); setTimeout(audioLagCheck,800); });
+window.noodleForeground=()=>{ try{ if(hiddenAt&&performance.now()-hiddenAt>300) audioReturn(); else if(ctx&&ctx.state!=='running'&&ctx.state!=='closed') ctx.resume(); }catch(e){} };   /* the app is in front again (NoodleWebApp.swift) */
 /* the one place the audio context is made (ensureCtx, and the warm-up at start): master chain, the Bitcrusher's worklet, the watchdog */
 function ctxMake(){ const AC=window.AudioContext||window.webkitAudioContext; ctx=new AC({latencyHint:'interactive'});
-  chain=buildChain(ctx, true); applyMaster(); fxWorklet(ctx); audioWatch(); S.tracks.forEach(t=>{ t._dirty=true; }); }
+  chain=buildChain(ctx, true); applyMaster(); fxWorklet(ctx); audioWatch(); S.tracks.forEach(t=>{ if(!t._buf||t._buf.sampleRate!==ctx.sampleRate) t._dirty=true; }); if(metroBuf&&metroBuf.sampleRate!==ctx.sampleRate) metroDirty=true; }   /* parts already made are kept unless the sound rate changed (a restart: 29 Nov) */
 /* the moment of the song being heard right now: currentTime is what's being sent out, which reaches the ears later (the output delay: small on the
    speaker, 0.15-0.3 s or more on Bluetooth). The playhead and tap timing use this so the picture matches the sound (owner, 26 Nov). */
 function heardNow(){ const c=ctx; if(!c) return 0; const t=c.currentTime;

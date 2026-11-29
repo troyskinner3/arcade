@@ -1,7 +1,7 @@
 // Recording with pads (round 26-29): Record on an instrument track asks once how to record (Mic or the pads that fit it), remembers it,
 // and Record with in the track's sheet changes it; vocals never ask. The pad screen records into that track from the playhead's bar until
 // Stop (up to 16 bars): chords on the nearest 8th held until the next, drum hits on 16ths with Add more, note pads and the Play pad in the
-// track's range (a bass is low), a tapped rhythm kept exactly with notes in the key (Other notes keeps it). Keep adds one part to the track
+// track's range (a bass is low), (Tap a rhythm removed 29 Nov: a track set to it asks again). Keep adds one part to the track
 // (one Undo); Back or Stop in the count-in adds nothing and puts the song's length and key back. Prints {..., errs:[]}.
 const {chromium,devices}=require('playwright');
 (async()=>{ const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}); const p=await (await b.newContext({...devices['iPhone 13']})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
@@ -40,14 +40,9 @@ const {chromium,devices}=require('playwright');
     tapKeep(); await w(400); out.drumKept=S.tracks.some(t=>s2LaneId(t)===kit.id&&t.hits&&t.hits.length===6);
     // note pads on a bass: low
     const bass=add('bass',{rin:'notes'}); s2.armId=bass.id; s2Record(); await w(300); out.bassPads=tapIn.pads.map(c=>c.p+12*tapIn.oct); tapClose();
-    // tap a rhythm on a lead over the chords in the song
+    // Tap a rhythm was removed (owner, 29 Nov): a lead set to it asks again, and the list doesn't offer it
     S.tracks.push(mkTrack('keys',{id:S.nextId++,off:0,len:4,lenSet:true,rep:false,chordType:'triad',notes:[[0,57],[16,53],[32,48],[48,55]].map(([s,p])=>({s,l:16,p,v:.7}))})); S.bars=4; save(); flushSave(); renderTracks();
-    const lead=add('lead',{rin:'rhythm'}); s2.armId=lead.id; s2PlayheadTo(0); s2Record(); await w(400); out.onePad=document.querySelectorAll('#tapIn .ti-pad').length===1;
-    const steps=[0,4,6,8,12,16,20,24,28]; tapRec(); await until(()=>tapIn.start); for(const s of steps) await tapAt('#tiOne',s); await stopAt(31);
-    await until(()=>tapIn.state==='review'); const K=currentKey(), sc=SCALES[PARENT[K.scale]||K.scale], ink=q=>sc.includes(((q-K.tonic)%12+12)%12);
-    const m1=tapIn.tr.notes; out.rhythm=m1.map(n=>n.s).join()===steps.join()&&tapIn.tr.len===2; out.melInKey=m1.every(n=>ink(n.p)); out.melRange=m1.every(n=>n.p>=60&&n.p<=84);
-    const p1=m1.map(n=>n.p).join(); let diff=false; for(let k=0;k<5&&!diff;k++){ await tapOther(); diff=tapIn.tr.notes.map(n=>n.p).join()!==p1; } out.otherDiffers=diff; out.otherRhythm=tapIn.tr.notes.map(n=>n.s).join()===steps.join();
-    out.notInSave=!JSON.parse(songJson()).tracks.some(t=>t.id===tapIn.tr.id); tapClose(); out.dropped=!S.tracks.some(t=>s2LaneId(t)===lead.id&&hasContent(t))&&S.bars===4;
+    const lead=add('lead',{rin:'rhythm'}); s2.armId=lead.id; s2PlayheadTo(0); s2Record(); await w(400); out.rhythmGone=!tapIn&&!$('nxScrim').hidden&&!/Tap a rhythm/.test($('nxSheet').textContent)&&/Play pad/.test($('nxSheet').textContent); nxClose(); await w(150); lead.rin='mic';
     // Play pad on the lead: a slide with brightness
     lead.rin='xy'; s2.armId=lead.id; s2Record(); await w(400); const box=$('tiXY'), R=box.getBoundingClientRect(), n=tapIn.xy.ps.length, X=i=>R.left+(i+0.5)*R.width/n, pe=(type,i,y)=>box.dispatchEvent(new PointerEvent(type,{bubbles:true,clientX:X(i),clientY:R.top+y*R.height,pointerId:1}));
     tapRec(); await until(()=>tapIn.start); const T=tapIn, waitSt=async st=>until(()=>ctx.currentTime>=T.start+st*stepDur()+T.lat);
@@ -61,10 +56,10 @@ const {chromium,devices}=require('playwright');
     out.model={onsets:onOk/40, inKey:keyOk/40, range:rangeOk/40, strongChord:+(strong/Math.max(1,strongN)).toFixed(2)};
     out.noTapItIn=(await s2AddSheet(false), await w(150), !/Tap it in|Drum pads/.test($('nxSheet').textContent)); nxClose();
     return out; });
-  const want={ask:'Mic|Chord pads|Note pads', voxWays:1, kitWays:'mic,drums', bassWays:'mic,notes,rhythm,xy', remembered:'chords', padsOpen:true, padsC:'C Dm Em F G Am',
+  const want={ask:'Mic|Chord pads|Note pads', voxWays:1, kitWays:'mic,drums', bassWays:'mic,notes,xy', remembered:'chords', padsOpen:true, padsC:'C Dm Em F G Am',
     chordNotes:'0:8:A 8:8:F 16:20:C 36:12:G', reviewBtns:'Keep|Retake', notSavedYet:true, kept:true, undone:true, straight:true, stopped:true, recWith:'Chord pads', switched:'mic', voxRow:true,
-    drumPads:'Kick Snare Clap Hat Crash', drum1:'1:0k 4s 8k 12s', drumBtns:'Keep|Retake|Add more', drum2:'0k 2h 4s 6h 8k 12s', drumKept:true, onePad:true, rhythm:true, melInKey:true, melRange:true,
-    otherDiffers:true, otherRhythm:true, notInSave:true, dropped:true, xy:'1:0:4:0:hi 4:4:2:lo', noTapItIn:true};
+    drumPads:'Kick Snare Clap Hat Crash', drum1:'1:0k 4s 8k 12s', drumBtns:'Keep|Retake|Add more', drum2:'0k 2h 4s 6h 8k 12s', drumKept:true, rhythmGone:true,
+    xy:'1:0:4:0:hi 4:4:2:lo', noTapItIn:true};
   for(const [k,v] of Object.entries(want)) if(r[k]!==v) errs.push(k+': '+JSON.stringify(r[k]));
   if(!/^[^:]+:true:/.test(r.chordPart)||!r.chordPart.startsWith('3:')) errs.push('chordPart: '+r.chordPart);
   if(!(r.bassPads&&r.bassPads.length===8&&r.bassPads.every(q=>q>=28&&q<=55))) errs.push('bassPads: '+JSON.stringify(r.bassPads));

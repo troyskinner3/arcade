@@ -1,6 +1,6 @@
 "use strict";
 /* ============================== mic + recording ============================== */
-let lastNoise=null, mic=null, capturing=false, recState=null, guessFix=null, teachQueue=null, teachGot={};
+let lastBuzz=null, lastNoise=null, mic=null, capturing=false, recState=null, guessFix=null, teachQueue=null, teachGot={};
 function micAllowedByPage(){
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.isSecureContext) return false;
   try{ const pp=document.permissionsPolicy||document.featurePolicy; if(pp&&pp.allowsFeature) return pp.allowsFeature('microphone'); }catch(e){}
@@ -37,6 +37,7 @@ function dropMic(){
   playThroughSilentSwitch();
 }
 function onHide(){
+  try{ const T=tapIn; if(T){ if(T.state==='count'||T.state==='take') tapCancelTake(); else tapStopPlay(); } }catch(e){}   /* the pads stop too: a take is dropped cleanly, the take's loop stops (owner, 29 Nov) */
   pauseSilentSwitch();
   if(recState){ capturing=false; recState=null; setRecUI(false); teachQueue=null; if(!$('recSheet').hidden){ $('recSheet').hidden=true; document.body.style.overflow=''; } if(rs.mode){ const r=rs.resume; rs.mode=null; S.target=null; if(r) restoreSnap(r.snap).then(()=>{ hist.cur=r.snap; takeBar=r.bar; renderTracks(); }); else renderTracks(); } }
   if(ctx){ stopAll(); if(origSrc){ try{origSrc.stop();}catch(e){} origSrc=null; } playing=false; try{ ctx.suspend(); }catch(e){} }
@@ -77,10 +78,10 @@ async function startRecord(calib=false, teach=null){ if(!calib&&!teach&&feelBeat
   metroGain.gain.value=0.75; metroSrc=startSrc(metroBuf,metroGain,when,0); gateOpen(when);
   if(!calib && !teach && feelBeat()){   /* felt metronome: the count-in clicks and buzzes, then only the buzz (no click in the take) */
     metroGain.gain.setValueAtTime(0.75,ctx.currentTime); metroGain.gain.setValueAtTime(0,when+bar-0.03);
-    native({type:'metro', ...metroAt(when), beatMs:bar/4*1000, beats:Math.ceil((bar+L)/(bar/4)), perBar:4}); }
+    metroSchedule(when, bar/4, Math.ceil((bar+L)/(bar/4))); }
   let arp=false; if(S.keyRef && !calib && !teach && INST[S.inst].kind==='pitched'){ const K=keyKnown(), g=S.prompt&&S.tracks.find(t=>t.guide&&t.notes&&t.notes.length), first=g?g.notes.slice().sort((a,b)=>a.s-b.s)[0]:null;
     if(first){ playKeyArp(K, when, bar, pitchOf(first)); arp=true; } else if(K){ playKeyArp(K, when, bar); arp=true; } }   /* a guided tune: the arpeggio starts and ends on its first note */
-  recState={arp, calib, teach, taps:[], inst:S.inst, countStart:when, start:when+bar, end:when+bar+L, preroll, poff, along, lat:calib?0:(!teach&&S.inst==='vox'&&S.vocLat!=null?S.vocLat:latency()), chunks:[]};
+  recState={arp, calib, teach, taps:[], inst:S.inst, countStart:when, start:when+bar, end:when+bar+L, preroll, poff, along, lat:calib?0:(!teach&&S.inst==='vox'&&S.vocLat!=null?S.vocLat:latency()), chunks:[], buzz:(!calib&&!teach&&feelBeat())?buzzOffset():null};
   if(!teach) teachQueue=null;
   capturing=true; setRecUI(true);
 }
@@ -139,12 +140,42 @@ $('s2TapPad').addEventListener('pointerdown',e=>{ e.preventDefault(); const r=re
 function metroAt(when){ const now=performance.now(); let heardIn;
   try{ const ts=ctx.getOutputTimestamp&&ctx.getOutputTimestamp(); if(ts&&ts.contextTime>0&&ts.performanceTime>0&&Math.abs(now-ts.performanceTime)<1000) heardIn=ts.performanceTime+(when-ts.contextTime)*1000-now; }catch(e){}
   if(heardIn==null) heardIn=(when-ctx.currentTime+Math.min(0.15,ctx.outputLatency||ctx.baseLatency||0))*1000;
-  return {inMs:Math.round(heardIn+(Number.isFinite(+S.buzzMs)&&S.buzzMs!=null?+S.buzzMs:BUZZ_MS)), sentMs:Date.now()}; }
+  return {inMs:Math.round(heardIn+buzzOffset()), sentMs:Date.now()}; }
+/* The buzz's offset: measured on this phone when it can be (buzzLearn), else the default; Buzz timing (Mic and timing) moves it from
+   there (its default, BUZZ_MS, means no change). */
+function buzzOffset(){ const nudge=Number.isFinite(+S.buzzMs)&&S.buzzMs!=null?+S.buzzMs-BUZZ_MS:0; return (Number.isFinite(S.buzzAuto)?S.buzzAuto:BUZZ_MS)+nudge; }
+/* The felt metronome is sent one bar at a time, each bar re-timed against the sound just before it starts (29 Nov: one schedule for a
+   whole take let any difference between the phone's sound and its vibration grow, and missed a sound delay that changed mid-take). */
+let metroTimers=[];
+function metroStopAll(){ metroTimers.forEach(clearTimeout); metroTimers=[]; native({type:'metroStop'}); }
+function metroSchedule(when, beat, beats){ metroTimers.forEach(clearTimeout); metroTimers=[]; const bars=Math.ceil(beats/4);
+  for(let b=0;b<bars;b++){ const at=when+b*4*beat, n=Math.min(4,beats-b*4), send=()=>{ if(ctx) native({type:'metro', ...metroAt(at), beatMs:beat*1000, beats:n, perBar:4}); };
+    if(b===0) send(); else metroTimers.push(setTimeout(send, Math.max(0,(at-beat*0.5-ctx.currentTime)*1000))); } }
+/* Measure the buzz on this phone (29 Nov, owner: after the +50 guess it was half a beat early): during a Mic take's count-in the phone's
+   own mic hears both the click (from the speaker, high) and the vibration motor (a low thump through the phone's body). Both reach the
+   mic the same way, so the gap between them is exactly how far the buzz is off from what you hear. Taken from the 4 count-in beats when at
+   least 3 agree; it then sets the buzz for every take (pads too), and keeps learning from each Mic take. */
+function buzzLearn(r, sr, micOverride){ if(r.buzz==null||r.calib||r.teach||r.preroll||r.arp) return null; const beat=(r.start-r.countStart)/4, pad=Math.min(0.8*beat,0.7);
+  const x=micOverride||assemble(r.chunks, r.countStart-pad, r.start+0.6, sr);
+  const lo=biquad(biquad(biquad(biquad(x,'lp',220,0.707,sr),'lp',220,0.707,sr),'hp',60,0.707,sr),'hp',60,0.707,sr), hi=biquad(biquad(biquad(x,'hp',1200,0.707,sr),'hp',1200,0.707,sr),'lp',2600,0.707,sr);   /* the clicks are 1.5 and 2 kHz */
+  const env=(y,ms)=>{ const w=Math.max(1,Math.round(ms/1000*sr)), o=new Float32Array(y.length); let q=0; for(let i=0;i<y.length;i++){ q+=y[i]*y[i]; if(i>=w) q-=y[i-w]*y[i-w]; o[i]=Math.sqrt(Math.max(0,q)/w); } return o; };
+  const L=env(lo,6), H=env(hi,3), floor=a=>{ const b=[]; for(let i=0;i<a.length;i+=16) b.push(a[i]); b.sort((p,q)=>p-q); return b[Math.floor(b.length*0.3)]||1e-9; }, fL=floor(L), fH=floor(H);
+  /* hits: where the level first rises past half its local peak, at least `gap` apart, loud enough (k times the quiet level and, for thumps, enough next to the clicks) */
+  const hits=(E,fl,k,minV,gap)=>{ const out=[], g=Math.round(gap*sr); let i=0; while(i<E.length){ if(E[i]>k*fl&&E[i]>minV){ let pk=i; for(let j=i;j<Math.min(E.length,i+Math.round(0.06*sr));j++) if(E[j]>E[pk]) pk=j; let st=pk; while(st>i&&E[st-1]>E[pk]*0.5) st--; out.push({i:st,v:E[pk]}); i=pk+g; } else i++; } return out; };
+  let mxH=0; for(let i=0;i<H.length;i++) if(H[i]>mxH) mxH=H[i]; const clicks=hits(H,fH,8,0.25*mxH,0.6*beat);   /* the clicks: the loudest highs (a thump's faint highs don't count) */ if(clicks.length<4) return null; const cl=clicks.slice(0,4), loudC=Math.max(...cl.map(c=>c.v));
+  const th=hits(L,fL,8,0.08*loudC,0.6*beat).filter(t=>t.i>cl[0].i-Math.round(0.75*beat*sr)&&t.i<cl[3].i+Math.round(0.75*beat*sr)); if(th.length<3) return null;   /* a real thump: well above the room and not just the click's own low end */
+  const gaps=[]; th.slice(0,4).forEach((t,k)=>{ const c=cl[k]; if(c&&Math.abs(t.i-c.i)<0.75*beat*sr) gaps.push((t.i-c.i)/sr); });   /* in order: nothing buzzes before the first count-in beat, so the first thump goes with the first click (even half a beat off) */
+  if(gaps.length<3) return null; gaps.sort((p,q)=>p-q); const m=gaps[Math.floor(gaps.length/2)];
+  if(gaps[gaps.length-1]-gaps[0]>0.04) return null;   /* they don't agree: noise, not the motor */
+  const now=clamp(r.buzz-m*1000,-400,400), prev=Number.isFinite(S.buzzAuto)?S.buzzAuto:null;   /* early (thump before click: m<0) moves the buzz later */
+  S.buzzAuto=Math.round(prev==null||Math.abs(now-prev)>120?now:(prev+now)/2); S.buzzAutoN=(S.buzzAutoN||0)+1; save();
+  try{ track('session','buzz measured',Math.round(m*1000)); }catch(e){}
+  return {gap:+m.toFixed(3), n:gaps.length, auto:S.buzzAuto}; }
 const BUZZ_MS=50;   /* the default nudge: the owner's iPhone felt right at +50 ms on the 27 Nov build (it was −15 before the playhead and buzz followed the heard sound); Buzz timing changes it */
 /* the felt metronome runs only in the iPhone app (the web can't buzz an iPhone) */
 const feelBeat=()=>S.feelBeat!==false&&!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.noodleNative);
 const REC_ALONG=0.6;   /* about −4 dB */
-function setRecUI(on){ if(!on){ native({type:'metroStop'}); try{ applyTrim(); }catch(e){} }   /* back to the normal level */
+function setRecUI(on){ if(!on){ metroStopAll(); try{ applyTrim(); }catch(e){} }   /* back to the normal level */
  $('s2TapPad').hidden=!(on&&tapPadOn());
  RSE.hidden=!on; $('recBtn').classList.toggle('live',on); $('recTxt').textContent=on?'Stop':'Start recording';
  }
@@ -198,6 +229,7 @@ async function finishRecord(){
   bleedHint=false; if(r.inst==='vox' && leak>0){ const h=biquad(x,'hp',150,0.707,sr); let q=0; for(let i=0;i<h.length;i++) q+=h[i]*h[i]; const voice=Math.sqrt(q/Math.max(1,h.length)); bleedHint = voice>0 && leak/voice>0.15; }
   if(r.calib){ finishCalib(x,sr,pre); showReview(); return; }
   if(r.teach){ finishTeach(x,sr,r.teach); if(!teachQueue) showReview(); return; }
+  try{ lastBuzz=buzzLearn(r,sr); }catch(e){}
   const nf=countInFloor(r); try{ const ck=countInClick(r,sr,pre); if(ck) x.click=ck; }catch(e){}
   if(takeIsSilence(x,sr,nf)){ lastNoise=null; toast('Nothing recorded: Noodle only heard the room.'); flushSave(); if(takeMode()) afterTake(); else showReview(); return; }
   const fd=frameDbs(x,sr), top=fd.length?fd[Math.floor((fd.length-1)*0.99)]:null; lastNoise = nf!=null&&top!=null ? {floor:+nf.toFixed(1), top:+top.toFixed(1)} : null;

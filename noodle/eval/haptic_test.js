@@ -1,5 +1,6 @@
 // Felt metronome: in the iPhone app (a fake noodleNative here) a take's count-in clicks, then the click stops as recording starts and
-// the phone is asked to buzz every beat (count-in + take, strong on each bar's first beat); stopping sends metroStop. Off in the web.
+// the phone is asked to buzz every beat (count-in + take, strong on each bar's first beat), one bar at a time, each re-timed just before
+// it starts (29 Nov); stopping sends metroStop. Off in the web.
 const {chromium,devices}=require('playwright');
 (async()=>{ const b=await chromium.launch({args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--autoplay-policy=no-user-gesture-required']}); const errs=[], out={};
   for(const app of [true,false]){ const c=await b.newContext({...devices['iPhone 13'],permissions:['microphone']}); const p=await c.newPage(); p.on('pageerror',e=>errs.push(e.message));
@@ -13,6 +14,6 @@ const {chromium,devices}=require('playwright');
       const startTap=window.__m.filter(m=>m.type==='haptic'&&m.style==='medium').length;   /* no extra tap on the first beat */
       cancelRecord(); return {started:true, timing, nudge:Math.abs(m1-m0-40)<=15, dflt, startTap, after, msgs:window.__m.filter(m=>['metro','metroStop','metroWarm'].includes(m.type)).map(m=>m.type==='metro'?`metro:${m.beats}:${Math.round(m.beatMs)}:${m.perBar}`:m.type)}; });
     out[app?'app':'web']=r; await c.close(); }
-  if(!out.app.started||!out.app.timing||!out.app.nudge||!out.app.dflt||out.app.startTap!==0||out.app.after!==0||out.app.msgs.find(m=>m.startsWith('metro:'))!=='metro:8:500:4'||!out.app.msgs.includes('metroStop')) errs.push('app '+JSON.stringify(out.app));
+  if(!out.app.started||!out.app.timing||!out.app.nudge||!out.app.dflt||out.app.startTap!==0||out.app.after!==0||out.app.msgs.find(m=>m.startsWith('metro:'))!=='metro:4:500:4'||out.app.msgs.filter(m=>m.startsWith('metro:')).length<2||!out.app.msgs.includes('metroStop')) errs.push('app '+JSON.stringify(out.app));
   if(!out.web.started||out.web.after===0||out.web.msgs.length) errs.push('web '+JSON.stringify(out.web));
   console.log(JSON.stringify({...out,errs})); await b.close(); })();

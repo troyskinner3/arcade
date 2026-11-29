@@ -96,6 +96,16 @@ final class ProStore: NSObject, WKScriptMessageHandler {
 final class NativeBridge: NSObject, WKScriptMessageHandler {
   static let shared = NativeBridge()
   weak var web: WKWebView?
+  override init() {
+    super.init()
+    let nc = NotificationCenter.default
+    nc.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in self?.foreground() }
+    nc.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] n in
+      let t = (n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt).flatMap { AVAudioSession.InterruptionType(rawValue: $0) }
+      if t == .ended { self?.foreground() } }
+  }
+  /* back in front, or an interruption (a call, another app's audio) ended: the audio session again, then the page's fresh audio */
+  private func foreground() { NoodleWebApp.audioSession(); web?.evaluateJavaScript("window.noodleForeground && window.noodleForeground()") }
   private var started = false
   private let light = UIImpactFeedbackGenerator(style: .light)
   private let medium = UIImpactFeedbackGenerator(style: .medium)
@@ -295,7 +305,11 @@ final class MidiOut: @unchecked Sendable {
 
 @main
 struct NoodleWebApp: App {
-  init() {
+  init() { NoodleWebApp.audioSession() }
+  /* the app's audio setup. Re-applied each time Noodle comes back to the front or an interruption ends (29 Nov, owner: after switching
+     to Chrome and back, drum sounds stuttered and came late; iOS can change the session while the app is away), then the page makes a
+     fresh audio context (window.noodleForeground). No background audio (owner, 29 Nov): nothing plays when Noodle isn't in front. */
+  static func audioSession() {
     let s = AVAudioSession.sharedInstance()
     try? s.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothA2DP])
     try? s.setAllowHapticsAndSystemSoundsDuringRecording(true)   // the felt metronome buzzes while the mic records
