@@ -1,19 +1,44 @@
 # Noodle takes service
 
-Stores takes people chose to share (opt-in, 13+) so Noodle can learn from them. Cloudflare Worker + KV namespace `noodle-takes`
-(free plan, no card), separate from Fan to See. API and rules are at the top of `src/index.js`. `npm test` runs the tests (no dependencies).
+Stores takes people chose to share (opt-in, 13+) so Noodle can learn from them, song links, invites and crash reports. A Cloudflare Worker,
+separate from Fan to See. API and rules are at the top of `src/index.js`. `npm test` runs the tests (no dependencies).
+
+**Where things are kept** (since 29 Nov 2026, from the architecture review, `noodle/ARCHITECTURE_REVIEW.md`):
+- **KV namespace `noodle-takes`** (`TAKES_KV`): the small JSON records (take records, song link records, sign-ups, crash reports, reports).
+- **R2 bucket `noodle-files`** (`FILES`): take audio, song files and previews. The deploy uses it once R2 is on for the account; until then
+  files stay in KV. Files stored in KV earlier are still read from there. R2 has no per-file expiry: the deploy sets lifecycle rules
+  (`takes/` deleted after 365 days, `songs/` after 730), counted from each upload.
+- **The Ledger** (`src/ledger.js`, a Durable Object, `LEDGER`): everything shared that must count exactly: the daily budgets, each phone's
+  takes a day, invite codes and who joined, and the pool of Pro codes. KV can be up to about 60 s behind between locations, so two requests
+  at once could both count as first; the Ledger runs one request at a time. `GET /v1/admin/ledger` shows today's counters, the limits in
+  use, and whether the Ledger, R2 and the rate limiters are really bound. After the first deploy with the Ledger, run once:
+  `POST /v1/admin/ledger-import` (admin key), which copies invites and Pro codes kept in KV before it (running it again changes nothing).
+- **Takes are stored under the install id's hash** (`takes/<sha256>/<take>/`). Current builds send the install id in the `X-Owner` header
+  (`PUT /v1/takes/:take/meta|audio`, `DELETE /v1/takes/:take`, `DELETE /v1/installs`); older builds' `/v1/takes/:install/:take/...` and
+  `DELETE /v1/installs/:install` still work and reach the same takes. Takes shared before 29 Nov were stored under the id itself; deleting
+  an install removes those too.
 
 - No accounts. Each install has a random id only that phone knows; it can add, update and delete its own takes.
 - A record is stored only if it carries `consent: {v, age13: true}`; audio only after its record. No IP addresses are stored.
-- Limits: 3 MB audio (WAV), 256 KB record, 300 takes per install per day, 150 MB of take audio a day for everyone together, 40 writes and
-  240 reads a minute per address (counted in memory only, best-effort; admin calls included).
+- Size limits: 3 MB audio (WAV), 256 KB record, 8 MB song file, 1.5 MB preview.
+- **Daily budgets** (for everyone together; the real cap on what a day can cost, since Cloudflare's spending limit doesn't cover storage).
+  Each is a Worker variable of the same name (Workers & Pages → noodle-takes → Settings → Variables and Secrets, type Text), so it can be
+  changed without a code change. Defaults while files are in KV / once they are on R2 (about 10 times the expected launch day):
+  `AUDIO_MB_PER_DAY` 150 / 15,000; `SONG_MB_PER_DAY` 150 / 3,000 (a new link counts its file plus 1.5 MB for the preview);
+  `SONGS_PER_DAY` 250 / 2,500; `SIGNUPS_PER_DAY` 400 / 5,000; `ERRORS_PER_DAY` 150 / 500; `TAKES_PER_INSTALL_PER_DAY` 300;
+  `REWARDS_PER_DAY` (Pro codes handed out) 25. Worst case on R2 at the defaults: about 18 GB of new files a day, about $0.27 a month each
+  day's worth adds in storage (R2 is about $0.015 a GB a month; check https://developers.cloudflare.com/r2/pricing/).
+- **Rate limits** a minute (Cloudflare's rate limiting bindings in `wrangler.toml`, per Cloudflare location, approximate): 300 writes and 1,200
+  reads per address, 60 writes per install (the `X-Owner` header, or the install id in an older build's address). Many phones can share one
+  address on mobile networks, so the per-install limit is the tight one. Keys are hashed. Without the bindings (local testing, or if
+  Cloudflare refuses them at deploy) the same numbers are counted in memory, per Worker instance.
 - Takes are kept 1 year at most, counted from when they first arrived (storage expires them on its own; 3 years before 25 Nov 2026).
-- Optional email list (`/v1/signups`): address + date + the consent wording agreed to, deduplicated, removable; 400 new addresses a day at most.
+- Optional email list (`/v1/signups`): address + date + the consent wording agreed to, deduplicated, removable; `SIGNUPS_PER_DAY` new a day.
   Not linked to takes. To be copied into Tuttii's marketing sheet (by hand or a script using the admin endpoints).
-- Crash reports (`/v1/errors`): error message, a few stack lines, app build, app or web, screen. No recordings, song content or ID. One record per distinct error per day (`errors/<day>/<hash>.json`), kept 90 days, at most 150 new ones a day. Read them with `/v1/admin/list?prefix=errors/`.
-- Song links (`/v1/songs/*`, listen page `/s/<id>`): a song someone chose to share by link (song file up to 8 MB + a 30 s WAV preview of 1.5 MB at most; new links share a 150 MB daily budget, preview room included).
+- Crash reports (`/v1/errors`): error message, a few stack lines, app build, app or web, screen. No recordings, song content or ID. One record per distinct error per day (`errors/<day>/<hash>.json`), kept 90 days, at most `ERRORS_PER_DAY` new ones a day. Read them with `/v1/admin/list?prefix=errors/`.
+- Song links (`/v1/songs/*`, listen page `/s/<id>`): a song someone chose to share by link (song file up to 8 MB + a 30 s WAV preview of 1.5 MB at most; new links share the `SONG_MB_PER_DAY` and `SONGS_PER_DAY` budgets).
   Anyone with the link can read it; only the sharing phone (its install id, stored hashed) can replace or delete it. Kept 2 years;
-  The first report hides it until the owner looks (restore puts it back); 250 new links a day at most (about 750 of the free plan's 1,000 daily writes in the worst case).
+  The first report hides it until the owner looks (restore puts it back).
   Reports (from the app or the page) carry a reason. `GET /v1/admin/reports` lists every reported song (title, reports, reasons, whether it is
   hidden, first and last report), newest first. Take one down with `DELETE /v1/admin/songs/<id>`, or put back one hidden by mistake with
   `PUT /v1/admin/songs/<id>/restore` (all with the admin key). Reply to anyone who writes to info@tuttii.io.
@@ -26,7 +51,7 @@ Stores takes people chose to share (opt-in, 13+) so Noodle can learn from them. 
 - Invites (`/v1/invites/*`, page `/i/<code>`): a 6-letter code per phone; friends' phones count once (hashed ids). 3 friends earn a Noodle Pro
   offer code from a pool: App Store Connect → Noodle → Monetization → In-App Purchases → Noodle Pro → Offer Codes → create one-time-use
   codes, download them, then `curl -X PUT -H "Authorization: Bearer $ADMIN_KEY" --data '["CODE1","CODE2"]' https://noodle-takes.cracked.workers.dev/v1/admin/codes`.
-  At most 25 handed out a day.
+  At most `REWARDS_PER_DAY` handed out a day. The pool lives in the Ledger, so two people earning at once get different codes.
 - **DeviceCheck (stops fake friends):** developer.apple.com → Certificates, IDs & Profiles → **Keys** → **+** → name `Noodle DeviceCheck`, tick
   **DeviceCheck** → Continue → Register → **Download** the `.p8` (only once) and note its **Key ID**. Cloudflare → noodle-takes → Settings →
   Variables and Secrets: add **Secret** `DC_KEY` = the whole `.p8` file's text, **Secret** `DC_KEY_ID` = the Key ID. While testing with builds run
@@ -34,17 +59,24 @@ Stores takes people chose to share (opt-in, 13+) so Noodle can learn from them. 
   From then on a join needs a real iPhone running Noodle, and each iPhone can join only once, ever. Without `DC_KEY`, joins are refused with 503 (the app keeps the
   code and tries later), because install ids are free to make up and anyone could collect Pro codes. `INVITES_WITHOUT_DEVICECHECK` = `1`
   turns that off; it is for local testing only (`dev/local-server.mjs` sets it).
-- Owner access (`/v1/admin/*`) needs the `ADMIN_KEY` secret. `GET /v1/admin/usage` shows how much is stored, by kind, against the free
-  plan's 1 GB (it reads every key's size, so use it now and then, not on a timer).
+- Owner access (`/v1/admin/*`) needs the `ADMIN_KEY` secret (compared as hashes, so timing doesn't leak it). `GET /v1/admin/usage` shows how
+  much is stored, by kind: `mb` is KV (1 GB included), `files` is R2 once it is used (it reads every key's size, so use it now and then).
+  `GET /v1/admin/list?prefix=` lists KV; add `&files=1` for the files store.
+- **Custom domain for links** (domain still to be decided, e.g. tuttii.app): add the domain to this Cloudflare account, uncomment the `[[routes]]`
+  block at the end of `wrangler.toml` with it, set the variable `LINK_ORIGIN` = `https://<domain>`, and deploy. New song and invite links
+  then use it; `workers.dev` links keep working. The iPhone app's associated domains and the app session's link code need the new domain too.
 - Hardening: audio must be exactly the WAV the app writes (44-byte header, 16-bit mono PCM, matching sizes); every reply carries
   `X-Content-Type-Options: nosniff`. A song's first report emails the owner (at most 30 emails a day); reports stop being stored after 10.
-  A Pro code handed out is marked (`rewards/given/<code>`), so it is never handed out twice or put back in the pool.
+  A Pro code handed out is marked in the Ledger, so it is never handed out twice or put back in the pool.
 
-## Cost: none, by design
-Storage is Workers KV on the free plan: no payment card, and when a limit is reached Cloudflare refuses the write (the app just keeps the
-take on the phone) instead of charging. Free limits: 1 GB stored (about 3,400 takes), 1,000 writes a day (about 250–300 takes a day),
-100,000 requests a day. This only stays true while the Cloudflare account is on the **Free** Workers plan: on the $5/month paid plan,
-going over is billed. If Noodle outgrows this, bind an R2 bucket as `TAKES` and the same code uses it.
+## Cost
+- **Free plan (no card):** when a limit is reached Cloudflare refuses the request instead of charging (the app keeps the take on the phone).
+  Free limits: KV 1 GB stored and 1,000 writes a day (each shared take writes its record to KV: about 1,000 takes a day; files are on R2
+  only once R2 is on), 100,000 Worker requests a day; the Ledger 100,000 requests and 100,000 rows written a day. Nothing is billed.
+- **Paid plan ($5 a month, agreed before marketing; ROADMAP section 7):** overuse is billed. The owner's ceiling is about $50 a month: set a
+  Workers spending limit and a budget alert in Cloudflare (Manage Account → Billing). The spending limit covers Workers requests and CPU
+  only, not KV, R2 or the Ledger's storage, so **the daily budgets above are the real cap**. Expected at about 1,000 users a day: $5–15 a
+  month (capacity plan in `noodle/ARCHITECTURE_REVIEW.md`).
 
 ## How it deploys (read this first: it is unusual)
 **The code lives here, but it is deployed from a different repository.** The Fan to See repo (`Persnickety-Games/fantasy-lab`) already holds the
@@ -55,12 +87,17 @@ branch and deploys `noodle-api/` with that token. Chosen so the owner had no new
   It is never triggered by pushes to either repo and is not part of the Fan to See site deploy.
 - The Worker is `noodle-takes` and its KV namespace is `noodle-takes`, on the same Cloudflare account as Fan to See, sharing nothing with it.
 - If that token is ever rotated or removed in fantasy-lab, this deploy stops working until it is replaced there.
-- To move the deploy into this repo later: add a `CLOUDFLARE_API_TOKEN` secret here (Workers Scripts: Edit, Workers KV Storage: Edit),
+- The deploy also creates the R2 bucket `noodle-files` if it can (R2 on for the account, and the token allowed **Workers R2 Storage: Edit**),
+  adds it as `FILES` and sets its lifecycle rules; otherwise it says so and files stay in KV. If Cloudflare refuses the rate limiting
+  bindings, it deploys again without them and says so. The token needs: Workers Scripts: Edit, Workers KV Storage: Edit, Workers R2
+  Storage: Edit (Durable Objects and rate limits come with Workers Scripts).
+- To move the deploy into this repo later: add a `CLOUDFLARE_API_TOKEN` secret here (the permissions above),
   copy the deploy steps from fantasy-lab's `noodle-takes.yml` into `.github/workflows/noodle-api.yml`, and delete the workflow there.
 - Owner step after the first deploy: Cloudflare → Workers → noodle-takes → Settings → Variables and Secrets → add secret `ADMIN_KEY`
   (any long random text; keep it private). Without it, the owner-only read endpoints refuse everyone.
 
-Local testing: `node dev/local-server.mjs` runs the service on localhost:8787 with in-memory storage (admin key `local`).
+Local testing: `node dev/local-server.mjs` runs the service on localhost:8787 with in-memory storage, an in-memory Ledger and in-memory
+rate limits (admin key `local`).
 
 ## Usage stats (`POST /v1/events`)
 Anonymous counts from the app go to Workers Analytics Engine (binding `EVENTS`, dataset `noodle_events`, in `wrangler.toml`), not to KV.
