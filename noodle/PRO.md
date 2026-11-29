@@ -79,7 +79,7 @@ Status: **confirmed** (owner agreed) or **proposed** (waiting on the owner).
 | Envelope (track sheet → More settings): attack, decay, sustain, release for pitched instruments; previewed free | confirmed Pro (owner, 27 Nov) |
 | Section types (Intro, Verse, Pre-chorus, Chorus, Drop, Bridge, Solo, Breakdown, Outro) with automatic numbering. Suggest Free | proposed |
 | Continue this (note editor •••): a short part grows into a phrase with a variation, an answer and an ending. Suggest Free | proposed |
-| Tap a rhythm (Record on a lead or bass track): tapped timing becomes a melody in the key, fitted to the chords; Other notes. Suggest Free | proposed |
+| ~~Tap a rhythm~~: removed (owner, 29 Nov: no good use; a different way to record to come) | removed |
 | Song sections: name, loop and duplicate Intro / Verse / Chorus / Bridge / Outro | proposed |
 | Your presets: vocal presets, track-effect presets, your own drum kits (any drum from any kit + your taught noises), saved on the phone and in backups (a preset with Pro parts is tried) | confirmed |
 | Beats: one per style (Night Drive trap, Dusty Steps boom bap, Rainy Window lo-fi, Night Bus drill, Sunny Side pop, Velvet R&B) | confirmed |

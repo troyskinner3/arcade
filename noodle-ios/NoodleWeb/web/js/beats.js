@@ -265,7 +265,7 @@ function harmBass(chords, K, bars, oct){ if(!HARM||!HARM.bass) return null; cons
    the song's chords. Play pad: across = notes in the key, up = brighter. The take becomes a new part on that track, in its sound and octave;
    nothing is added until Keep (one Undo). */
 const TAP_MAX=16;
-const REC_WAYS={kit:['mic','drums'], keys:['mic','chords','notes'], pad:['mic','chords','notes'], arp:['mic','chords','notes'], lead:['mic','notes','rhythm','xy'], bass:['mic','notes','rhythm','xy']};
+const REC_WAYS={kit:['mic','drums'], keys:['mic','chords','notes'], pad:['mic','chords','notes'], arp:['mic','chords','notes'], lead:['mic','notes','xy'], bass:['mic','notes','xy']};   /* Tap a rhythm removed (owner, 29 Nov: no good use; a different way to come later); a track set to it asks again */
 const recWays=inst=>REC_WAYS[inst]||['mic'];
 const TAP_NAMES={mic:'Mic',drums:'Drum pads',chords:'Chord pads',notes:'Note pads',rhythm:'Tap a rhythm',xy:'Play pad'};
 const TAP_INFO={mic:'Hum, sing, whistle or beatbox.',drums:'A big pad for each drum in your kit.',chords:'The key’s chords as big pads.',notes:'A pad for each note in the key.',rhythm:'Tap any rhythm. Noodle picks the notes, in the key.',xy:'Slide across for notes, up for a brighter sound.'};
@@ -455,13 +455,12 @@ async function tapRec(more){ const T=tapIn; if(!T||T.state==='count'||T.state===
   T.lat=outDelay()+0.01;   /* you tap to what you hear, which comes out a little after it's played */
   T.clicks=[0,1,2,3].map(i=>tapClick(when+i*beat,i===0));
   startAll(T.start, T.P*bar, {metro:true}); playing=true;
-  if(feelBeat()) native({type:'metro', ...metroAt(when), beatMs:beat*1000, beats:4+T.nb*4, perBar:4});
-  haptic('medium');
+  if(feelBeat()) metroSchedule(when, beat, 4+T.nb*4); else haptic('medium');   /* with the felt metronome its buzzes say the take is starting: an extra tap here landed off the beat (as on Mic takes, 25 Nov) */
   const at=(t,f)=>T.timers.push(setTimeout(f,Math.max(0,(t-ctx.currentTime)*1000)));
   for(let i=0;i<4;i++) at(when+i*beat-0.02,()=>tapUI('Get ready · '+(4-i)));
   for(let k=0;k<T.nb;k++) at(T.start+k*bar-0.02,()=>{ T.state='take'; tapUI(T.more?`Bar ${k+1} of ${T.nb}`:`Bar ${k+1} · tap Stop when you’re done`); });
   at(T.end+0.05,()=>tapFinish()); }
-function tapHalt(){ const T=tapIn; tapClear(); if(T) xyOff(T); native({type:'metroStop'}); if(playing){ stopAll(ctx.currentTime+0.02); playing=false; } if(T){ s2.cur=T.cur0; s2.pos=-1; playFrom=Math.min(T.cur0,S.bars)*16*stepDur(); } }
+function tapHalt(){ const T=tapIn; tapClear(); if(T) xyOff(T); metroStopAll(); if(playing){ stopAll(ctx.currentTime+0.02); playing=false; } if(T){ s2.cur=T.cur0; s2.pos=-1; playFrom=Math.min(T.cur0,S.bars)*16*stepDur(); } }
 function tapCancelTake(){ const T=tapIn; if(!T) return; tapHalt(); haptic('medium'); T.state=T.more&&T.tr?'review':'ready'; T.more=false; T.taps=[]; if(!T.tr) S.bars=T.bars0; tapUI(); }   /* Stop during the count-in, or during Add more: back to what you had */
 function tapStopTake(){ const T=tapIn; if(!T) return; if(T.state==='take'&&!T.more){ T.stopAt=ctx.currentTime; tapFinish(); } else tapCancelTake(); }
 async function tapFinish(){ const T=tapIn; if(!T||T.state!=='take') return; tapHalt(); haptic('medium');

@@ -44,6 +44,7 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
 - None open.
 
 ## Feedback log
+- 29 Nov: Tap a rhythm removed as a way to record (owner: no good use; a different input option to come). A track set to it asks again.
 - 28 Nov: change the sound from the Play pad screen with a dropdown (top or bottom, per STYLE.md), and maybe the instrument too, only
   instruments the Play pad records into (Lead, Bass). Batch; answers in Decisions.
 - 28 Nov: the Play pad sweep is kept and plays back (above). After switching apps, the Play pad's sound came about a second late until

@@ -1130,3 +1130,21 @@ the note editor's Today / Tap notes button flips one take between them. The fing
 - Tests: `lagfix_test.js` (new, run alone): a grown delay is faked; the audio restarts while stopped, while playing (playback resumes,
   within 1.5 s of where it was), on the pad screen ready (the next touch sounds) and while its take plays (it plays again); not during a
   pad take or a video.
+
+## Round 32, glitchy sound after switching apps (owner, 29 Nov)
+- Owner (new build, Drum pads open, switching between Noodle and Chrome): a drum sample's start repeated, then everything sounded late.
+  iOS changes the audio while the app is away and doesn't report it as a delay, so the 28 Nov check didn't fire; background audio kept
+  the audio running while starved. Owner chose the most stable option: nothing plays in the background.
+- Built: no background audio (Info.plist); the app re-applies its audio session on coming back and after an interruption, then calls
+  `noodleForeground`; the page makes a fresh audio context at once on return (`audioReturn`), never during a recording; a restart keeps
+  the parts already made (re-rendered only if the sound rate changed), so it is immediate; leaving drops a pad take and stops its loop.
+  Usage: `session` / `sound fell behind` (count per session). Details: `AUDIO.md`.
+- Tests: `lagfix_test` extended (leave and return). The Swift part is checked by the owner's Xcode build.
+
+## Round 32, the buzz measured (owner, 29 Nov)
+- Owner: the felt metronome was steadily about half a beat early on the speaker after switching to Chrome and back (Tap a rhythm, and
+  less so on the Mic); wants it fixed for good. Diagnosis and what was built: `AUDIO.md` → Felt metronome. In short: the buzz is now
+  measured from each Mic take's count-in by the phone's own mic (click vs the motor's thump, `buzzLearn`), sent one bar at a time
+  (`metroSchedule`), pads don't tap at the start, Buzz timing is a nudge from the measured value; plus fresh audio on return (round 32
+  above), which removes the late sound that made the buzz feel early. Tap a rhythm removed (owner).
+- Tests: `buzz_test.js` (new), `haptic_test` (bar by bar), `tapin_test` (Tap a rhythm gone).

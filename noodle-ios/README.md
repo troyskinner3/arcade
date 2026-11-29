@@ -33,8 +33,8 @@ The App Store build should use Tuttii Inc.'s team and bundle identifier (it cann
 
 ### Lock screen and haptics
 The app shows what's playing on the lock screen and in Control Center (play/pause work there) and taps lightly when you place notes, move parts
-or start recording (`NativeBridge` in `NoodleWebApp.swift`). For playback to keep going while the phone is locked: Xcode → target **Noodle** →
-**Signing & Capabilities** → **+ Capability** → **Background Modes** → tick **Audio, AirPlay, and Picture in Picture**.
+or start recording (`NativeBridge` in `NoodleWebApp.swift`). Nothing plays while Noodle isn't in front (owner, 29 Nov: the most stable; no
+background audio, so don't add the Background Modes capability). See `noodle/AUDIO.md`.
 
 ### Noodle Pro (in-app purchase)
 The app sells one thing: **Noodle Pro**, a one-time purchase (Non-Consumable) with product ID `io.tuttii.Noodle.pro`, kept for life.
@@ -65,8 +65,7 @@ The rating prompt uses Apple's own `requestReview` after a song is shared (at mo
 
 ### Project settings from the owner's Mac (28 Nov)
 Set up in Xcode on the owner's Mac for the TestFlight builds, now in the repo so pulls don't clash with them:
-- `NoodleWeb/Noodle-Info.plist`: the `noodleapp://` link scheme (opens songs from links) and background audio (`UIBackgroundModes`
-  audio). Xcode merges it with the generated Info.plist (`GENERATE_INFOPLIST_FILE` stays on; the microphone and Bluetooth texts are set
+- `NoodleWeb/Noodle-Info.plist`: the `noodleapp://` link scheme (opens songs from links). (Background audio was removed on 29 Nov: `noodle/AUDIO.md`.) Xcode merges it with the generated Info.plist (`GENERATE_INFOPLIST_FILE` stays on; the microphone and Bluetooth texts are set
   in the build settings).
 - `NoodleWeb/Noodle.entitlements`: Associated Domains, `applinks:noodle-takes.cracked.workers.dev` (song links open in the app).
 - Build settings: the owner's Apple team, iPhone only (`TARGETED_DEVICE_FAMILY = 1`; no iPad, Mac or Vision Pro).
