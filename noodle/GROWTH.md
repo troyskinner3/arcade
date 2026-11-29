@@ -19,7 +19,11 @@ Started 27 Nov 2026. Launch tasks that are product or store work stay in `ROADMA
       settings. GitHub's free plan serves sites only from public repos, so the old `github.io` addresses stop working at that point:
       do it before App Store submission and before any outside testers.
 - [ ] **Owner:** pick the handle for Noodle's social accounts (same on TikTok, Instagram, YouTube, X), then reserve them.
-- [ ] **Owner:** pick the web address for the move above (e.g. `noodle.tuttii.io`, or another domain you own).
+- [ ] **Owner:** pick the web address for the move above (e.g. `noodle.tuttii.io`, or another domain you own). The same choice is the
+      link domain for song and invite links (`ARCHITECTURE_REVIEW.md`, iPhone finding 3): shared links last 2 years, so it must be
+      settled before outside testers share anything. The app and takes-service sessions do the switch.
+- [ ] **Owner, before any marketing:** takes service on Cloudflare Workers Paid with a spending limit and a ~$50/month alert (agreed
+      29 Nov; ROADMAP §7). The only planned spend so far; target: 1,000 users on day 1 without the server throttling growth.
 
 ## Goal and the number we count
 - **North star: people who made a song** (first song with 2+ parts, `first_song2`). Installs are tracked but are not the goal. (agreed)
