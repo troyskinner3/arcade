@@ -136,6 +136,21 @@ Draft copy is in `noodle-ios/APP_STORE_LISTING.md`.
 - [x] Hardening (25 Nov): strict WAV check, nosniff on every reply, report emails only on a song's first report (30 a day at most),
       reports stop being stored after 10, Pro codes marked when handed out (no double handout), `GET /v1/admin/usage` storage meter.
 
+- [ ] **Launch blockers from the architecture review** (owner agreed 29 Nov; details in `ARCHITECTURE_REVIEW.md`):
+  - [ ] Real rate limiting (Cloudflare's rate limiting binding), per install as well as per address, so one script can't use up a day's budgets.
+  - [ ] Install ID sent as a header (`X-Owner`) and stored hashed for takes, like song links, not in the web address.
+  - [ ] Email sign-ups confirmed by email before use (the Kit item above).
+  - [ ] Content Security Policy on the web app; check the unescaped `data-id` in `core.js`'s project list.
+  - [ ] iPhone: the native bridge answers only Noodle's own pages in the main frame; links that leave Noodle open in Safari.
+- [ ] **Owner, before any marketing: Cloudflare Workers Paid plan with a cap** (owner, 29 Nov). Target: at least 1,000 users on day 1, with no
+  throttling caused by the plan. Cloudflare's spending limit covers only Workers requests and CPU, not KV or R2 storage, so the service's own
+  daily budgets are the real cap. Plan in `ARCHITECTURE_REVIEW.md` ("Capacity plan"). Steps:
+  - [ ] **Owner:** subscribe to Workers Paid, set a Workers spending limit and a budget alert (amount to be agreed; proposed about $50 a month).
+  - [ ] Take audio, song files and previews on R2; the shared daily counters, invites and the Pro code pool in a Durable Object or D1
+        (KV allows about one write a second per key and can be up to about 60 s behind in other locations).
+  - [ ] Daily budgets raised to about 10 times the expected day, set from Worker variables; health checks and the usage meter updated for R2.
+  - [ ] Custom domain for song and invite links (before links are shared widely); the `workers.dev` address keeps working for old links.
+
 ## 8. Quality
 - [ ] Crash reports reviewed and the top crashes fixed.
 - [ ] A TestFlight beta with a handful of outside people; collect what confuses them.
