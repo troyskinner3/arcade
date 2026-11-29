@@ -1,0 +1,3 @@
+# Layout-only commits, skipped by git blame (GitHub reads this file; locally: git config blame.ignoreRevsFile .git-blame-ignore-revs)
+# Noodle Prettier reformat, 29 Nov 2026
+b74565beafb76a333af6078c4c744478b4d0fd27

@@ -1148,3 +1148,8 @@ the note editor's Today / Tap notes button flips one take between them. The fing
   (`metroSchedule`), pads don't tap at the start, Buzz timing is a nudge from the measured value; plus fresh audio on return (round 32
   above), which removes the late sound that made the buzz feel early. Tap a rhythm removed (owner).
 - Tests: `buzz_test.js` (new), `haptic_test` (bar by bar), `tapin_test` (Tap a rhythm gone).
+
+## Code reformat, layout only (owner agreed, 29 Nov)
+- Prettier over `noodle/js/`, `app.css`, `sw.js` and `noodle-api/src/` (plan and proof in `ARCHITECTURE_REVIEW.md`, "Done: the formatting
+  commit"). Before and after, the syntax trees and comments are the same for all 19 files. `index.html` is not formatted.
+- Result: ALL PASS (102 scripts; the takes replay was skipped because the owner's takes aren't in this checkout); `noodle-api` 27/27.

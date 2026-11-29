@@ -172,8 +172,7 @@ R2 rates, https://www.cloudflare.com/rates/ . Prices change often: confirm them 
   sales whether to keep going.
 - **Link domain: still to be decided.** Probably `Tuttii.app` or a variant. `tuttii.io` isn't on Cloudflare. Whichever domain is chosen
   has to be added to the Cloudflare account (moved there, or bought through Cloudflare Registrar) before the Worker can use it.
-- **Formatting commit and who does the server work:** the owner asked Claude to propose. The proposal (below) is waiting for the
-  owner's OK.
+- **Formatting commit and who does the server work:** the owner asked Claude to propose, then agreed to both (29 Nov; see "Done" below).
 
 ## Proposed: the formatting commit
 - **When:** in a short window when no Noodle work is in progress anywhere. All the other Noodle branches were already merged into
@@ -202,7 +201,23 @@ Keep the folder split that's already in place (two sessions, from 25 Nov), so no
 - **Order for the one change both sides touch (install ID as a header):** the server accepts both the header and the old web address
   first and is deployed, then the app switches. Older builds keep working.
 
+## Done: the formatting commit (29 Nov 2026)
+- **Owner, 29 Nov:** OK to reformat as proposed, and the who-does-what split is agreed. The owner sent all the other Noodle sessions a pause
+  message (finish and merge, then stop until told). They all replied that they had stopped with everything merged. **Owner action:**
+  tell them the reformat is done, and send them the who-does-what split (Claude reminds the owner once it's done).
+- **Formatted** with Prettier 3.3.3 (`.prettierrc.json`: 140 columns, single quotes, `quoteProps: preserve`, no formatting inside
+  template strings): the 16 files in `noodle/js/`, `noodle/app.css`, `noodle/sw.js` and `noodle-api/src/index.js`. `studio.js` went
+  from 843 to 4,497 lines. A few lines stay long because they are single long strings, which Prettier never splits.
+- **Not formatted: `noodle/index.html`.** The app reads some elements' children by position (e.g. `lastChild.textContent='Edit'`
+  in `studio.js`), and reformatting HTML adds whitespace nodes, which could change behaviour. It's short and mostly markup.
+- **Proof that only layout changed:** a check parsed every file before and after (JavaScript with acorn: the syntax tree without
+  positions, plus every comment's text; CSS: lightningcss's minified output). **All 19 files are identical.** The first run, with
+  Prettier's default of removing quotes from object keys (`{"Pop": …}` → `{Pop: …}`), differed in 4 files. That means the same thing,
+  but the keys' quotes were kept so the check could be exact.
+- **Tests:** `noodle-api` `npm test` 27 of 27 pass; `bash noodle/eval/run.sh`: ALL PASS (102 scripts; the takes replay was skipped because the owner's takes aren't in this checkout). `noodle-ios/sync-web.sh` re-stamped the
+  scripts and copied them into the iPhone app.
+- The commit is listed in `.git-blame-ignore-revs`. GitHub's blame view uses it automatically; locally, run
+  `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
+
 ## Open questions for the owner
-1. OK to go ahead with the formatting commit as proposed? If so, tell this session once the other sessions have stopped.
-2. OK with the who-does-what split?
-3. Link domain: still to be decided. Tell Claude once it's chosen and on Cloudflare.
+1. Link domain: still to be decided. Tell Claude once it's chosen and on Cloudflare.
