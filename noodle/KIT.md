@@ -12,9 +12,20 @@ drum editor.
 - Plan (proposed): add it to every kit after the closed hat (as the crash was, `kitMigrate`); beatbox rule: a held bright "tsss" (no hard
   start, very bright) = open hat, "k" then a darker "shhh" = crash ("sh" sits well below "s"); taught examples win over the rule.
 
+### Owner's answers (29 Nov): yes to all
+Open hat in every kit after the closed hat; beatboxed "tsss"; when unsure between open hat and crash, open hat; free. **Owner:** record
+one beatbox take with Share my takes on, about 10 each of closed hat, open hat and crash, to tune and test the reader.
+
+## More percussion (owner, 29 Nov; batch, not built yet)
+Owner: more percussion for the pads, the drum editor and beatboxing, with noises to match (e.g. a high "ding" for a bell-like sound).
+- Already there: Rimshot, Finger snap, three toms, Conga, Woodblock, Cowbell, Shaker, Tambourine, Ride, 808 boom, Laser zap, My own
+  noise; beatboxed only once taught (Your kit → Teach). Kit: up to 12 drums (`MAX_SLOTS`).
+- Proposed (Claude): Triangle / bell ("ding", sung high: pitched and ringing), Agogo ("dong", lower), Claves ("tok", tongue click),
+  Bongo ("pop", lip pop), Shaker found by rule ("chk-chk"), Chimes ("ting-a-ling"). A sung "ding" could keep its pitch (tuned percussion).
+
 ### Questions sent to the owner (29 Nov)
-1. Add Open hat to every kit (new and existing songs) after the closed hat?
-2. Beatbox it as "tsss" (held s), vs "ts" (closed hat) and "k-shhh" (crash)?
-3. When unsure between open hat and crash: pick open hat (Claude's suggestion), crash, or closed hat?
-4. Owner to record one beatbox take with Share my takes on: about 10 each of closed hat, open hat and crash, to tune and test the reader.
-5. Free, like every kit drum? (Claude: yes)
+1. Which: triangle/bell "ding", agogo "dong", claves "tok", bongo "pop", shaker "chk", chimes "ting-a-ling"? Others?
+2. A sung "ding" keeps its pitch (higher = higher bell), or always one bell?
+3. In every kit by default, or added from a list in Your kit? (Claude: from a list; the default kit stays at the six main drums)
+4. Free or Pro? (Claude: main kit free, extra percussion Pro, like extra instrument sounds)
+5. The reader listens for them only once they're in your kit (Claude), or always?
