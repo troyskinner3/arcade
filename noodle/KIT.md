@@ -63,3 +63,10 @@ Owner: more percussion for the pads, the drum editor and beatboxing, with noises
 2. Conga moves to free (so all 16 are free)?
 3. Existing songs only gain the open hat?
 
+### Owner's answers (29 Nov, third round): yes to all
+1. New songs start with the 16. 2. Conga is free. 3. Existing songs don't matter (the owner is the only person with the app): no special
+   handling; they get the same 16-drum kit (whatever is simplest).
+Agreed for the batch: open hat; 16 free starting drums (two sets of 8 pads with a Drums / Percussion switch); kit up to 24; Pro extras
+(bongo, claves, agogo, bell, chimes, woodblock, snap, 808 boom, laser zap); beatbox rules for open hat, "ding" (song's root note, the sung
+octave picks triangle / bell / agogo), "chk", "tok", "pop"; the rest once taught.
+

@@ -184,7 +184,7 @@ Draft copy is in `noodle-ios/APP_STORE_LISTING.md`.
 - [x] Sound late after switching apps on the pad screen or while playing: the delay check now runs everywhere (owner, 28 Nov).
 - [ ] Glitchy, late sound after switching apps with the Drum pads open (owner, 29 Nov; `AUDIO.md`, fix proposed, questions open).
 - [ ] Open hat in the kit and recognized when beatboxing (owner, 29 Nov; `KIT.md`, agreed). Batch. **Owner:** record a beatbox take (closed hat, open hat, crash) with Share my takes on.
-- [ ] More percussion with beatbox sounds ("ding" bell and others) (owner, 29 Nov; `KIT.md`, questions open). Batch.
+- [ ] More percussion: 16-drum starting kit, two pad sets, kit up to 24, Pro extras, beatbox rules (owner, 29 Nov; `KIT.md`, agreed). Batch.
 - [ ] Instrument and Sound dropdowns (with ‹ › for sound) on the pad screen, as the track's header menu (owner, 28 Nov; `PADS.md`). Batch.
 - [ ] Edit pad curves (automation) in the timeline or note editor, Pro only (owner, 28 Nov; `PADS.md`). Not started.
 - [x] Livelier rhythms (syncopation, pushes, genre grooves) in everything Noodle writes (round 29: GROOVES; chorus comping and bass syncopated, bass can lock to the kick).
