@@ -916,7 +916,13 @@ function secMenu(i) {
   };
 }
 const s2Fld = (id, label, min, max, v, step = 1) =>
-  `<div class="s2-fld"><label for="${id}">${label}</label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}" oninput="this.nextElementSibling.value=this.value"><output>${v}</output></div>`;
+  `<div class="s2-fld"><label for="${id}">${label}</label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"><output>${v}</output></div>`;
+/* the number beside a slider follows it (one listener for all: the Content Security Policy allows no inline handlers) */
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t && t.matches && t.matches('.s2-fld input[type=range]') && t.nextElementSibling && t.nextElementSibling.tagName === 'OUTPUT')
+    t.nextElementSibling.value = t.value;
+});
 async function s2AddSheet(thenRecord) {
   const mine = thenRecord ? s2Lanes().filter((L) => !L.tracks[0].guide && L.tracks[0].inst !== 'mix') : [],
     clip = !thenRecord && isPro() ? await takeStore.get('clipboard') : null;

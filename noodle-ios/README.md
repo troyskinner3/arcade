@@ -72,6 +72,11 @@ Set up in Xcode on the owner's Mac for the TestFlight builds, now in the repo so
 If Xcode changes the project file again (a new build number, a capability), commit it on a branch and push it before pulling, as was done
 here, so a pull never has to throw it away. The owner's copy-paste steps for this and for a build: `BUILD.md`.
 
+### What the app trusts (29 Nov)
+The native bridge (`noodlePro`, `noodleNative`) answers only Noodle's own page in the main frame: the bundled copy (`noodle://`) or the
+live site under `/arcade/noodle/` (`fromNoodle`, `isNoodleURL` in `NoodleWebApp.swift`). Links that leave Noodle's pages open in Safari.
+The web page itself has a Content Security Policy (`noodle/index.html`).
+
 ### TestFlight
 1. https://appstoreconnect.apple.com → Apps → **+** → New App: platform iOS, name (e.g. "Noodle: Hum to Music" if "Noodle" is taken), the bundle ID from step 1, any SKU.
 2. Xcode: destination **Any iOS Device (arm64)** → Product → **Archive** → Distribute App → **App Store Connect** → Upload.

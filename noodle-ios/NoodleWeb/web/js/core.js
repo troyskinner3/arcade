@@ -494,6 +494,22 @@ function defaultState() {
     tracks: null,
   };
 }
+/* A song's settings as Noodle expects them: anything whose default is a number or text must be one, or it gets the default (songs come
+   from files and links too, and these values are written into the page, e.g. the tempo: architecture review, 29 Nov) */
+function stateFrom(...srcs) {
+  const d = defaultState(),
+    o = Object.assign(defaultState(), ...srcs);
+  for (const k of Object.keys(d)) {
+    if (typeof d[k] === 'number' && !(typeof o[k] === 'number' && isFinite(o[k]))) o[k] = d[k];
+    else if (typeof d[k] === 'string' && typeof o[k] !== 'string') o[k] = d[k];
+  }
+  const m = Object.assign(defaultState().master, o.master && typeof o.master === 'object' ? o.master : {});
+  for (const k of Object.keys(d.master))
+    if (typeof d.master[k] === 'number' && !(typeof m[k] === 'number' && isFinite(m[k]))) m[k] = d.master[k];
+  o.master = m;
+  if (!Array.isArray(o.tracks)) o.tracks = [];
+  return o;
+}
 let S = defaultState();
 (function load() {
   try {
@@ -501,8 +517,7 @@ let S = defaultState();
     if (raw) {
       const o = JSON.parse(raw);
       if (o && o.v === 1) {
-        S = Object.assign(defaultState(), o);
-        S.master = Object.assign(defaultState().master, o.master || {});
+        S = stateFrom(o);
         if (!o.mig2) {
           S.ec = false;
           S.playAlong = false;
@@ -607,8 +622,7 @@ async function restoreSnap(sn) {
   S.tracks.forEach(disposeTrack);
   const keep = { ui: S.ui, inst: S.inst };
   const o = JSON.parse(sn.json);
-  S = Object.assign(defaultState(), o, keep);
-  S.master = Object.assign(defaultState().master, o.master || {});
+  S = stateFrom(o, keep);
   S.tracks.forEach((t) => {
     const r = sn.rt.get(t.id);
     if (r) Object.assign(t, r);
@@ -1462,7 +1476,7 @@ async function nxRenderProjects() {
   $('nxList').innerHTML = L.length
     ? L.map(
         (p) =>
-          `<div class="nx-row"><button class="nx-open" data-id="${p.id}"><span class="nx-thumb">${nxThumb(p)}</span><span style="min-width:0"><span class="nx-tt">${nxEsc(p.title || 'Untitled')}</span><span class="nx-mt">${[day(p.createdAt), p.key, p.bpm + ' BPM'].filter(Boolean).join(' · ')}</span></span></button><button class="nx-dots" data-menu="${p.id}" aria-label="Options for ${nxEsc(p.title || 'Untitled')}"><svg class="nx-ico" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></svg></button></div>`,
+          `<div class="nx-row"><button class="nx-open" data-id="${nxEsc(p.id)}"><span class="nx-thumb">${nxThumb(p)}</span><span style="min-width:0"><span class="nx-tt">${nxEsc(p.title || 'Untitled')}</span><span class="nx-mt">${nxEsc([day(p.createdAt), p.key, (+p.bpm || '?') + ' BPM'].filter(Boolean).join(' · '))}</span></span></button><button class="nx-dots" data-menu="${nxEsc(p.id)}" aria-label="Options for ${nxEsc(p.title || 'Untitled')}"><svg class="nx-ico" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></svg></button></div>`,
       ).join('')
     : `<p class="nx-empty">${q ? 'No songs match.' : 'No songs yet. Tap + to start one.'}</p>${q ? '' : '<div style="text-align:center"><button class="nx-ghost" id="nxExample" style="width:auto;padding:0 18px">Open an example song</button></div>'}`;
   const ex = $('nxExample');

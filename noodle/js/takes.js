@@ -567,6 +567,17 @@ function crashReport(msg, stack) {
     }).catch(() => {});
   } catch (e) {}
 }
+/* the Content Security Policy blocked something (index.html): reported like a crash, so a blocked part of Noodle is noticed; in local tests
+   it's a page error, so the eval suite fails on it */
+document.addEventListener('securitypolicyviolation', (e) => {
+  if (window.CSP_EXPECTED) return; /* csp_test's own injected code */
+  const m = 'csp: ' + (e.effectiveDirective || e.violatedDirective) + ' ' + String(e.blockedURI || '').slice(0, 80);
+  crashReport(m, '');
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname))
+    setTimeout(() => {
+      throw new Error(m);
+    });
+});
 window.addEventListener('error', (e) => crashReport(e.message, e.error && e.error.stack));
 window.addEventListener('unhandledrejection', (e) => {
   const r = e.reason;
