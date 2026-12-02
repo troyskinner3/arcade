@@ -28,6 +28,12 @@ round's decisions here and tick action items off. **agreed** = owner confirmed; 
   with is changed; `export` `shared <kind>` when the share sheet
   sends it somewhere (iPhone doesn't say where). No new event names, so no takes-service change. Privacy texts say kind and length.
 
+## Who works on it (owner, 2 Dec)
+- The share-video session (`sessions/sweet-bohr.md`) owns the video's parts inside the app session's `noodle/` (listed there under Owns);
+  the app session writes in its own status file before changing them, and the share-video session does the same for anything else in
+  `noodle/`. (agreed)
+- The architecture-review fixes stay with the app and takes-service sessions; this session stays on the share video. (agreed)
+
 ## How it works (for sessions)
 - `keepSource(tr)` (after every take, `takes.js` addTake) saves a mic part's recording as `src`+id in the takes store, with `srcAlign` (the
   second in the recording where the part's first step is) and `srcBpm`. Vocals already keep theirs (`vox`+id, `va`). `src` recordings are not
