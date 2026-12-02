@@ -198,22 +198,43 @@ const SOUNDS = {
   hat: { label: 'Closed hi-hat', short: 'Hat', midi: 42 },
   openhat: { label: 'Open hi-hat', short: 'Open hat', midi: 46 },
   rim: { label: 'Rimshot', short: 'Rim', midi: 37 },
-  snap: { label: 'Finger snap', short: 'Snap', midi: 75 },
+  snap: { label: 'Finger snap', short: 'Snap', midi: null },
   tomhi: { label: 'High tom', short: 'Tom hi', midi: 50 },
   tommid: { label: 'Mid tom', short: 'Tom mid', midi: 47 },
   tomlo: { label: 'Floor tom', short: 'Tom lo', midi: 43 },
   conga: { label: 'Conga', midi: 63 },
   block: { label: 'Woodblock', short: 'Block', midi: 76 },
-  cowbell: { label: 'Cowbell', short: 'Bell', midi: 56 },
+  cowbell: { label: 'Cowbell', midi: 56 },
   shaker: { label: 'Shaker', midi: 70 },
   tamb: { label: 'Tambourine', short: 'Tamb', midi: 54 },
   crash: { label: 'Crash', midi: 49 },
   ride: { label: 'Ride', midi: 51 },
   boom: { label: '808 boom', short: 'Boom', midi: 35 },
-  zap: { label: 'Laser zap', short: 'Zap', midi: 81 },
+  zap: { label: 'Laser zap', short: 'Zap', midi: null },
+  /* more percussion (owner, 29 Nov; KIT.md): the bells ring on the song's key note */
+  triangle: { label: 'Triangle', midi: 81 },
+  bell: { label: 'Bell', midi: 53 },
+  agogo: { label: 'Agogo', midi: 67 },
+  claves: { label: 'Claves', midi: 75 },
+  bongo: { label: 'Bongo', midi: 60 },
+  chimes: { label: 'Chimes', midi: null },
   voice: { label: 'My own noise', short: 'Mine', midi: null },
 };
-const MAX_SLOTS = 12;
+const MAX_SLOTS = 24; /* owner, 29 Nov: many drums in a kit */
+/* drums that need Noodle Pro (owner, 29 Nov; PRO.md): tried for free while Your kit is open, kept with Pro */
+const PRO_DRUMS = new Set(['bongo', 'claves', 'agogo', 'bell', 'chimes', 'block', 'snap', 'boom', 'zap']);
+/* what to say for each drum when beatboxing (shown in Your kit and when teaching) */
+const DRUM_SAY = {
+  kick: 'B',
+  snare: 'ch',
+  clap: 'k',
+  hat: 'ts',
+  openhat: 'tsss',
+  crash: 'k-shhh',
+  triangle: 'ding',
+  bell: 'ding',
+  agogo: 'dong',
+};
 /* one-tap styles: sound for each kind of part, vocal preset, and the mix */
 const STYLES = {
   'Pop': {
@@ -275,21 +296,48 @@ const styleSound = (inst) => {
 };
 /* existing kits (the kit belongs to the phone, not a song) get the crash too: once, so deleting it later sticks */
 function kitMigrate(k) {
-  if (!k || k.mig4) return k;
-  k.mig4 = 1;
-  if (!k.slots.some((x) => x.id === 'crash' || x.sound === 'crash')) k.slots.push({ id: 'crash', sound: 'crash', say: 'k-shhh' });
+  if (!k) return k;
+  if (!k.mig4) {
+    k.mig4 = 1;
+    if (!k.slots.some((x) => x.id === 'crash' || x.sound === 'crash')) k.slots.push({ id: 'crash', sound: 'crash', say: 'k-shhh' });
+  }
+  if (!k.mig5) {
+    /* the 16-drum kit (owner, 29 Nov): every drum it's missing is added in its place; drums you added and what you taught are kept */
+    k.mig5 = 1;
+    const out = [],
+      used = new Set();
+    for (const d of KIT16) {
+      const have = k.slots.find((x) => x.sound === d && !used.has(x));
+      if (have) {
+        used.add(have);
+        out.push(have);
+      } else if (!k.slots.some((x) => x.id === d)) out.push({ id: d, sound: d, say: DRUM_SAY[d] || '' });
+    }
+    for (const x of k.slots) if (!used.has(x) && !out.includes(x)) out.push(x);
+    k.slots = out.slice(0, MAX_SLOTS);
+  }
   return k;
 }
-const defaultKit = () => ({
-  next: 1,
-  slots: [
-    { id: 'kick', sound: 'kick', say: 'B' },
-    { id: 'snare', sound: 'snare', say: 'ch' },
-    { id: 'clap', sound: 'clap', say: 'k' },
-    { id: 'hat', sound: 'hat', say: 'ts' },
-    { id: 'crash', sound: 'crash', say: 'k-shhh' },
-  ],
-}); /* crash: a long “k-shhh” (owner, Nov 2026) */
+/* the kit every song starts with (owner, 29 Nov; KIT.md): 16 free drums, two sets of 8 pads. Drums: kick to ride; Percussion: triangle to conga */
+const KIT16 = [
+  'kick',
+  'snare',
+  'clap',
+  'hat',
+  'openhat',
+  'crash',
+  'rim',
+  'ride',
+  'triangle',
+  'shaker',
+  'tamb',
+  'cowbell',
+  'tomhi',
+  'tommid',
+  'tomlo',
+  'conga',
+];
+const defaultKit = () => ({ next: 1, mig4: 1, mig5: 1, slots: KIT16.map((d) => ({ id: d, sound: d, say: DRUM_SAY[d] || '' })) });
 const soundOf = (d) => {
   const sl = slotOf(d);
   return sl ? sl.sound : d;

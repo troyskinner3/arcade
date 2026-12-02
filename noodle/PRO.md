@@ -61,6 +61,9 @@ Status: **confirmed** (owner agreed) or **proposed** (waiting on the owner).
 | Transitions (were "Sound FX"): Octave on risers and downlifters. Suggest Free | proposed |
 | Transitions: bend an effect's loudness with the dot in its middle. Suggest Free | proposed |
 | Crash cymbal in the drum kit (a long “k-shhh” when beatboxing). Suggest Free | proposed |
+| The 16-drum kit: kick, snare, clap, closed and open hat, crash, rimshot, ride, triangle, shaker, tambourine, cowbell, three toms, conga (two sets of 8 Drum pads) | confirmed free (owner, 29 Nov) |
+| Your kit: add and remove drums (up to 24) | proposed free |
+| Instrument and Sound on the pad screen (‹ › through the sounds): Pro sounds tried there, Pro to keep the take | proposed free (the picker); Pro sounds as everywhere |
 | Finish song: one tap adds whatever a song is missing (drums, bass, chords, a melody, transitions, a mix effect) in its key and tempo | confirmed |
 | Draw notes: draw a line in the note editor and it becomes notes, on the beat and in the key. Suggest Free | proposed |
 | Drum pads (Record on a drum track → How do you want to record?): a pad per kit sound, tapped along with the song into a drum part; Add more layers another pass. Suggest Free | proposed |
@@ -105,6 +108,7 @@ Status: **confirmed** (owner agreed) or **proposed** (waiting on the owner).
 | Vocal sounds Vocoder and Talkbox (your voice shapes a synth) | proposed |
 | Recorded Trumpet, Clarinet, Xylophone | proposed |
 | Recorded Brushes drum kit (Karoryfer Swirly Drums) | proposed |
+| Extra percussion: bongo, claves, agogo, bell, chimes, woodblock, finger snap, 808 boom, laser zap (tried free in Your kit) | confirmed Pro (owner, 29 Nov) |
 | Beats: the other 6 (Glacier, Corner Store, Paper Plane, Cold Front, Weekend, Lagos Sun), tried by free users | confirmed |
 
 ### Planned for Pro (the owner's direction: make Pro really great)

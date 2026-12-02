@@ -176,6 +176,43 @@ function drumHit(c, out, drumId, t, v, style, T) {
     case 'zap':
       tone(c, out, t, 2400, 120, 0.18, 0.22, 0.3 * v, 'sawtooth');
       return;
+    /* more percussion (owner, 29 Nov; KIT.md). The bells ring on the song's key note, each in its own octave: triangle high, bell in the
+       middle, agogo low (a sung "ding" picks one by how high it was sung) */
+    case 'triangle':
+    case 'bell':
+    case 'agogo': {
+      const K = typeof currentKey === 'function' ? currentKey() : null,
+        root = K && !K.none ? K.tonic : 0,
+        f = 440 * Math.pow(2, ({ triangle: 84, bell: 72, agogo: 60 }[drum] + root - 69) / 12),
+        b = 0.85 + 0.3 * T;
+      if (drum === 'triangle') {
+        tone(c, out, t, f, f, 0.001, 1.4, 0.16 * v);
+        tone(c, out, t, f * 2.76, f * 2.76, 0.001, 0.9, 0.06 * v * b);
+        tone(c, out, t, f * 5.4, f * 5.4, 0.001, 0.5, 0.03 * v * b);
+      } else if (drum === 'bell') {
+        tone(c, out, t, f, f, 0.001, 1.1, 0.22 * v);
+        tone(c, out, t, f * 2, f * 2, 0.001, 0.7, 0.09 * v * b);
+        tone(c, out, t, f * 3.01, f * 3.01, 0.001, 0.4, 0.05 * v * b);
+        tone(c, out, t, f * 5.04, f * 5.04, 0.001, 0.2, 0.015 * v * b); /* a faint high partial: a bell's shimmer without hiding its note */
+      } else {
+        tone(c, out, t, f, f, 0.001, 0.32, 0.3 * v, 'triangle');
+        tone(c, out, t, f * 2.42, f * 2.42, 0.001, 0.16, 0.12 * v * b);
+        noiseHit(c, out, t, 'bandpass', 3000, 2, 0.001, 0.01, 0.1 * v);
+      }
+      return;
+    }
+    case 'claves':
+      tone(c, out, t, 2500 * (0.9 + 0.2 * T), 2450 * (0.9 + 0.2 * T), 0.004, 0.05, 0.55 * v);
+      return;
+    case 'bongo':
+      tone(c, out, t, 480 * (0.85 + 0.3 * T), 400 * (0.85 + 0.3 * T), 0.02, 0.13, 0.75 * v);
+      noiseHit(c, out, t, 'bandpass', 2500, 1.2, 0.001, 0.008, 0.18 * v);
+      return;
+    case 'chimes':
+      [3520, 3136, 2794, 2637, 2349, 2093].forEach((fq, k) =>
+        tone(c, out, t + k * 0.045, fq * (0.9 + 0.2 * T), fq * (0.9 + 0.2 * T), 0.001, 0.9, 0.05 * v),
+      );
+      return;
     case 'voice': {
       const b = voiceBuffer(c, slotOf(drumId));
       if (!b) {

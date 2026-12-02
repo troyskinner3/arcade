@@ -213,9 +213,9 @@ Draft copy is in `noodle-ios/APP_STORE_LISTING.md`.
 - [x] Felt metronome timing measured from each Mic take's count-in, re-timed every bar, no extra start tap on pads (owner, 29 Nov; `AUDIO.md`). **Owner:** check on the next build.
 - [x] Tap a rhythm removed (owner, 29 Nov).
 - [ ] A different way to record to replace Tap a rhythm (owner, 29 Nov: ideas welcome).
-- [ ] Open hat in the kit and recognized when beatboxing (owner, 29 Nov; `KIT.md`, agreed). Batch. **Owner:** record a beatbox take (closed hat, open hat, crash) with Share my takes on.
-- [ ] More percussion: 16-drum starting kit, two pad sets, kit up to 24, Pro extras, beatbox rules (owner, 29 Nov; `KIT.md`, agreed). Batch.
-- [ ] Instrument and Sound dropdowns (with ‹ › for sound) on the pad screen, as the track's header menu (owner, 28 Nov; `PADS.md`). Batch.
+- [x] Open hat in the kit and recognized when beatboxing (2 Dec; `KIT.md`). **Owner:** record a beatbox take (closed hat, open hat, crash) with Share my takes on.
+- [x] More percussion: 16-drum kit, two pad sets, kit up to 24, add/remove in Your kit, Pro extras, the "ding" (2 Dec; `KIT.md`).
+- [x] Instrument and Sound dropdowns (with ‹ › for sound) on the pad screen, as the track's header menu (2 Dec; `PADS.md`).
 - [ ] Edit pad curves (automation) in the timeline or note editor, Pro only (owner, 28 Nov; `PADS.md`). Not started.
 - [x] Livelier rhythms (syncopation, pushes, genre grooves) in everything Noodle writes (round 29: GROOVES; chorus comping and bass syncopated, bass can lock to the kick).
 - [x] Finish song: the song's real length, its sections (marked or worked out), each filled for its role; no filling empty bars (round 29).

@@ -33,7 +33,8 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
 - **Sweep free; editing curves Pro** (owner, 28 Nov): the Play pad sweep stays free. Editing the curves (automation) directly in the
   timeline or note editor is wanted, as an advanced setting for Noodle Pro only. Not built yet (ROADMAP).
 
-- **Pick the instrument and sound on the pad screen** (owner, 28 Nov; batch, not built yet):
+- **Pick the instrument and sound on the pad screen** (owner, 28 Nov; built 2 Dec: `tapPickHTML`, `padSetSound`, `padSetInst`; the
+  instrument changes only before a take, the sound before or after; usage `take` / `<inst> <pad> sound|instrument`):
   - two outlined dropdowns in the empty area at the top right, beside the track name: Instrument (only those the pad records into:
     Lead and Bass for the Play pad) and Sound; ‹ › arrows under the Sound dropdown flip through sounds (sound only, not instrument);
   - they do exactly what the track's header menu does: one instrument and one sound per track, so all of the track's parts change;

@@ -287,6 +287,34 @@ function detectOnsets(x, sr, sens, minGap) {
       while (e2 < lim2 && sm(e2) > 0.2 * pk) e2++;
       o.tail = ((e2 - b0) * B) / sr;
     } /* how long the sound rings, up to 1 s (a crash's “k-shhh”); dur above stays as it was */
+    {
+      /* how pitched the hit is (0-1) and its pitch: a sung "ding" is clearly pitched and rings; drum noises aren't (owner, 29 Nov) */
+      const a0 = s0 + Math.round(0.03 * sr),
+        n = Math.min(2048, Math.max(0, x.length - a0 - Math.round(sr / 120))),
+        lo = Math.floor(sr / 1600),
+        hi = Math.ceil(sr / 120);
+      let best = 0,
+        bl = 0;
+      if (n > 512) {
+        let e0 = 0;
+        for (let i = 0; i < n; i++) e0 += x[a0 + i] * x[a0 + i];
+        for (let L = lo; L <= hi; L++) {
+          let c = 0,
+            e1 = 0;
+          for (let i = 0; i < n; i++) {
+            c += x[a0 + i] * x[a0 + i + L];
+            e1 += x[a0 + i + L] * x[a0 + i + L];
+          }
+          const r = c / Math.sqrt(e0 * e1 + 1e-12);
+          if (r > best) {
+            best = r;
+            bl = L;
+          }
+        }
+      }
+      o.ton = best;
+      o.f0 = bl ? sr / bl : 0;
+    }
     o.fv = fingerprint(x, s0, sr, o);
   }
   // a hit right behind a similar-sounding one must be a real new attack, not that sound's tail changing colour
@@ -426,6 +454,39 @@ function classifyKit(ons) {
     });
   } else ruleClassify(ons);
   crashRule(ons);
+  percRules(ons);
+}
+/* Open hat and the bells (owner, 29 Nov; KIT.md), for drums in the kit that weren't taught (taught ones go by their examples):
+   - a sung "ding": clearly pitched, little hiss, rings on. Which bell: the one whose octave is nearest how high it was sung (triangle
+     high, bell middle, agogo low); the bell itself plays the song's key note.
+   - an open hat "tsss": a bright hiss that rings on, without the crash's darker "shhh"; when it's unclear between the two, the open hat. */
+const BELL_OCT = { triangle: Math.log2(800), bell: Math.log2(400), agogo: Math.log2(200) };
+function percRules(ons) {
+  const untaught = (snd) => {
+    const sl = S.kit.slots.find((x) => x.sound === snd);
+    return sl && !(sl.ex && sl.ex.length >= 3) ? sl : null;
+  };
+  const oh = untaught('openhat'),
+    bells = ['triangle', 'bell', 'agogo'].map(untaught).filter(Boolean);
+  let last = null;
+  for (let i = 0; i < ons.length; i++) {
+    const o = ons[i];
+    if (last && o.t - last.t < 0.6 && o.ton >= 0.75 && Math.abs(Math.log2((o.f0 || 1) / last.f0)) < 0.07) {
+      ons.splice(i--, 1); /* the same "ding" still ringing, not a new hit */
+      continue;
+    }
+    last = null;
+    const snd = (slotOf(o.cls) || {}).sound || o.cls;
+    if (bells.length && o.f0 > 120 && o.f0 < 1600 && (o.hi || 0) < 0.12 && o.tail >= 0.2 && o.ton >= (snd === 'kick' ? 0.85 : 0.75)) {
+      let b = bells[0];
+      for (const c of bells) if (Math.abs(Math.log2(o.f0) - BELL_OCT[c.sound]) < Math.abs(Math.log2(o.f0) - BELL_OCT[b.sound])) b = c;
+      o.cls = b.id;
+      last = o;
+      continue;
+    }
+    if (oh && snd !== 'kick' && o.tail >= 0.18 && (o.cen >= 6000 || (o.hi || 0) >= 0.55))
+      o.cls = oh.id; /* "s" is centred around 6-8 kHz, "sh" around 2.5-4.5 kHz */
+  }
 }
 /* A crash: a bright, noisy hit that rings on (a long “k-shhh”, 0.35 s or more), where a snare or hi-hat stops. Only when the kit has a crash
    slot that wasn't taught (a taught one is found by its examples). */

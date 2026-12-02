@@ -70,3 +70,25 @@ Agreed for the batch: open hat; 16 free starting drums (two sets of 8 pads with 
 (bongo, claves, agogo, bell, chimes, woodblock, snap, 808 boom, laser zap); beatbox rules for open hat, "ding" (song's root note, the sung
 octave picks triangle / bell / agogo), "chk", "tok", "pop"; the rest once taught.
 
+## Built (2 Dec; owner: start the batch)
+- **The kit:** every kit (new songs and existing ones; the owner is the only user, so no special handling) has the 16 free drums, in two
+  sets of 8: Drums (kick, snare, clap, closed hat, open hat, crash, rimshot, ride) and Percussion (triangle, shaker, tambourine,
+  cowbell, three toms, conga). What was taught and any added drums are kept (`kitMigrate`, mig5). Up to 24 drums (`MAX_SLOTS`).
+- **New sounds** (Noodle's own synthesis): Triangle, Bell, Agogo (ring on the song's key note: triangle high, bell middle, agogo low),
+  Claves, Bongo, Chimes. MIDI: open hat 46, triangle 81, bell 53, agogo 67, claves 75, bongo 60 (snap, laser zap and chimes have no
+  General MIDI note: they use Noodle's own).
+- **Pro drums** (owner agreed): bongo, claves, agogo, bell, chimes, woodblock, finger snap, 808 boom, laser zap (`PRO_DRUMS`). A free user
+  can add one in Your kit and try it while the menu is open; closing puts the kit back.
+- **Your kit** (track menu → More settings → Your kit): each drum's row has a remove button (✕), shown only when no part uses the drum
+  (so no part loses its hits); "Add a drum" lists every drum not in the kit (✦ = Pro).
+- **Drum pads:** a Drums / Percussion switch (and More past 16), locked during a take; Add more layers the other set.
+- **Beatbox reader** (`percRules` in `reader.js`, for drums in the kit that weren't taught): a sung "ding" (clearly pitched, little hiss,
+  rings) goes to the bell in the kit whose octave is nearest how high it was sung, and its ring isn't read as a second hit; "tsss"
+  (a bright hiss above about 6 kHz that rings) is the open hat, the darker "k-shhh" stays the crash. **Not by rule:** shaker "chk"
+  (sounds like the snare's "ch"), claves "tok" (like the clap's "k") and bongo "pop" (like the kick's "B"): rules would misread the main
+  kit, so these work once taught (Your kit → Teach). Thresholds come from made-up sounds; **Owner:** the beatbox take with closed hat,
+  open hat and crash (and a few "ding"s) will tune them.
+- **Drum editor:** shows the kit's first 8 and any drum the part uses; "+ All drums" shows the whole kit (with 16 rows the kick and snare
+  sat below the screen).
+- Usage: `part_used` / `kit add <drum>`. Tests: `kit16_test.js`, `drumed_test`, `round21_test` (a removed drum stays removed once updated).
+
