@@ -1184,3 +1184,15 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
   the policy blocks. Replaced by one shared listener; no other inline handlers in the app.
 - Tests: `csp_test.js` (new): the policy is there, injected scripts and handlers don't run, the app plays, loads worklets and samples
   with no violations, a hostile song file (markup as tempo, title and key) leaves no markup in the list and loads with clean settings.
+
+## Round 34, the batch: pad screen pickers, the 16-drum kit, more percussion (owner, 28-29 Nov; built 2 Dec)
+- Pad screen: Instrument (only those the pad records into) and Sound dropdowns at the top right, ‹ › under Sound; they change the whole
+  track like its header menu; a Pro sound is tried on the pad and needs Pro to keep the take; locked during a take (`PADS.md`).
+- Kit: 16 free drums in two sets of 8 pads (Drums / Percussion switch), up to 24, add and remove in Your kit, Pro extras tried for free,
+  new sounds (triangle, bell and agogo on the key note; claves, bongo, chimes), beatbox rules for the "ding" (by octave) and the open hat
+  (`KIT.md`, with why shaker, claves and bongo need teaching).
+- Tests: `kit16_test.js` (new): the kit and its update from an old 5-drum kit, sounds and the bells' note, made-up beatbox hits through
+  the reader (ding ×3 by octave, open hat, crash, closed hat, kick), Your kit add / try / put back / remove / full, the pad sets, the pad
+  screen's pickers (whole track, ‹ ›, Pro try and keep, locked in a take, Lead → Bass), MIDI notes.
+- The first full run failed in 3: `drumed_test` couldn't reach the kick and snare rows (16 rows pushed them off screen: the editor now
+  shows the main 8 and the part's drums, + All drums for the rest), `round21_test` and `tapin_test` expected the 5-drum kit.

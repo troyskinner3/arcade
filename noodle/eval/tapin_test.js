@@ -58,7 +58,7 @@ const {chromium,devices}=require('playwright');
     return out; });
   const want={ask:'Mic|Chord pads|Note pads', voxWays:1, kitWays:'mic,drums', bassWays:'mic,notes,xy', remembered:'chords', padsOpen:true, padsC:'C Dm Em F G Am',
     chordNotes:'0:8:A 8:8:F 16:20:C 36:12:G', reviewBtns:'Keep|Retake', notSavedYet:true, kept:true, undone:true, straight:true, stopped:true, recWith:'Chord pads', switched:'mic', voxRow:true,
-    drumPads:'Kick Snare Clap Hat Crash', drum1:'1:0k 4s 8k 12s', drumBtns:'Keep|Retake|Add more', drum2:'0k 2h 4s 6h 8k 12s', drumKept:true, rhythmGone:true,
+    drumPads:'Kick Snare Clap Hat Open hat Crash Rim Ride', drum1:'1:0k 4s 8k 12s', drumBtns:'Keep|Retake|Add more', drum2:'0k 2h 4s 6h 8k 12s', drumKept:true, rhythmGone:true,
     xy:'1:0:4:0:hi 4:4:2:lo', noTapItIn:true};
   for(const [k,v] of Object.entries(want)) if(r[k]!==v) errs.push(k+': '+JSON.stringify(r[k]));
   if(!/^[^:]+:true:/.test(r.chordPart)||!r.chordPart.startsWith('3:')) errs.push('chordPart: '+r.chordPart);

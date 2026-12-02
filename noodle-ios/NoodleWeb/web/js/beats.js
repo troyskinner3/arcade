@@ -1155,11 +1155,112 @@ function padChords(K, T) {
   }
   return out;
 }
-/* Drum pads: one per sound in your kit (the kit's own sounds, any you added), up to 8 */
-function tapDrumPads() {
+/* Drum pads: one per drum in your kit, 8 at a time (owner, 29 Nov: two sets of 8, Drums and Percussion, so the pads stay big; a third
+   set when the kit has more than 16) */
+const PAD_SETS = ['Drums', 'Percussion', 'More'];
+const padSetCount = () => Math.min(PAD_SETS.length, Math.ceil(S.kit.slots.length / 8));
+function tapDrumPads(set = 0) {
   return S.kit.slots
-    .slice(0, 8)
+    .slice(set * 8, set * 8 + 8)
     .map((sl) => ({ id: sl.id, name: slotLabel(sl.id), v: sl.sound === 'kick' ? 1 : sl.sound === 'hat' ? 0.75 : 0.9 }));
+}
+const tapPadsHTML = (T) =>
+  T.pads
+    .map(
+      (c, i) =>
+        `<button class="ti-pad" data-i="${i}"${c.row ? ` style="grid-row:${c.row};grid-column:${c.col}"` : ''} aria-label="${nxEsc(c.name)}${T.kind === 'chords' ? ' chord' : ''}">${nxEsc(c.name)}</button>`,
+    )
+    .join('');
+function tapPadsWire(el) {
+  el.querySelectorAll('.ti-pad').forEach((b) => {
+    b.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      tapHit(b, e);
+    });
+    const up = (e) => dawOff('p' + b.dataset.i, e);
+    b.addEventListener('pointerup', up);
+    b.addEventListener('pointercancel', up);
+    b.addEventListener('pointerleave', up);
+  });
+}
+/* The pad screen's Instrument and Sound (owner, 28 Nov; PADS.md): they do what the track's header menu does, for the whole track; only
+   instruments this pad records into; ‹ › flip through the sounds; a Pro sound is tried on the pad and needs Pro to keep the take; changed
+   before or after a take, not during it (the instrument only before: a take is kept or retaken first) */
+const padInsts = (kind) => Object.keys(REC_WAYS).filter((k) => REC_WAYS[k].includes(kind) && INST[k]);
+function tapPickHTML(T) {
+  const live = T.state === 'count' || T.state === 'take',
+    insts = padInsts(T.kind),
+    snds = INST[T.inst].sounds,
+    off = (b) => (b ? ' disabled' : '');
+  return (
+    (insts.length > 1
+      ? `<select class="nx-txt ti-sel" id="tiInst" aria-label="Instrument"${off(live || T.state === 'review')}>${insts.map((k) => `<option value="${k}"${k === T.inst ? ' selected' : ''}>${nxEsc(INST[k].label)}</option>`).join('')}</select>`
+      : '') +
+    `<div class="ti-snd"><select class="nx-txt ti-sel" id="tiSnd" aria-label="Sound"${off(live)}>${snds.map((x) => `<option value="${nxEsc(x)}"${x === T.sound ? ' selected' : ''}>${nxEsc(x)}${proLocked(x) ? ' ✦' : ''}</option>`).join('')}</select>` +
+    `<div class="ti-arr"><button class="nx-ghost" data-snd="-1" aria-label="Previous sound"${off(live)}>‹</button><button class="nx-ghost" data-snd="1" aria-label="Next sound"${off(live)}>›</button></div></div>`
+  );
+}
+function tapSetsHTML(T) {
+  if (T.kind !== 'drums' || padSetCount() < 2) return '';
+  const live = T.state === 'count' || T.state === 'take';
+  return PAD_SETS.slice(0, padSetCount())
+    .map(
+      (n, i) =>
+        `<button class="nx-ghost ti-set" data-set="${i}" aria-pressed="${i === (T.set || 0)}"${live ? ' disabled' : ''}>${n}</button>`,
+    )
+    .join('');
+}
+async function padSetSound(T, x) {
+  if (!x || x === T.sound) return;
+  const lane = S.tracks.filter((t) => s2LaneId(t) === T.L.id);
+  if (SAMPLED[x] && !smpReady(x)) await Promise.race([loadSampled(x), new Promise((r) => setTimeout(r, 1500))]);
+  if (tapIn !== T) return;
+  if (proLocked(x)) {
+    T.proTry = x; /* tried on the pad only; the track keeps its sound unless the take is kept with Pro */
+    track('pro_try', x);
+    if (T.tr) {
+      T.tr.sound = x;
+      T.tr._dirty = true;
+    }
+  } else {
+    T.proTry = null;
+    flushSave();
+    lane.forEach((t) => {
+      pvForget(t, ['sound']);
+      t.picked = true;
+      t.sound = x;
+      delete t.kp;
+      t._dirty = true;
+    });
+    save();
+    renderTracks();
+  }
+  T.sound = x;
+  T.bus = null;
+  track('take', T.inst + ' ' + T.kind + ' sound', 1); /* usage: the pad screen's sound picker is used */
+  if (T.state === 'review' && T.tr) {
+    tapStopPlay();
+    tapPlay();
+  } else scheduleRender();
+  tapUI();
+}
+async function padSetInst(T, k) {
+  if (k === T.inst || T.state !== 'ready') return;
+  flushSave();
+  S.tracks.filter((t) => s2LaneId(t) === T.L.id).forEach((t) => changeInst(t, k));
+  track('take', k + ' ' + T.kind + ' instrument', 1);
+  await tapOpen(T.kind, T.L.id); /* the pads for the new instrument (its range, its sounds) */
+}
+function padSetSet(T, i) {
+  if (T.state === 'count' || T.state === 'take' || i === (T.set || 0)) return;
+  T.set = i;
+  T.pads = tapDrumPads(i);
+  const box = document.querySelector('#tapIn .ti-pads');
+  if (box) {
+    box.innerHTML = tapPadsHTML(T);
+    tapPadsWire(box);
+  }
+  tapUI();
 }
 /* Note pads: the key's notes over an octave (8 pads in a 7-note key), low to high from the bottom left, like a keypad; around where this
    instrument sounds best (a bass's pads are low) */
@@ -1695,20 +1796,26 @@ async function tapOpen(kind, laneId) {
   }
   el.innerHTML = `<div class="s2-top s2-g"><button class="s2-ib" id="tiBack" aria-label="Back to the timeline"><svg class="nx-ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="s2-edt"><b>${nxEsc(s2Name(L))}</b><small>${TAP_NAMES[kind]} · ${kind === 'drums' ? S.bpm + ' BPM' : tapKeyName(T.K)} · from bar ${T.P + 1}</small></div>
-    <button class="s2-ib" id="tiPlay" aria-label="Play the take" hidden></button></div>
-    <div class="ti-body">${kind === 'xy' ? '<div class="ti-xy" id="tiXY" role="application" aria-label="Play pad: across for notes, up for a brighter sound"><canvas></canvas></div>' : kind !== 'rhythm' ? `<div class="ti-pads"${kind === 'notes' ? ` style="grid-template-columns:repeat(${T.pads.cols},1fr)"` : ''}>${T.pads.map((c, i) => `<button class="ti-pad" data-i="${i}"${c.row ? ` style="grid-row:${c.row};grid-column:${c.col}"` : ''} aria-label="${nxEsc(c.name)}${kind === 'chords' ? ' chord' : ''}">${nxEsc(c.name)}</button>`).join('')}</div>` : '<button class="ti-pad ti-one" id="tiOne" aria-label="Tap pad">Tap</button>'}</div>
+    <button class="s2-ib" id="tiPlay" aria-label="Play the take" hidden></button><div class="ti-pick" id="tiPick"></div></div>
+    <div class="ti-sets s2-g" id="tiSets" role="group" aria-label="Pad set"></div><div class="ti-body">${kind === 'xy' ? '<div class="ti-xy" id="tiXY" role="application" aria-label="Play pad: across for notes, up for a brighter sound"><canvas></canvas></div>' : kind !== 'rhythm' ? `<div class="ti-pads"${kind === 'notes' ? ` style="grid-template-columns:repeat(${T.pads.cols},1fr)"` : ''}>${tapPadsHTML(T)}</div>` : '<button class="ti-pad ti-one" id="tiOne" aria-label="Tap pad">Tap</button>'}</div>
     ${dawOk() && kind !== 'rhythm' ? dawRowHTML() : ''}<div class="s2-edh s2-g" id="tiHint"></div><div class="ti-bar s2-g" id="tiBar"></div>`;
   el.hidden = false;
-  el.querySelectorAll('.ti-pad').forEach((b) => {
-    b.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      tapHit(b, e);
-    });
-    const up = (e) => dawOff('p' + b.dataset.i, e);
-    b.addEventListener('pointerup', up);
-    b.addEventListener('pointercancel', up);
-    b.addEventListener('pointerleave', up);
-  });
+  tapPadsWire(el);
+  $('tiPick').onchange = (e) => {
+    if (e.target.id === 'tiSnd') padSetSound(T, e.target.value);
+    else if (e.target.id === 'tiInst') padSetInst(T, e.target.value);
+  };
+  $('tiPick').onclick = (e) => {
+    const b = e.target.closest('[data-snd]');
+    if (!b || b.disabled) return;
+    const xs = INST[T.inst].sounds,
+      i = xs.indexOf(T.sound);
+    padSetSound(T, xs[((((i < 0 ? 0 : i) + +b.dataset.snd) % xs.length) + xs.length) % xs.length]);
+  };
+  $('tiSets').onclick = (e) => {
+    const b = e.target.closest('[data-set]');
+    if (b && !b.disabled) padSetSet(T, +b.dataset.set);
+  };
   dawRowWire();
   if (dawOk() && DAW.on) native({ type: 'midiState' });
   DAW.sent = 0;
@@ -1762,7 +1869,18 @@ function tapUI(msg) {
     }[T.kind],
   };
   if (msg != null) hint.textContent = msg;
+  else if (T.proTry && T.state === 'review' && !isPro())
+    hint.textContent = `${T.proTry} is a Pro sound: keeping this take needs Noodle Pro.`;
   else if (H[T.state]) hint.textContent = H[T.state];
+  {
+    const pk = $('tiPick'),
+      ts = $('tiSets');
+    if (pk) pk.innerHTML = tapPickHTML(T);
+    if (ts) {
+      ts.innerHTML = tapSetsHTML(T);
+      ts.hidden = !ts.innerHTML;
+    }
+  }
   const busy = T.state === 'count' || T.state === 'take';
   document.getElementById('tapIn').classList.toggle('live', busy);
   bar.innerHTML = busy
@@ -2151,8 +2269,20 @@ function tapDrop() {
 function tapKeep() {
   const T = tapIn;
   if (!T || !T.tr) return;
+  if (T.proTry && proLocked(T.proTry)) {
+    proSheet(); /* a take on a Pro sound: kept with Pro (the try is free) */
+    return;
+  }
   tapStopPlay();
   const tr = T.tr;
+  if (T.proTry)
+    S.tracks
+      .filter((t) => s2LaneId(t) === T.L.id)
+      .forEach((t) => {
+        t.sound = T.proTry;
+        t.picked = true;
+        t._dirty = true;
+      }); /* Pro since: the whole track takes the sound, as the header menu would */
   try {
     const mv = (modPts(tr, 'tn') || []).length;
     track('take', tr.inst + ' ' + T.kind, T.kind === 'xy' ? mv : (tr.notes || tr.hits || []).length);

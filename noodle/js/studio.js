@@ -915,6 +915,34 @@ function secMenu(i) {
     }
   };
 }
+/* Your kit: add any drum (owner, 29 Nov; KIT.md), up to MAX_SLOTS; Pro drums are tried while the menu is open and kept with Pro; a drum
+   no part uses can be removed (one that's used stays, so no part loses its hits) */
+let kitTry = null; /* the Pro drum being tried (shown in the preview line) */
+const kitInUse = (id) => S.tracks.some((t) => t.hits && t.hits.some((h) => h.d === id));
+function kitAddHTML() {
+  const have = new Set(S.kit.slots.map((x) => x.sound)),
+    can = Object.keys(SOUNDS).filter((d) => d !== 'voice' && !have.has(d));
+  if (!can.length) return '';
+  const full = S.kit.slots.length >= MAX_SLOTS;
+  return `<div class="s2-fld"><label for="kdAdd">Add a drum${s2Inf(full ? 'Your kit is full (' + MAX_SLOTS + ' drums). Remove one first.' : 'Each drum gets a row in the drum editor and a pad (8 to a set). ✦ needs Noodle Pro: try it here first.')}</label><select class="nx-txt" id="kdAdd"${full ? ' disabled' : ''}><option value="">Choose a drum</option>${can.map((d) => `<option value="${d}">${nxEsc(SOUNDS[d].label)}${PRO_DRUMS.has(d) && !isPro() ? ' ✦' : ''}</option>`).join('')}</select></div>`;
+}
+function kitAdd(d, part) {
+  if (!SOUNDS[d] || S.kit.slots.length >= MAX_SLOTS || S.kit.slots.some((x) => x.sound === d)) return;
+  if (PRO_DRUMS.has(d) && !isPro()) {
+    if (!S._pvOrig) S._pvOrig = {};
+    if (!('kit' in S._pvOrig)) S._pvOrig.kit = copyJ(S.kit);
+    kitTry = d;
+    pvOpen(SOUNDS[d].label, part);
+  }
+  S.kit.slots.push({ id: S.kit.slots.some((x) => x.id === d) ? d + S.kit.next++ : d, sound: d, say: DRUM_SAY[d] || '' });
+  track('part_used', 'kit add ' + d);
+  save();
+}
+function kitRemove(id) {
+  if (kitInUse(id)) return;
+  S.kit.slots = S.kit.slots.filter((x) => x.id !== id);
+  save();
+}
 const s2Fld = (id, label, min, max, v, step = 1) =>
   `<div class="s2-fld"><label for="${id}">${label}</label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"><output>${v}</output></div>`;
 /* the number beside a slider follows it (one listener for all: the Content Security Policy allows no inline handlers) */
@@ -1438,6 +1466,16 @@ function s2EdMount() {
           tr._range = null;
           s2EdMount();
         };
+    }
+    if (kind === 'drums' && tr.hits && S.kit.slots.length > 8) {
+      const bar = document.createElement('div');
+      bar.className = 'ed-keys';
+      bar.innerHTML = `<span>${s2.allDrums ? 'All ' + S.kit.slots.length + ' drums' : 'Main drums'}</span><span class="ed-acts"><button id="edAllD">${s2.allDrums ? '− Main drums' : '+ All drums'}</button></span>`;
+      host.appendChild(bar);
+      bar.querySelector('#edAllD').onclick = () => {
+        s2.allDrums = !s2.allDrums;
+        s2EdMount();
+      };
     }
     if (kind === 'drums' && tr.hits) {
       const n = Math.floor((pSteps(tr) * pLoops(tr)) / 16),
@@ -2294,9 +2332,13 @@ function s2TrackSheet(L) {
                     (k) => k !== tr.sound,
                   )
                     .map((k) => `<option value="${k}" ${sl.kit === k ? 'selected' : ''}>${k}${proLocked(k) ? ' ✦' : ''}</option>`)
-                    .join('')}</select></div>`,
+                    .join(
+                      '',
+                    )}</select>${kitInUse(sl.id) ? '' : `<button class="nx-ghost kd-rm" data-kdrm="${nxEsc(sl.id)}" aria-label="Remove ${nxEsc(slotLabel(sl.id))}">✕</button>`}</div>`,
               )
-              .join('')}${S._pvOrig && 'kit' in S._pvOrig ? pvLine('Previewing drums from another kit') : ''}`,
+              .join(
+                '',
+              )}${kitAddHTML()}${S._pvOrig && 'kit' in S._pvOrig ? pvLine(kitTry && S.kit.slots.some((x) => x.sound === kitTry) ? 'Trying ' + SOUNDS[kitTry].label : 'Previewing drums from another kit') : ''}`,
             S._pvOrig && 'kit' in S._pvOrig,
           )
         : ''
@@ -2322,6 +2364,11 @@ function s2TrackSheet(L) {
   };
   $('nxSheet').onclick = (e) => {
     let b;
+    if ((b = e.target.closest('[data-kdrm]'))) {
+      kitRemove(b.dataset.kdrm);
+      s2TrackSheet(s2Lane(L.id));
+      return;
+    }
     if ((b = e.target.closest('[data-info]'))) {
       e.preventDefault();
       infoPop(b);
@@ -2498,6 +2545,11 @@ function s2TrackSheet(L) {
         t._dirty = true;
       });
       rerender();
+    }
+    if (id === 'kdAdd' && v) {
+      kitAdd(v, all().find((t) => t.id === s2.selId) || all().find(hasContent));
+      s2TrackSheet(s2Lane(L.id));
+      return;
     }
     if (e.target.dataset && e.target.dataset.kd) {
       const sid = e.target.dataset.kd,

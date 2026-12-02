@@ -16,7 +16,7 @@ const {chromium,devices}=require('playwright');
     S.kit=defaultKit(); const an=analyzeTake(x,sr,'kit',55,false), cls=(an.onsets||[]).map(o=>((slotOf(o.cls)||{}).sound||o.cls)+':'+(+o.t).toFixed(1));
     out.cls=cls.join(' '); out.crashRow=S.kit.slots.some(s=>s.id==='crash');
     // an old kit (no crash, never migrated) gets the crash once
-    const ok=kitMigrate({next:1,slots:[{id:'kick',sound:'kick',say:'B'},{id:'snare',sound:'snare',say:'ch'}]}); const del=kitMigrate({next:1,mig4:1,slots:[{id:'kick',sound:'kick'}]}); out.migrated=ok.slots.some(s=>s.sound==='crash')&&!del.slots.some(s=>s.sound==='crash');
+    const ok=kitMigrate({next:1,slots:[{id:'kick',sound:'kick',say:'B'},{id:'snare',sound:'snare',say:'ch'}]}); const del=kitMigrate({next:1,mig4:1,mig5:1,slots:[{id:'kick',sound:'kick'}]});   /* once updated to the 16 (mig5, 2 Dec), a removed drum stays removed */ out.migrated=ok.slots.some(s=>s.sound==='crash')&&!del.slots.some(s=>s.sound==='crash');
     // a song opens at its start
     await nxExample(); await w(600); s2.cur=1.5; await projNew(); await w(100); out.startAt=s2.cur===0&&playFrom===0;
     // a new Mix effects track comes with the outline

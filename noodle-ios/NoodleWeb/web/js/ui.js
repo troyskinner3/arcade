@@ -520,7 +520,13 @@ let GRID_H = 176,
 function gridRows(tr) {
   const d = INST[tr.inst];
   if (d.kind === 'drums') {
-    const rows = S.kit.slots.map((x) => x.id).reverse();
+    /* the kit's first 8 (the Drums pads) and any drum this part uses; + All drums shows the whole kit (2 Dec: with 16 drums the kick and
+       snare sat below the screen) */
+    const used = new Set((tr.hits || []).map((h) => h.d)),
+      rows = S.kit.slots
+        .filter((x, i) => s2.allDrums || i < 8 || used.has(x.id))
+        .map((x) => x.id)
+        .reverse();
     (tr.hits || []).forEach((h) => {
       if (!rows.includes(h.d)) rows.unshift(h.d);
     });
