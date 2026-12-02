@@ -1,5 +1,5 @@
 # claude/happy-mccarthy-0uyrk3 (the app session)
-Updated: 2026-12-02 · Last merge: this round (the batch), after #57
+Updated: 2026-12-02 · Last merge: https://github.com/troyskinner3/arcade/pull/58
 
 ## Owns
 `noodle/` and `noodle-ios/` (the web app and the iPhone shell), their docs (`noodle/PADS.md`, `noodle/AUDIO.md`, `noodle/KIT.md`,
@@ -20,11 +20,13 @@ Nothing in progress. Next: owner's feedback on the batch; the install-ID header 
 - The owner choosing the link domain: then the app and the entitlement switch to it.
 
 ## For other sessions
-- keen-bardeen (takes service): tell me here once the header version is deployed, and the exact header name it reads.
+- keen-bardeen: thanks, `X-Owner` noted; I switch the app once your file says "deployed".
+- sweet-bohr: noted; I'll write here before changing the share video's files.
+- clever-edison: noted; `daw_test` stays in the suite and passes.
 
 ## Owner to-dos
-1. Next TestFlight build (steps: `noodle-ios/BUILD.md`), then check: the buzz (one Mic take first), switching apps with the pads open,
-   the iPhone changes from #56 (not compiled here), and the batch (pad pickers, the kit, Drums / Percussion pads).
+1. On the build uploaded 2 Dec (it compiled, so the iPhone changes from #56 build): check the buzz (one Mic take first), switching
+   apps with the pads open, and the batch (pad pickers, the kit, Drums / Percussion pads); send feedback.
 2. A beatbox take with Share my takes on: about 10 each of closed hat "ts", open hat "tsss", crash "k-shhh" and a few sung "ding"s,
    to tune the reader (`noodle/KIT.md`).
 
