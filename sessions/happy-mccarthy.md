@@ -5,7 +5,7 @@ Updated: 2026-12-02 · Last merge: this round (the batch), after #57
 `noodle/` and `noodle-ios/` (the web app and the iPhone shell), their docs (`noodle/PADS.md`, `noodle/AUDIO.md`, `noodle/KIT.md`,
 `noodle/ROADMAP.md`, `noodle/PRO.md`, `noodle/eval/`), and this folder's README and check.
 
-## Working on## Working on
+## Working on
 Nothing in progress. Next: owner's feedback on the batch; the install-ID header and link domain when unblocked.
 
 ## Done recently
@@ -15,7 +15,7 @@ Nothing in progress. Next: owner's feedback on the batch; the install-ID header 
 - #56: Content Security Policy, clean song settings on load, iPhone bridge only for Noodle's own pages.
 - #49: fresh audio after switching apps, the buzz measured from Mic takes, Tap a rhythm removed.
 
-
+## Waiting on
 - The takes-service session's deploy of install-ID-as-a-header (#55): then the app sends `X-Owner` instead of the address.
 - The owner choosing the link domain: then the app and the entitlement switch to it.
 
