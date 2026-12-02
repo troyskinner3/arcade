@@ -28,5 +28,6 @@ if [ -z "$*" ]; then
   else echo "replay skipped: no takes in noodle/eval/data/user (see pull_takes.py)"; fi
 fi
 echo "took $(($(date +%s)-start))s ($JOBS at a time; ${#solo[@]} alone)"; rm -rf "$R"
+bash "$E/../../sessions/check.sh" 2>/dev/null || true   # the sessions' status files (sessions/README.md): warnings only
 [ $fail = 0 ] && echo "ALL PASS ($n scripts)" || echo "SUITE FAILED"
 [ $fail = 0 ]

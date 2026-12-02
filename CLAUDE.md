@@ -10,6 +10,10 @@
   Whenever the owner has to run something: every command in its own code block, ready to paste, in the order to run them, starting with
   the folder (`cd ~/arcade`); say in plain words what each does and what to do if it shows an error. Never "run the usual steps": write
   them out each time. The standard build steps are in `noodle-ios/BUILD.md`.
+- **Session status files** (owner's rule, 2 Dec): several sessions work here at once. Each keeps one status file in `sessions/`, named after
+  its branch, and follows `sessions/README.md`: update from `main` and read every session's file before starting a round; write only your
+  own file; update it in the same commit as the work, before merging; keep it short (owns, working on, done, waiting on, for other sessions,
+  owner to-dos, numbered questions).
 - **Questions to the owner go in a numbered list** (owner's rule, 28 Nov), one question per number, so the owner can answer by number.
 - **UI, UX and copy:** follow `noodle/STYLE.md` (the owner's rules: name things plainly with ⓘ for explanations, buttons look like
   buttons, outlined dropdowns, progressive disclosure, no AI-sounding copy or look). Add new rules from reviews there.
