@@ -154,7 +154,7 @@ Draft copy is in `noodle-ios/APP_STORE_LISTING.md`.
   - [ ] `noodle.tuttii.app` serves Noodle's privacy, terms and support pages (noodle-web; no public web app for now, owner 3 Dec);
     then the app's privacy / terms / support links and the App Store docs move there. The iPhone app's website fallback is removed
     (3 Dec; in the next TestFlight build).
-  - [ ] **Owner:** GitHub Pages source → GitHub Actions (only the games and Noodle's pages published; `noodle/ADMIN.md` C1a).
+  - [x] **Owner:** GitHub Pages source → GitHub Actions (only the games and Noodle's pages published; done and checked 3 Dec).
 - [ ] **Owner, before any marketing: Cloudflare Workers Paid plan with a cap** (owner, 29 Nov). Target: at least 1,000 users on day 1, with no
   throttling caused by the plan. Cloudflare's spending limit covers only Workers requests and CPU, not KV or R2 storage, so the service's own
   daily budgets are the real cap. Plan in `ARCHITECTURE_REVIEW.md` ("Capacity plan"). Steps:

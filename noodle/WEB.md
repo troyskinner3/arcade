@@ -72,4 +72,6 @@ app). Agreed:
   answers there, with JSON, until noodle-web is deployed with its redirect).
 - Deploying noodle-web: the only Cloudflare key is in the Fan to See repo (the takes service's deploy). Asked Noodle security review
   whether its deploy can also deploy noodle-web with that key (the pages rarely change), so the owner needn't make a new one.
-
+- 3 Dec: the owner switched the Pages source; the Pages workflow's first run failed in GitHub's deploy step (artifact not found, a
+  GitHub hiccup); re-run succeeded. Checked: `/arcade/noodle/` redirects, privacy / terms / support and the games load, app code and
+  notes are 404.
