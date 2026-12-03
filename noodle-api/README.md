@@ -62,9 +62,12 @@ separate from Fan to See. API and rules are at the top of `src/index.js`. `npm t
 - Owner access (`/v1/admin/*`) needs the `ADMIN_KEY` secret (compared as hashes, so timing doesn't leak it). `GET /v1/admin/usage` shows how
   much is stored, by kind: `mb` is KV (1 GB included), `files` is R2 once it is used (it reads every key's size, so use it now and then).
   `GET /v1/admin/list?prefix=` lists KV; add `&files=1` for the files store.
-- **Custom domain for links** (domain still to be decided, e.g. tuttii.app): add the domain to this Cloudflare account, uncomment the `[[routes]]`
-  block at the end of `wrangler.toml` with it, set the variable `LINK_ORIGIN` = `https://<domain>`, and deploy. New song and invite links
-  then use it; `workers.dev` links keep working. The iPhone app's associated domains and the app session's link code need the new domain too.
+- **Custom domain: `noodle.tuttii.app`** (owner, 3 Dec: `noodle/WEB.md`). Song and invite links and the takes service. In `wrangler.toml`:
+  a `[[routes]]` custom domain (the deploy creates its DNS record and certificate in the tuttii.app zone, without touching tuttii.app's
+  Webflow records) and `LINK_ORIGIN = "https://noodle.tuttii.app"` for new links. `workers_dev = true` stays, so links already shared on
+  `noodle-takes.cracked.workers.dev` keep working. The apple-app-site-association is served on both addresses (app id from the
+  `APPLE_APP_ID` variable). If the token can't add the domain, the deploy goes ahead without it (and without `LINK_ORIGIN`) and says
+  how to add it in the dashboard; the workflow's last step checks that both addresses answer. tuttii.io (Google mail) is never touched.
 - Hardening: audio must be exactly the WAV the app writes (44-byte header, 16-bit mono PCM, matching sizes); every reply carries
   `X-Content-Type-Options: nosniff`. A song's first report emails the owner (at most 30 emails a day); reports stop being stored after 10.
   A Pro code handed out is marked in the Ledger, so it is never handed out twice or put back in the pool.

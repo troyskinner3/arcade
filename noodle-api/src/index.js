@@ -55,7 +55,7 @@
 import { Ledger, memoryLedger } from './ledger.js';
 export { Ledger };
 
-const ORIGINS = ['noodle://app', 'https://troyskinner3.github.io'];
+const ORIGINS = ['noodle://app', 'https://troyskinner3.github.io', 'https://noodle.tuttii.app']; // the web app's homes (GitHub Pages for now)
 const KEEP_DAYS = 365,
   ERROR_DAYS = 90;
 const MAX_AUDIO = 3 * 1024 * 1024,

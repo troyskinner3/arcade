@@ -1,20 +1,24 @@
 name: Noodle takes service (health)
 # Watches the live takes service. A failed run is the alert: GitHub emails the owner when a scheduled run fails
 # (Settings → Notifications → Actions: "Send notifications for failed workflows only").
-#  - Every 30 minutes: is the service up and able to reach its storage? (An unknown song must come back as a quick 404.)
+#  - Every hour: is the service up and able to reach its storage, at both addresses (workers.dev for links already shared, and
+#    noodle.tuttii.app)? An unknown song must come back as a quick 404. And has a song been reported (and hidden) in the last hour?
+#    Then a failed run emails the owner straight away, once per new report (report emails don't come from the service: noodle/WEB.md).
+#    Hourly, not every 30 minutes, so it fits GitHub's free minutes once the repo is private (about 750 a month of 2,000).
 #  - Once a day: crash reports today above ERROR_LIMIT, KV storage above STORAGE_LIMIT_MB (1 GB is included; with R2 on, KV holds only the small records), the Ledger not running as a Durable Object, or reported songs waiting for review (they are hidden until the owner looks;
 #    the terms promise a review within 2 working days). These two need the repository secret NOODLE_ADMIN_KEY (the takes service's
 #    ADMIN_KEY); without it they are skipped.
 # GitHub pauses scheduled workflows after 60 days with no activity in the repository; re-enable it under Actions if that happens.
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '7 * * * *'
     - cron: '17 13 * * *'
   workflow_dispatch:
 permissions:
   contents: read
 env:
   API: https://noodle-takes.cracked.workers.dev
+  DOMAIN: https://noodle.tuttii.app
   ERROR_LIMIT: '25'
   STORAGE_LIMIT_MB: '700'
 jobs:
@@ -30,6 +34,27 @@ jobs:
             echo "try $i: HTTP $code $(head -c 200 body.txt 2>/dev/null)"; sleep 20
           done
           echo "::error::The Noodle takes service is down or can't reach its storage (last HTTP $code)."; exit 1
+      - name: noodle.tuttii.app is up
+        run: |
+          # a warning until the custom domain exists (the name doesn't resolve yet); an error once it exists and stops answering
+          if ! getent hosts noodle.tuttii.app >/dev/null; then echo "::warning::noodle.tuttii.app isn't set up yet (the name doesn't resolve)."; exit 0; fi
+          for i in 1 2 3; do
+            code=$(curl -s -o body.txt -w '%{http_code}' --max-time 20 "$DOMAIN/v1/songs/healthcheck00" || echo 000)
+            if [ "$code" = 404 ] && grep -q 'not found' body.txt; then echo "up"; exit 0; fi
+            echo "try $i: HTTP $code"; sleep 20
+          done
+          echo "::error::noodle.tuttii.app is down (last HTTP $code): new song and invite links don't open. workers.dev links still work."; exit 1
+      - name: New reported songs (hourly)
+        if: github.event.schedule == '7 * * * *' || github.event_name == 'workflow_dispatch'
+        env:
+          KEY: ${{ secrets.NOODLE_ADMIN_KEY }}
+        run: |
+          set -o pipefail
+          if [ -z "$KEY" ]; then echo "NOODLE_ADMIN_KEY isn't set: skipped."; exit 0; fi
+          n=$(curl -sf --max-time 20 -H "Authorization: Bearer $KEY" "$API/v1/admin/reports" | jq '[.[] | select(.hidden) | select((.first | sub("\\.[0-9]+Z$"; "Z") | fromdate) > (now - 3900))] | length' || echo '?')
+          echo "Songs reported in the last hour: $n"
+          if [ "$n" = '?' ]; then echo "::warning::Couldn't read reported songs."; exit 0; fi
+          if [ "$n" -gt 0 ]; then echo "::error::$n song(s) reported and hidden in the last hour. Review within 2 working days: GET /v1/admin/reports, then restore or delete."; exit 1; fi
       - name: Crash reports and reported songs (daily)
         if: github.event.schedule == '17 13 * * *' || github.event_name == 'workflow_dispatch'
         env:

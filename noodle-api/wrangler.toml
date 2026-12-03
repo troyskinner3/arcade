@@ -13,6 +13,7 @@ binding = "TAKES_KV"
 id = "KV_NAMESPACE_ID"
 [vars]
 CF_ACCOUNT_ID = "5649ad1dfbf6102845b7facae8598e7b"   # for reading usage counts (GET /v1/admin/stats); the token is the ANALYTICS_TOKEN secret
+LINK_ORIGIN = "https://noodle.tuttii.app"   # new song and invite links (owner, 3 Dec: noodle/WEB.md); workers.dev links keep working
 
 # Usage counts (POST /v1/events): Workers Analytics Engine, free plan 100,000 points a day, kept 3 months. Created on the first write.
 [[analytics_engine_datasets]]
@@ -65,8 +66,9 @@ namespace_id = "2103"
 # binding = "FILES"
 # bucket_name = "noodle-files"
 
-# Custom domain for song and invite links (domain still to be decided, e.g. tuttii.app; it must be on this Cloudflare account).
-# Uncomment with the domain, and set the variable LINK_ORIGIN to https://<domain> so new links use it. workers.dev links keep working.
-# [[routes]]
-# pattern = "tuttii.app"
-# custom_domain = true
+# Custom domain for song and invite links and the takes service (owner, 3 Dec: noodle/WEB.md). tuttii.app's DNS is on this account;
+# the deploy creates the DNS record and certificate for noodle.tuttii.app. workers_dev above stays true: workers.dev links keep working.
+# tuttii.app's own records (Webflow) are not touched. If the token can't add the domain, the deploy goes ahead without it and says so.
+[[routes]]
+pattern = "noodle.tuttii.app"
+custom_domain = true

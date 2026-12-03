@@ -419,3 +419,14 @@ test('the Ledger removes counters older than 3 days when a new day starts', asyn
   assert.deepEqual([...L.m.keys()].filter((k) => k.startsWith('d:')).map((k) => k.slice(2, 12)).sort(), ['2026-11-02', '2026-11-03', '2026-11-04']);
   assert.equal((await L.get().fetch('https://ledger/constructor', { method: 'POST', body: '{}' })).status, 404);   // only the listed operations
 });
+
+test('the custom domain: links on noodle.tuttii.app, the app-site association there too, the web app allowed by CORS', async () => {
+  const env = { TAKES: bucket(), LINK_ORIGIN: 'https://noodle.tuttii.app', APPLE_APP_ID: 'TEAMID.io.tuttii.Noodle' };
+  const aasa = await worker.fetch(new Request('https://noodle.tuttii.app/.well-known/apple-app-site-association'), env);
+  assert.equal(aasa.status, 200); assert.equal(aasa.headers.get('Content-Type'), 'application/json');
+  assert.deepEqual((await aasa.json()).applinks.details[0], { appIDs: ['TEAMID.io.tuttii.Noodle'], components: [{ '/': '/s/*' }, { '/': '/i/*' }] });
+  const r = await worker.fetch(new Request('https://noodle.tuttii.app/v1/songs/sNOSUCHSONG1', { headers: { Origin: 'https://noodle.tuttii.app' } }), env);
+  assert.equal(r.headers.get('Access-Control-Allow-Origin'), 'https://noodle.tuttii.app');
+  const old = await worker.fetch(new Request('https://noodle-takes.cracked.workers.dev/s/sNOSUCHSONG1'), env);   // old links still answer
+  assert.equal(old.status, 404); assert.match(await old.text(), /Song not found/);
+});
