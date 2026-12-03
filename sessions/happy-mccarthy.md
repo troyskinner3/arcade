@@ -1,5 +1,5 @@
 # claude/happy-mccarthy-0uyrk3 (the app session)
-Updated: 2026-12-02 · Last merge: https://github.com/troyskinner3/arcade/pull/58
+Updated: 2026-12-03 · Last merge: https://github.com/troyskinner3/arcade/pull/58
 
 ## Owns
 `noodle/` and `noodle-ios/` (the web app and the iPhone shell), their docs (`noodle/PADS.md`, `noodle/AUDIO.md`, `noodle/KIT.md`,
@@ -9,6 +9,7 @@ Updated: 2026-12-02 · Last merge: https://github.com/troyskinner3/arcade/pull/5
 Nothing in progress. Next: owner's feedback on the batch; the install-ID header and link domain when unblocked.
 
 ## Done recently
+- `noodle/ADMIN.md`: the owner's admin checklist from every session's to-dos (3 Dec).
 - The batch: pad screen Instrument / Sound pickers, the 16-drum kit (two sets of 8 pads, up to 24, add / remove in Your kit, Pro
   extras), new percussion and the beatbox "ding" and open hat (`noodle/PADS.md`, `noodle/KIT.md`).
 - #57: this `sessions/` folder.
