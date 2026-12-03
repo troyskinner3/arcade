@@ -906,6 +906,7 @@ async function handle(req, env) {
     return json(req, 404, { error: 'not found' });
   }
 }
+// Copy on the listen and invite pages follows noodle/BRAND.md (Noodle isn't a humming app: several ways in, touch alongside voice).
 // The listen page for a shared song: its name, the start of it to play, and a way to get Noodle. On an iPhone with Noodle installed,
 // the link opens the app directly (universal link) or Safari's banner offers Open; the app then offers to remix it.
 async function listenPage(req, env, B, id) {
@@ -913,7 +914,7 @@ async function listenPage(req, env, B, id) {
     new Response(
       `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>${env.APP_STORE_ID ? `<meta name="apple-itunes-app" content="app-id=${esc(env.APP_STORE_ID)}, app-argument=${esc(new URL(req.url).href)}">` : ''}
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="Made with Noodle: hum it, get a song.">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="Made with Noodle. Sing, tap, draw, beatbox, hum, swipe and more to get musical ideas out of your head and into the world.">
 <style>:root{color-scheme:dark}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#121418;color:#eceef2;font:16px/1.45 -apple-system,system-ui,sans-serif}
 main{width:min(420px,100% - 32px);text-align:center}h1{font-size:30px;margin:6px 0 2px}.wm{font:800 22px system-ui;letter-spacing:.02em}.wm b{color:#f1c75b}p{color:#9aa1ad;margin:6px 0 18px}
 audio{width:100%;margin:12px 0 20px}a.btn{display:block;padding:14px;border-radius:12px;background:#f1c75b;color:#121418;font-weight:700;text-decoration:none;margin:10px 0}
@@ -933,7 +934,7 @@ a.alt{background:#262a31;color:#eceef2}small{display:block;color:#6b7280;margin-
     `<h1>${esc(title)}</h1><p>Made with Noodle. Open it in Noodle to hear all of it and add your own part.</p>
 <audio controls preload="none" src="/v1/songs/${esc(id)}/preview"></audio>
 <a class="btn" href="noodleapp://s/${esc(id)}">Remix in Noodle</a><a class="btn alt" href="${esc(store)}">Get Noodle on the App Store</a>
-<small>Hum, beatbox or sing, and Noodle turns it into a song. <button onclick="fetch('/v1/songs/${esc(id)}/report',{method:'POST'}).then(()=>{this.textContent='Reported. Thank you.';this.disabled=true})">Report this song</button></small>`,
+<small>Noodle reimagines making music with your phone: sing, tap, draw, beatbox and more. <button onclick="fetch('/v1/songs/${esc(id)}/report',{method:'POST'}).then(()=>{this.textContent='Reported. Thank you.';this.disabled=true})">Report this song</button></small>`,
   );
 }
 // The invite page: what Noodle is, the App Store link, and the code to type into Noodle (More → Invite code) if the link didn't open it.
@@ -941,7 +942,7 @@ function invitePage(req, env, code) {
   const c = String(code || '').toUpperCase(),
     store = env.APP_STORE_URL || 'https://apps.apple.com/';
   const body = INVITE.test(c)
-    ? `<h1>You’re invited to Noodle</h1><p>Hum, beatbox or sing, and Noodle turns it into a song.</p>
+    ? `<h1>You’re invited to Noodle</h1><p>Make the song in your head. Sing, tap, draw, beatbox and more, right on your phone.</p>
 <a class="btn" href="${esc(store)}">Get Noodle on the App Store</a><a class="btn alt" href="noodleapp://i/${c}">I have Noodle: open it</a>
 <p>Your invite code: <b style="color:#eceef2;letter-spacing:.12em">${c}</b><br>Type it in Noodle (More → Invite code) after your first song.</p>`
     : '<h1>Invite not found</h1>';
