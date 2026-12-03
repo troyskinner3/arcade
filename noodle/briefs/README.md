@@ -2,7 +2,8 @@
 
 Starting prompts for Claude sessions that build one product piece each (our own short PRDs). Paste one as a new session's first
 message. They give goals, limits and inputs to weigh, not fixed designs: the session researches and proposes. Order and status are
-in `noodle/GROWTH.md` (Product changes). Written 27 Nov 2026.
+in `noodle/GROWTH.md` (Product changes). Written 27 Nov 2026. Any copy a brief produces follows `noodle/BRAND.md` (3 Dec); the
+share-video brief predates it and leads with humming, which the brand guide now rules out.
 
 | Brief | Status |
 |---|---|

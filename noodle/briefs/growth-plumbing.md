@@ -23,7 +23,8 @@ I work a full-time job, about 5–10 hours a week, often from my phone. Keep res
 - Listen pages (`/s/<id>`) and the landing page: count views and taps on an install / "Make your own" / "Open in browser" button, by source, without storing IPs. Adding that button is part of this.
 - A one-tap "How did you find Noodle?" after the first song (short list + Other), sent as an event. Self-reported, but it fills gaps iPhone attribution leaves.
 - A funnel view on the dashboard, per week and per source (App Store numbers entered by hand weekly is fine at first).
-- Note: the repo and site are being moved to private hosting (Cloudflare) soon (top of GROWTH.md); page URLs may change, so keep source tags independent of the domain.
+- Addresses (3 Dec, noodle/WEB.md): Noodle's pages at tuttii.app/noodle (Webflow), the web app and song/invite links at noodle.tuttii.app. Keep source tags independent of the domain anyway.
+- Any copy (the listen-page button, the "How did you find Noodle?" question) follows noodle/BRAND.md.
 </inputs to consider>
 
 <goal>
