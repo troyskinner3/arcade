@@ -718,9 +718,9 @@ document.addEventListener('visibilitychange', () => {
 statsOpen();
 const NOODLE_API = (() => {
   try {
-    return localStorage.getItem('noodle.api') || 'https://noodle-takes.cracked.workers.dev';
+    return localStorage.getItem('noodle.api') || 'https://noodle.tuttii.app';
   } catch (e) {
-    return 'https://noodle-takes.cracked.workers.dev';
+    return 'https://noodle.tuttii.app';
   }
 })(); /* 'noodle.api' is for tests */
 /* Optional email list (news about Noodle and what comes next): separate from sharing takes, with its own consent. `text` is the wording the person agreed to. */

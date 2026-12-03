@@ -54,7 +54,7 @@ Adding a yearly plan later: create it in App Store Connect and add its product i
 ### Song links (Share → Link to remix) and the rating prompt
 Songs shared by link live on the takes service (`noodle-api/`, `/s/<id>` is the listen page). For a link to open the app instead of the page:
 1. **Associated Domains:** Xcode → target **NoodleWeb** → Signing & Capabilities → **+ Capability** → Associated Domains → add
-   `applinks:noodle-takes.cracked.workers.dev`.
+   `applinks:noodle.tuttii.app` and `applinks:noodle-takes.cracked.workers.dev` (links shared before 3 Dec).
 2. **URL type** (the page's "Remix in Noodle" button): target → **Info** tab → URL Types → **+** → Identifier `io.tuttii.Noodle.links`,
    URL Schemes `noodleapp`.
 3. **On the service** (Cloudflare → Workers → noodle-takes → Settings → Variables): `APPLE_APP_ID` = `<Team ID>.io.tuttii.Noodle` (Team ID:
@@ -67,7 +67,8 @@ The rating prompt uses Apple's own `requestReview` after a song is shared (at mo
 Set up in Xcode on the owner's Mac for the TestFlight builds, now in the repo so pulls don't clash with them:
 - `NoodleWeb/Noodle-Info.plist`: the `noodleapp://` link scheme (opens songs from links). (Background audio was removed on 29 Nov: `noodle/AUDIO.md`.) Xcode merges it with the generated Info.plist (`GENERATE_INFOPLIST_FILE` stays on; the microphone and Bluetooth texts are set
   in the build settings).
-- `NoodleWeb/Noodle.entitlements`: Associated Domains, `applinks:noodle-takes.cracked.workers.dev` (song links open in the app).
+- `NoodleWeb/Noodle.entitlements`: Associated Domains, `applinks:noodle.tuttii.app` (since 3 Dec) and `applinks:noodle-takes.cracked.workers.dev` (older links)
+  (song and invite links open in the app).
 - Build settings: the owner's Apple team, iPhone only (`TARGETED_DEVICE_FAMILY = 1`; no iPad, Mac or Vision Pro).
 If Xcode changes the project file again (a new build number, a capability), commit it on a branch and push it before pulling, as was done
 here, so a pull never has to throw it away. The owner's copy-paste steps for this and for a build: `BUILD.md`.

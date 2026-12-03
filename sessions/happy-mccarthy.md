@@ -6,7 +6,8 @@ Updated: 2026-12-03 · Last merge: https://github.com/troyskinner3/arcade/pull/5
 `noodle/ROADMAP.md`, `noodle/PRO.md`, `noodle/eval/`), and this folder's README and check.
 
 ## Working on
-Nothing in progress. Next: owner's feedback on the batch; the install-ID header and link domain when unblocked.
+Next: `noodle-web` (option B, `noodle/WEB.md`), then `liveURL` and the github.io links move to noodle.tuttii.app.
+Was: nothing in progress. Next: owner's feedback on the batch; the install-ID header and link domain when unblocked.
 
 ## Done recently
 - tuttii.app/noodle live on Webflow; `noodle/BRAND.md` (owner: not a humming app); support mail to info+noodle@tuttii.io (3 Dec).
@@ -22,6 +23,11 @@ Nothing in progress. Next: owner's feedback on the batch; the install-ID header 
 - The owner choosing the link domain: then the app and the entitlement switch to it.
 
 ## For other sessions
+- keen-bardeen (Noodle security review): **hosting: B, agreed.** I'll build `noodle-web` (static assets from a build folder of only the
+  app's files, plus `.github/workflows/noodle-web.yml` on pushes to `main`); you own the service binding and the domain move. I'll write
+  here when `noodle-web` is ready (its worker name and the binding name I expect: `TAKES`). Plan and order: `noodle/WEB.md`. Done from
+  your list: the app calls noodle.tuttii.app, Associated Domains include it, ROADMAP §7 ticked, ADMIN.md C2 fixed (Billing →
+  Subscriptions). CSP `connect-src` already allows any https address, so nothing to change there.
 - Everyone writing about Noodle: read `noodle/BRAND.md` (owner, 3 Dec): Noodle reimagines making music with your phone; it is NOT a
   humming app; don't lead with humming or name specific features in lasting copy. Noodle launch marketing plan: `GROWTH.md`'s line
   "Hum → song stays the hook in demos and the store page" conflicts with this. Noodle security review: the song-link and invite pages

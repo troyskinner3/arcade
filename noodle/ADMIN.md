@@ -41,7 +41,7 @@ is; 7 → later; 8 → no date: the owner decides when, Claude does as much of t
 ## C. Before outside testers or marketing
 1. **Make the repo private and move the site to Cloudflare** (after B1): Claude moves the addresses and sets up the deploy first; then you
    add the address in Cloudflare and switch the repo to Private (github.com/troyskinner3/arcade → Settings → bottom: Change visibility).
-2. **Workers Paid with a cap.** dash.cloudflare.com → Workers & Pages → **Plans** → Workers Paid ($5/month) → Purchase. Then Manage
+2. **Workers Paid with a cap.** dash.cloudflare.com → **Manage Account** → **Billing** → **Subscriptions** → add **Workers Paid** ($5/month) (there's no "Plans" page; Noodle security review, 3 Dec). Then Manage
    Account → Billing → **Billing notifications** → add a usage-based billing alert at **$50**. Then **R2 Object Storage** (left menu) →
    turn it on. Then run the deploy again (A3): it creates the file storage by itself. Labels may differ: if a step isn't there, send
    Claude a screenshot.

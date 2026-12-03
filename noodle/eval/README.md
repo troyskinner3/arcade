@@ -1208,3 +1208,10 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
 - Noodle's contact links (Help and contact, support page, privacy policy, terms) go to `info+noodle@tuttii.io` with the subject
   `Noodle support`. Gmail delivers it to info@tuttii.io, and the owner's filter on that address forwards it even if the subject is
   edited (the owner wanted a dependable trigger).
+
+## Round 37, the new address (3 Dec)
+- `noodle.tuttii.app` is live (Noodle security review). The app's takes-service address (`NOODLE_API`) is now
+  `https://noodle.tuttii.app`; links were already read by their path, so old workers.dev links still open. iPhone: Associated Domains
+  add `applinks:noodle.tuttii.app` (workers.dev kept), and `isNoodleURL` accepts the new address. Checked live: CORS for the website
+  and the iPhone app's page (`noodle://app`) with `X-Owner`, the apple-app-site-association, `GET /v1/invites/mine`.
+- Hosting: option B agreed (`noodle/WEB.md`); `liveURL` and the github.io links move once `noodle-web` serves the app's files.

@@ -149,7 +149,10 @@ Draft copy is in `noodle-ios/APP_STORE_LISTING.md`.
   - [x] iPhone: the native bridge answers only Noodle's own pages in the main frame; links that leave Noodle open in Safari (29 Nov, app
     session; plus the two small path fixes). **Owner:** checked by the next Xcode build (can't be compiled here).
   - [x] App: the install ID goes in the `X-Owner` header for shared takes and deleting them (3 Dec, after the deploy).
-  - [ ] App: switch to the new link domain once it's chosen.
+  - [x] Link domain: `noodle.tuttii.app`, live 3 Dec (takes service and links; Noodle security review). The app calls it and the iPhone
+    app's Associated Domains include it (3 Dec); the old workers.dev links keep working.
+  - [ ] The web app's own files on `noodle.tuttii.app` (front Worker `noodle-web`, option B in `noodle/WEB.md`), then the iPhone app's
+    fallback (`liveURL`) and every github.io link move there, in a TestFlight build, before the repo goes private.
 - [ ] **Owner, before any marketing: Cloudflare Workers Paid plan with a cap** (owner, 29 Nov). Target: at least 1,000 users on day 1, with no
   throttling caused by the plan. Cloudflare's spending limit covers only Workers requests and CPU, not KV or R2 storage, so the service's own
   daily budgets are the real cap. Plan in `ARCHITECTURE_REVIEW.md` ("Capacity plan"). Steps:
