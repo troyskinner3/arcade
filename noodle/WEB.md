@@ -36,4 +36,23 @@
   terms (still on github.io: switch to noodle.tuttii.app when the app moves). Search and sharing description: the owner's standard line.
 - Privacy policy, terms and support stay in the repo (`noodle/privacy/`, `terms/`, `support/`), served with the app, not copied into
   Webflow: one copy that always matches what the app sends (the privacy rule).
+- 3 Dec: **noodle.tuttii.app live** (Noodle security review): the takes service, song and invite links, apple-app-site-association.
+  The app now calls it (`NOODLE_API`), the iPhone app's Associated Domains include `applinks:noodle.tuttii.app` (and still the
+  workers.dev one for older links), and the bridge treats noodle.tuttii.app as Noodle's own (`isNoodleURL`).
+
+## The web app's hosting (agreed with Noodle security review, 3 Dec: option B)
+A small front Worker, **`noodle-web`**, owns `noodle.tuttii.app`: it serves the app's files (Workers static assets, free) and passes
+`/v1/*`, `/s/*`, `/i/*` and `/.well-known/*` to the takes Worker through a service binding. The app deploys on every push to `main`; the
+takes service still deploys only by hand. Owners: Noodle app feedback builds `noodle-web` and its deploy; Noodle security review adds
+the pass-through on its side and moves the custom domain (a few seconds' gap, once). Option A (the takes Worker serving the files too)
+was turned down because every app release would redeploy the takes service.
+Plan, in order:
+1. App session: `noodle-web/` (Worker + `wrangler.toml`, static assets from a build folder made by a script that copies only the app's
+   files: `index.html`, `app.css`, `sw.js`, `js/`, the JSON files, `samples/`, `vendor/`, `privacy/`, `terms/`, `support/`; never the
+   notes, tests or `.md` files), and `.github/workflows/noodle-web.yml` (deploy on push to `main` when those files change).
+   **Owner:** a Cloudflare API token secret in this repo for it (exact steps when ready).
+2. Security review: service binding and domain move; check links, the API and the association file still answer.
+3. App session: `liveURL` in `NoodleWebApp.swift`, the privacy / terms / support links (app, Webflow page, App Store docs) and `og:url`
+   move from github.io to `noodle.tuttii.app`, in a TestFlight build.
+4. Then the repo can go private (GitHub Pages stops).
 

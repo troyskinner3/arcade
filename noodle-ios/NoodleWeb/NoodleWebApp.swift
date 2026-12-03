@@ -21,6 +21,7 @@ let liveURL = URL(string: "https://troyskinner3.github.io/arcade/noodle/")!
 func isNoodleURL(_ u: URL?) -> Bool {
   guard let u = u else { return false }
   if u.scheme == "noodle" { return true }
+  if u.scheme == "https" && u.host == "noodle.tuttii.app" { return true }   // Noodle's own address (3 Dec): the app, song and invite links
   let base = liveURL.path.hasSuffix("/") ? String(liveURL.path.dropLast()) : liveURL.path
   return u.scheme == "https" && u.host == liveURL.host && (u.path == base || u.path.hasPrefix(base + "/"))
 }
