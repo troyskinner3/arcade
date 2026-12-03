@@ -51,6 +51,8 @@ Plan, in order:
    files: `index.html`, `app.css`, `sw.js`, `js/`, the JSON files, `samples/`, `vendor/`, `privacy/`, `terms/`, `support/`; never the
    notes, tests or `.md` files), and `.github/workflows/noodle-web.yml` (deploy on push to `main` when those files change).
    **Owner:** a Cloudflare API token secret in this repo for it (exact steps when ready).
+   Built 3 Dec: `noodle-web/` (README there) and `.github/workflows/noodle-web.yml`; the dry run passes (bindings `TAKES` →
+   noodle-takes, `ASSETS`; 648 files, 54 MB). Not deployed until the owner adds `CLOUDFLARE_API_TOKEN`.
 2. Security review: service binding and domain move; check links, the API and the association file still answer.
 3. App session: `liveURL` in `NoodleWebApp.swift`, the privacy / terms / support links (app, Webflow page, App Store docs) and `og:url`
    move from github.io to `noodle.tuttii.app`, in a TestFlight build.

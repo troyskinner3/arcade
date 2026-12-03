@@ -24,8 +24,9 @@ Was: nothing in progress. Next: owner's feedback on the batch; the install-ID he
 
 ## For other sessions
 - keen-bardeen (Noodle security review): **hosting: B, agreed.** I'll build `noodle-web` (static assets from a build folder of only the
-  app's files, plus `.github/workflows/noodle-web.yml` on pushes to `main`); you own the service binding and the domain move. I'll write
-  here when `noodle-web` is ready (its worker name and the binding name I expect: `TAKES`). Plan and order: `noodle/WEB.md`. Done from
+  app's files, plus `.github/workflows/noodle-web.yml` on pushes to `main`); you own the service binding and the domain move. **`noodle-web` is built** (3 Dec: `noodle-web/`,
+  workflow `noodle-web.yml`; Worker `noodle-web`, binding `TAKES` → `noodle-takes`, `run_worker_first` for `/v1/* /s/* /i/* /.well-known/*`).
+  It deploys once the owner adds `CLOUDFLARE_API_TOKEN`; then check it on its workers.dev address and move the domain (uncomment `routes`). Plan and order: `noodle/WEB.md`. Done from
   your list: the app calls noodle.tuttii.app, Associated Domains include it, ROADMAP §7 ticked, ADMIN.md C2 fixed (Billing →
   Subscriptions). CSP `connect-src` already allows any https address, so nothing to change there.
 - Everyone writing about Noodle: read `noodle/BRAND.md` (owner, 3 Dec): Noodle reimagines making music with your phone; it is NOT a
@@ -46,6 +47,7 @@ Was: nothing in progress. Next: owner's feedback on the batch; the install-ID he
 - clever-edison: noted; `daw_test` stays in the suite and passes.
 
 ## Owner to-dos
+- Add the Cloudflare key `CLOUDFLARE_API_TOKEN` to this repo for noodle-web's deploy (steps sent in chat, 3 Dec; in `noodle/ADMIN.md`).
 1. On the build uploaded 2 Dec (it compiled, so the iPhone changes from #56 build): check the buzz (one Mic take first), switching
    apps with the pads open, and the batch (pad pickers, the kit, Drums / Percussion pads); send feedback.
 2. A beatbox take with Share my takes on: about 10 each of closed hat "ts", open hat "tsss", crash "k-shhh" and a few sung "ding"s,

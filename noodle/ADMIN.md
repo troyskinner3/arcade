@@ -53,6 +53,14 @@ is; 7 → later; 8 → no date: the owner decides when, Claude does as much of t
 6. **Narrow the Cloudflare token** only after checking what Fan to See's deploy needs (the same token deploys it): ask the Fan to See
    session first.
 
+## C1b. Cloudflare key for the web app's deploy (3 Dec)
+1. dash.cloudflare.com → your profile icon (top right) → **My Profile** → **API Tokens** → **Create Token** → **Edit Cloudflare Workers**
+   → **Use template**.
+2. **Account Resources:** Include → your account. **Zone Resources:** Include → Specific zone → **tuttii.app**.
+3. **Continue to summary** → **Create Token** → copy it (shown once). Don't paste it in chat.
+4. github.com/troyskinner3/arcade → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**: name
+   `CLOUDFLARE_API_TOKEN`, value: the token → **Add secret**. Then tell Claude, which runs the first deploy and checks it.
+
 ## C2. Before launch: forward Noodle support mail to your personal email (owner, 3 Dec: "add to my to-do list")
 Noodle's contact links send to `info+noodle@tuttii.io` (subject "Noodle support"); Gmail delivers it to info@tuttii.io. Sign in to Gmail
 as **info@tuttii.io**:
