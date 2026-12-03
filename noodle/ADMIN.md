@@ -4,23 +4,20 @@ Everything waiting on the owner, collected from ROADMAP.md, GROWTH.md, the takes
 order that unblocks the most. Sessions: tick items here when the owner reports them done, and add new owner admin items.
 
 ## A. Deploy the takes service (unblocks: invites, usage counts for Finish song and Send to computer, the install-ID header, R2)
-1. **Apple DeviceCheck key.** developer.apple.com → Certificates, IDs & Profiles → Keys → **+**. Key Name `Noodle DeviceCheck`, tick
+1. **Apple DeviceCheck key.** ✅ Done 3 Dec. developer.apple.com → Certificates, IDs & Profiles → Keys → **+**. Key Name `Noodle DeviceCheck`, tick
    **DeviceCheck**, Continue, Register. **Download** the `.p8` file (only possible once: keep it in a safe folder) and write down the
    **Key ID** shown on that page. Also note your **Team ID** (developer.apple.com → Account → Membership details).
-2. **Put it in Cloudflare.** dash.cloudflare.com → Workers & Pages → **noodle-takes** → Settings → Variables and Secrets → **+ Add**:
+2. **Put it in Cloudflare.** ✅ Done 3 Dec (`DC_KEY`, `DC_KEY_ID`, `APPLE_APP_ID` = `8MJRA77TV3.io.tuttii.Noodle`). dash.cloudflare.com → Workers & Pages → **noodle-takes** → Settings → Variables and Secrets → **+ Add**:
    - Type **Secret**, name `DC_KEY`, value: open the `.p8` in TextEdit, select all, copy (including the BEGIN and END lines), paste.
    - Type **Text**, name `DC_KEY_ID`, value: the Key ID.
    - Check `APPLE_APP_ID` is there, value `<Team ID>.io.tuttii.Noodle`; if not, add it as Text.
-   - Check `ADMIN_KEY` is there (a Secret). If it's missing, or you don't know its value, make a new one: in Terminal run
-     `openssl rand -hex 24`, copy the 48 characters, add or replace the Secret `ADMIN_KEY`, and keep that value for step 4.
+   - `ADMIN_KEY` (Secret) is there and correct: leave it (3 Dec: Claude's sessions and the GitHub alerts both use it successfully).
    - Click **Deploy** (or Save) to keep the changes.
 3. **Run the deploy.** github.com/Persnickety-Games/fantasy-lab → Actions → **Noodle takes service** (left list) → **Run workflow** →
    branch `main` → green **Run workflow**. Wait for the green tick (about 2 minutes). A red ✕: open it and send Claude a screenshot.
    Then tell any Claude session "takes service deployed": the takes-service session moves invites into the Ledger and confirms; the app
    session switches to the `X-Owner` header and turns the Finish song count on.
-4. **GitHub secret for the daily alerts.** github.com/troyskinner3/arcade → Settings → Secrets and variables → Actions → **New repository
-   secret**: name `NOODLE_ADMIN_KEY`, value: the same text as `ADMIN_KEY`. If you made a new `ADMIN_KEY` in step 2, tell Claude: its
-   sessions use the old one and need it updated in the session environment's settings.
+4. **GitHub secret for the daily alerts.** ✅ Already set (`NOODLE_ADMIN_KEY`; the daily check reads crash reports with it). Don't change it.
 5. **Get the alert emails.** github.com/settings/notifications → **Actions**: tick **Email**, and **Only notify for failed workflows**.
 
 ## B. Decisions (answer by number; most are one word)
