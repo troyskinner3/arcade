@@ -66,8 +66,8 @@ Draft copy is in `noodle-ios/APP_STORE_LISTING.md`.
   - Song reports (sent by the takes service once the report email is on): from `REPORT_FROM` (e.g. noodle@tuttii.io), subject
     `Noodle: song reported (<count>) “<song title>”`, or `Noodle: song reported and hidden (<count>) “<song title>”` once it is hidden.
     Filter: subject starts with `Noodle: song reported`.
-  - Support (Help and contact, the support page): to info@tuttii.io, subject `Noodle support` (filled in for people, but they can change it),
-    so forwarding everything sent to info@tuttii.io is the safe rule.
+  - Support (Help and contact, the support page, privacy policy, terms): to `info+noodle@tuttii.io` (3 Dec), subject `Noodle support`.
+    Gmail delivers it to info@tuttii.io; a filter on the address `info+noodle@tuttii.io` catches it even if the subject is edited.
 - [ ] **Owner (decide later):** a support address of its own (e.g. noodle-support@tuttii.io) so a forwarding filter on the address catches
   every support message (a mail app always lets people edit the subject). Then Claude switches the app, support page, privacy policy,
   terms and App Review notes to it. Alternative: an in-app contact form sent through the takes service with a fixed subject prefix

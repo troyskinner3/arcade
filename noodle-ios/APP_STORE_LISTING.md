@@ -25,7 +25,7 @@ Offer codes: reference name "Invite reward - Noodle Pro", one-time use codes.
 - Category: Music (primary), Entertainment (secondary)
 - Copyright: © 2026 Tuttii Inc.
 - Privacy Policy URL: https://troyskinner3.github.io/arcade/noodle/privacy/
-- Support URL: https://troyskinner3.github.io/arcade/noodle/support/ (contact: info@tuttii.io)
+- Support URL: https://troyskinner3.github.io/arcade/noodle/support/ (contact: info+noodle@tuttii.io)
 - Age rating: User-Generated Content = Yes (song links); Unrestricted Web Access = No. Expect 12+/13+.
 
 ### Description (4000)

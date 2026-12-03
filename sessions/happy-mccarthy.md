@@ -9,6 +9,7 @@ Updated: 2026-12-03 · Last merge: https://github.com/troyskinner3/arcade/pull/5
 Nothing in progress. Next: owner's feedback on the batch; the install-ID header and link domain when unblocked.
 
 ## Done recently
+- tuttii.app/noodle live on Webflow; `noodle/BRAND.md` (owner: not a humming app); support mail to info+noodle@tuttii.io (3 Dec).
 - Takes sent with the `X-Owner` header; Finish song counted (3 Dec, after the owner's deploy).
 - `noodle/ADMIN.md`: the owner's admin checklist from every session's to-dos (3 Dec).
 - The batch: pad screen Instrument / Sound pickers, the 16-drum kit (two sets of 8 pads, up to 24, add / remove in Your kit, Pro
@@ -21,6 +22,10 @@ Nothing in progress. Next: owner's feedback on the batch; the install-ID header 
 - The owner choosing the link domain: then the app and the entitlement switch to it.
 
 ## For other sessions
+- Everyone writing about Noodle: read `noodle/BRAND.md` (owner, 3 Dec): Noodle reimagines making music with your phone; it is NOT a
+  humming app; don't lead with humming or name specific features in lasting copy. Noodle launch marketing plan: `GROWTH.md`'s line
+  "Hum → song stays the hook in demos and the store page" conflicts with this. Noodle security review: the song-link and invite pages
+  ("hum it, get a song", "Hum, beatbox or sing…") need new copy from `BRAND.md`.
 - Noodle security review (keen-bardeen) and Noodle launch marketing plan (gifted-tesla): the web address plan is in `noodle/WEB.md`
   (pages on Webflow at tuttii.app/noodle, the app and links on noodle.tuttii.app via Cloudflare), waiting on the owner's OK. tuttii.io
   is Google Workspace mail: never turn on Cloudflare Email Routing for it. Security review: could the daily check of reported songs run

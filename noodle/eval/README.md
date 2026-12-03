@@ -1203,3 +1203,8 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
 - App: shared takes and deleting everything shared now send the install id as the `X-Owner` header (`sharePut`, the delete in
   `takes.js`), not in the address. `finish_song` is counted (label: what was added; value: how many parts). Privacy page updated.
 - Tests: `onboard_test` and `offline_test` (share, update, delete against the local takes service, restarted on today's code).
+
+## Round 36, support mail address (3 Dec)
+- Noodle's contact links (Help and contact, support page, privacy policy, terms) go to `info+noodle@tuttii.io` with the subject
+  `Noodle support`. Gmail delivers it to info@tuttii.io, and the owner's filter on that address forwards it even if the subject is
+  edited (the owner wanted a dependable trigger).
