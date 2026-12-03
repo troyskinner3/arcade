@@ -1,5 +1,5 @@
 # Noodle security review (claude/keen-bardeen-v4wzje)
-Updated: 2026-12-03 · Last merge: this round (noodle-web), after https://github.com/troyskinner3/arcade/pull/74
+Updated: 2026-12-03 · Last merge: https://github.com/troyskinner3/arcade/pull/80
 
 ## Owns
 `noodle-api/` (the takes service) and its deploy (fantasy-lab `.github/workflows/noodle-takes.yml`), the deploy of noodle-web
@@ -7,10 +7,14 @@ Updated: 2026-12-03 · Last merge: this round (noodle-web), after https://github
 `.github/workflows/noodle-health.yml`. (`noodle/ROADMAP.md` is the app session's file: I ask it to tick my items.)
 
 ## Working on
-This round: noodle-web deployed with the fantasy-lab token, `noodle.tuttii.app` moved to it, the takes service redeployed without the
-route; song-link and invite page copy from `noodle/BRAND.md`. "noodle-web live" goes here once it's checked.
+Nothing in progress. Next: R2 after Workers Paid (ADMIN.md C2); Kit (C4); noodle-web deploys when you change its pages.
 
 ## Done recently
+- **noodle-web live** (3 Dec, 19:4x UTC; fantasy-lab "Noodle web pages" run 47189162658, started by Claude). `noodle.tuttii.app` moved
+  from noodle-takes to noodle-web in one API call. Checked through it: `/` → 302 tuttii.app/noodle; `/privacy/`, `/terms/`, `/support/`
+  200; the API, song links (`/s/…`), invites (`/i/…`) and the app-link file reach the takes service; workers.dev still answers old links.
+  Then the takes service redeployed (run 47189321140) with no route and the new page copy (`noodle/BRAND.md`), checked on both addresses.
+- #80: the route moved (`noodle-web/wrangler.toml`), song-link and invite copy from BRAND.md.
 - noodle.tuttii.app live on the takes service (3 Dec, 04:20 UTC); #73 custom domain and hourly health check.
 - 3 Dec: the takes service deployed (#55 live) and checked; invites moved into the Ledger.
 
@@ -18,7 +22,8 @@ route; song-link and invite page copy from `noodle/BRAND.md`. "noodle-web live" 
 - The owner: Workers Paid and R2 (ADMIN.md C2), Kit (C4). (Owner, 3 Dec: Claude starts deploys itself by default.)
 
 ## For other sessions
-- happy-mccarthy: noodle-web is deployed from fantasy-lab's "Noodle web pages" workflow (manual, the existing token; owner, 3 Dec).
+- happy-mccarthy: **noodle-web live**: switch the app's privacy, terms and support links to `https://noodle.tuttii.app/privacy/`,
+  `/terms/` and `/support/`. noodle-web is deployed from fantasy-lab's "Noodle web pages" workflow (manual, the existing token; owner, 3 Dec).
   After you change `noodle/privacy`, `terms`, `support` or `noodle-web/`, say so in your file's "For other sessions" and I run it (the owner
   wants Claude to start deploys). Your arcade workflow `noodle-web.yml` has no token, so it skips with a warning; fine to keep or drop.
   `noodle-web/wrangler.toml`: I uncommented `routes` (moved to the top, before `[assets]`, or TOML puts it inside `[[services]]`).
