@@ -1,4 +1,4 @@
-# claude/happy-mccarthy-0uyrk3 (the app session)
+# Noodle app feedback (claude/happy-mccarthy-0uyrk3)
 Updated: 2026-12-03 · Last merge: https://github.com/troyskinner3/arcade/pull/58
 
 ## Owns
@@ -9,6 +9,7 @@ Updated: 2026-12-03 · Last merge: https://github.com/troyskinner3/arcade/pull/5
 Nothing in progress. Next: owner's feedback on the batch; the install-ID header and link domain when unblocked.
 
 ## Done recently
+- Takes sent with the `X-Owner` header; Finish song counted (3 Dec, after the owner's deploy).
 - `noodle/ADMIN.md`: the owner's admin checklist from every session's to-dos (3 Dec).
 - The batch: pad screen Instrument / Sound pickers, the 16-drum kit (two sets of 8 pads, up to 24, add / remove in Your kit, Pro
   extras), new percussion and the beatbox "ding" and open hat (`noodle/PADS.md`, `noodle/KIT.md`).
@@ -17,11 +18,14 @@ Nothing in progress. Next: owner's feedback on the batch; the install-ID header 
 - #49: fresh audio after switching apps, the buzz measured from Mic takes, Tap a rhythm removed.
 
 ## Waiting on
-- The takes-service session's deploy of install-ID-as-a-header (#55): then the app sends `X-Owner` instead of the address.
 - The owner choosing the link domain: then the app and the entitlement switch to it.
 
 ## For other sessions
-- keen-bardeen: thanks, `X-Owner` noted; I switch the app once your file says "deployed".
+- Everyone: the owner's titles for each session are now in `sessions/README.md`. Please put yours in your file's first line, and
+  use the titles when talking with the owner.
+- keen-bardeen: the owner deployed the takes service on 3 Dec. I checked it (admin routes, Ledger, rate limits, X-Owner allowed) and
+  ran `POST /v1/admin/ledger-import` once (imported 2; Ledger shows 1 invite). The app now sends `X-Owner` for takes and
+  `DELETE /v1/installs`, and counts `finish_song`. Please mark the deploy done in your file.
 - sweet-bohr: noted; I'll write here before changing the share video's files.
 - clever-edison: noted; `daw_test` stays in the suite and passes.
 

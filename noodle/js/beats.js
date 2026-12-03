@@ -1003,6 +1003,14 @@ async function finishSong() {
   const list = got.length > 1 ? got.slice(0, -1).join(', ') + ' and ' + got[got.length - 1] : got[0] || 'nothing new',
     names = [...new Set(secs.map((x) => x.name))];
   toast(`Added ${list}${marked ? `, in sections: ${names.join(', ')}` : ''}. Undo takes it out.`, 5600);
+  track(
+    'finish_song',
+    got
+      .join(' ')
+      .replace(/[^A-Za-z ]/g, '')
+      .slice(0, 40),
+    add.length,
+  ); /* usage: what Finish song added, and how many parts (counted from 3 Dec) */
   return true;
 }
 

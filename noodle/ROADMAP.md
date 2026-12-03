@@ -88,7 +88,7 @@ Draft copy is in `noodle-ios/APP_STORE_LISTING.md`.
 - [x] Rate limits on sign-ups, song links and invites, so one person can't fill the storage: reads limited too (240 a minute per address),
       daily storage budgets for song links and take audio (150 MB each), previews 1.5 MB at most, invites closed without DeviceCheck.
       Still true: 1 GB free storage fills in about a week of heavy use (real or not); then move to R2 or clear old takes.
-- [ ] **Owner, soon and before launch: deploy the takes service, in this order.** The code is all on `main`; none of it is live until
+- [x] **Owner, soon and before launch: deploy the takes service, in this order.** Done 3 Dec (steps 1-4; step 5, narrowing the token, waits on Fan to See's needs). The code is all on `main`; none of it is live until
   step 4 (new limits, 1-year takes, storage meter, report email cap, `finish_song` count).
   1. Cloudflare plan: dash.cloudflare.com → Manage Account → Billing → Subscriptions. No "Workers Paid" listed = Free (owner believes
      Free, 27 Nov; confirm there). On Paid, overuse is billed with no cap: set billing alerts first and tell Claude.
@@ -124,8 +124,7 @@ Draft copy is in `noodle-ios/APP_STORE_LISTING.md`.
      (the key becomes the Cloudflare secret `KIT_API_KEY`) and moves the addresses already collected over, asking each to confirm once.
   If no confirmation arrives: the service can post to Kit's public form like a website form does (no key; not a documented API),
   or switch to Brevo (300 emails a day free; its double opt-in sign-up still to be checked).
-- [ ] Usage event `finish_song` is allowed by the service from 26 Nov; it counts only once the takes service is deployed. The app
-      session then turns the event back on and updates the privacy text.
+- [x] Usage event `finish_song`: on from 3 Dec (the takes service is deployed); what Finish song added and how many parts. Privacy updated.
 - [x] Shared songs are limited to 8 MB, and nearly all of that is the kept recordings (about 125 KB a second at 48 kHz, so about
       65 seconds in total). A 32-bar song with a full-length hummed part can't be shared, and every copy of a recorded part stores its
       whole recording again. App side (app session): share each recording once (copies point to it) and/or at 24 kHz. Raising the server
@@ -148,7 +147,7 @@ Draft copy is in `noodle-ios/APP_STORE_LISTING.md`.
     settings are always numbers and text, since an imported file's tempo reached the page unescaped; blocked items come in as crash reports).
   - [x] iPhone: the native bridge answers only Noodle's own pages in the main frame; links that leave Noodle open in Safari (29 Nov, app
     session; plus the two small path fixes). **Owner:** checked by the next Xcode build (can't be compiled here).
-  - [ ] App: send the install ID as a header once the takes service accepts it and is deployed (takes-service session first).
+  - [x] App: the install ID goes in the `X-Owner` header for shared takes and deleting them (3 Dec, after the deploy).
   - [ ] App: switch to the new link domain once it's chosen.
 - [ ] **Owner, before any marketing: Cloudflare Workers Paid plan with a cap** (owner, 29 Nov). Target: at least 1,000 users on day 1, with no
   throttling caused by the plan. Cloudflare's spending limit covers only Workers requests and CPU, not KV or R2 storage, so the service's own

@@ -13,7 +13,8 @@
 - **Session status files** (owner's rule, 2 Dec): several sessions work here at once. Each keeps one status file in `sessions/`, named after
   its branch, and follows `sessions/README.md`: update from `main` and read every session's file before starting a round; write only your
   own file; update it in the same commit as the work, before merging; keep it short (owns, working on, done, waiting on, for other sessions,
-  owner to-dos, numbered questions).
+  owner to-dos, numbered questions). With the owner, call each session by its title in Claude ("Noodle security review" etc.: the
+  table in `sessions/README.md`), not by its branch name.
 - **Questions to the owner go in a numbered list** (owner's rule, 28 Nov), one question per number, so the owner can answer by number.
 - **UI, UX and copy:** follow `noodle/STYLE.md` (the owner's rules: name things plainly with ⓘ for explanations, buttons look like
   buttons, outlined dropdowns, progressive disclosure, no AI-sounding copy or look). Add new rules from reviews there.

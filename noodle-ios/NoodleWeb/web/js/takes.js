@@ -776,7 +776,8 @@ async function shareDisable(deleteShared) {
   if (deleteShared && d && d.api) {
     let ok = false;
     try {
-      ok = (await fetch(`${d.api}/v1/installs/${d.install}`, { method: 'DELETE' })).ok;
+      ok = (await fetch(`${d.api}/v1/installs`, { method: 'DELETE', headers: { 'X-Owner': d.install } }))
+        .ok; /* the install id in a header, not the address (architecture review; live 3 Dec) */
     } catch (e) {}
     if (!ok) {
       drop = d;
@@ -827,7 +828,11 @@ async function sharePut(path, body, type) {
   if (navigator.onLine === false) return 'retry';
   for (let i = 0; i < 2; i++) {
     try {
-      const r = await fetch(`${drop.api}/v1/takes/${drop.install}/${path}`, { method: 'PUT', headers: { 'Content-Type': type }, body });
+      const r = await fetch(`${drop.api}/v1/takes/${path}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': type, 'X-Owner': drop.install },
+        body,
+      });
       if (r.ok) return 'ok';
       if (r.status < 500 && r.status !== 429) return 'drop';
     } catch (e) {}

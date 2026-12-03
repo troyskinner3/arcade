@@ -4,6 +4,21 @@ Several Claude sessions work on this repo at once. Each keeps **one status file 
 `claude/happy-mccarthy-0uyrk3`: `happy-mccarthy.md`, the words before the last dash). Together these files are the shared status page.
 Owner's decision, 2 Dec 2026: one file per session (so two sessions never edit the same file and never conflict), at the top of the repo.
 
+## The sessions, by the names the owner uses
+The owner sees each session by its title in Claude, not by its branch. **When talking with the owner, call a session by its title**
+(e.g. "Noodle security review", not keen-bardeen); use the file name when writing to sessions here.
+
+| The owner calls it | Status file | Branch | Owns |
+|---|---|---|---|
+| Noodle app feedback | `happy-mccarthy.md` | `claude/happy-mccarthy-0uyrk3` | `noodle/`, `noodle-ios/` (the app) |
+| Noodle security review | `keen-bardeen.md` | `claude/keen-bardeen-v4wzje` | `noodle-api/` (the takes service) and its deploy |
+| Noodle DAW integration | `clever-edison.md` | `claude/clever-edison-wsfy1j` | Send to computer |
+| Noodle share video feature | `sweet-bohr.md` | `claude/sweet-bohr-a3zacx` | the share video |
+| Noodle launch marketing plan | `gifted-tesla.md` | `claude/gifted-tesla-qwxlyf` | growth and marketing (`noodle/GROWTH.md`) |
+| Noodle architecture review | `upbeat-dirac.md` | `claude/upbeat-dirac-abetcf` | the architecture review, the reformat |
+
+A new session adds its row here (the title the owner gives it) in its first commit, and puts the title in its own file's first line.
+
 ## Rules for every session
 1. **Starting a round of work:** update from `main` (`git fetch origin main`, then merge it into your branch), then read **every** file in
    this folder. Check "For other sessions" for anything addressed to you, and "Working on" so you don't change files another session has in
@@ -21,7 +36,7 @@ Owner's decision, 2 Dec 2026: one file per session (so two sessions never edit t
 
 ## The template (copy into your file; keep the headings exactly)
 ```
-# <branch name>
+# <the owner's title for this session> (<branch name>)
 Updated: <YYYY-MM-DD> · Last merge: <pull request link or "none yet">
 
 ## Owns
