@@ -34,7 +34,8 @@ Today Noodle sends no usage analytics: only crash reports, opt-in shared takes, 
 - [ ] New rules from the review go into `STYLE.md`.
 
 ## 3. Final voice-to-MIDI tuning
-- [ ] **Owner:** decide the Tap notes A/B test (keep, change or drop) so it can leave Xcode-only builds or be removed.
+- [ ] Experiments go to TestFlight builds, not only Xcode builds (owner's rule, 3 Dec: the owner only uses TestFlight): detect TestFlight in the
+  app and show Tap notes there (and the Free / Pro test switch, if the owner agrees). Then the owner decides Tap notes from TestFlight.
 - [ ] Run the full eval (`noodle/eval/run.sh`) and record a baseline round in `eval/README.md`.
 - [ ] Tune the weak spots it shows (repeated notes, fast runs, note ends, beatbox hits in noisy rooms), checked against the owner's takes.
 - [ ] Test on older and slower iPhones: no lag between singing and notes, no dropped audio.

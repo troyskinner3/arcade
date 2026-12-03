@@ -105,6 +105,7 @@ The owner's rules, gathered from reviews. Read this before any UI or copy change
 - **Feedback:** a light haptic for placing things, medium for record start and stop.
 - **Big targets while recording:** anything you touch while singing (the tap pad) is huge and easy to hit without looking.
 - What you play live (pads, tapped notes) sounds exactly like what plays back afterwards: same sound, level, effects and settings (owner, 28 Nov).
+- **Experiments and test-only features appear in TestFlight builds** (not only builds run from Xcode), unless the owner says otherwise (owner, 3 Dec).
 
 ## Process
 - Before and after screenshots of every changed screen.
