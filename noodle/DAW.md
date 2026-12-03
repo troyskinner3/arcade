@@ -74,9 +74,73 @@ Launch rule: v1 ships only if it's solid. If it slips, launch without it and mak
 - Note: the owner's phones are left out of the usage dashboard's numbers, so the owner's own test won't show there; the delay readout in
   Set up is the place to look.
 
-## Free vs Pro (proposed, waiting on the owner; mirrored in `PRO.md`; not gated in the prototype)
-- Claude's suggestion: **live MIDI out is Pro**, like the DAW pack (it's for producers, who pay; Dubler shows they pay a lot more),
-  with the usual Pro try so people can feel it first. Alternative: free, as a hook for producers and press. Owner to decide.
+## Free vs Pro
+- **Send to computer (the MIDI controller) is free** (owner, 3 Dec). Ownership: this session keeps Send to computer, agreed by the owner
+  and the app session on 3 Dec; before changing `beats.js` or the Swift file, say so in `sessions/clever-edison.md` first.
+- Plugins of Noodle's own sounds: possibly Pro (owner, 3 Dec), see **Plugins** below.
+
+## What the DAW hears (owner's question, 3 Dec)
+Right: Noodle sends only MIDI (notes, and the Play pad's up as CC 74). The DAW plays them with whatever instrument is on the track (a
+synth, a sampler, a Drum Rack); Noodle's own sounds don't travel. Drums use General MIDI note numbers, so most drum kits in a DAW
+line up. That's why plugins of Noodle's sounds come up next.
+
+## Plugins of Noodle's own sounds (options, 3 Dec; nothing agreed yet)
+The idea: a plugin (VST3 / AU, maybe CLAP) that plays Noodle's synths and recorded instruments inside the DAW, so what you play
+from the phone sounds like it did in Noodle. Possibly Pro.
+
+**Which sounds can move**
+- Synths, drums made by Noodle, effects: Noodle's own code, so yes. But they are Web Audio graphs (oscillators, filters, wave shapers,
+  delays in `instruments.js`, ~2,500 lines), so each sound is rewritten in C++ and checked against the app (render the same notes
+  in both, compare). Web Audio's filter maths is published, so they can match closely.
+- Wavetable sounds (Glass, Chip, Theremin…): AKWF waves, CC0: yes.
+- Recorded instruments: the CC0 ones (strings, marimba, flute, horns, trumpet, clarinet, xylophone, glockenspiel, guitars, basses,
+  Rock and Brushes kits) yes. **Piano (Salamander) and E-piano (Greg Sullivan) are CC BY 3.0, not CC0**: allowed in a paid plugin
+  with a credit in the plugin's About. The plugin can use the libraries' original recordings (better than the app's trimmed MP3s).
+- Can't move as they are: "Your voice" sounds, Vocoder and Talkbox (made from the user's own singing on the phone). Later maybe:
+  the app exports a voice instrument file that the plugin loads.
+
+**How to build it**
+| Way | What it is | Licence / cost | Fit |
+|---|---|---|---|
+| JUCE 8 | the most used C++ plugin framework; VST3, AU, AUv3, (CLAP with an add-on); UI can be a web view, so Noodle's look and CSS carry over | AGPLv3, or the free Starter licence while products made with it earn under $20k a year; then Indie (forum figures: $800 once or $40/month, up to $300k). Check juce.com before signing up | Claude's pick: most examples and docs, fastest to a good result |
+| iPlug2 | smaller C++ framework; VST3, AU, AUv3, CLAP, WAM | zlib-style, free forever | good if the JUCE licence ever matters; less polish and fewer examples |
+| No plugin: sound packs | Noodle's instruments as files for free samplers (SFZ for sforzando, Decent Sampler) and Ableton presets | free | days of work, Mac and Windows; but synths lose their behaviour (glides, filters only roughly via CC 74) and files can't be Pro-locked |
+The VST3 SDK is MIT-licensed since 3.8 (Oct 2025), so free in any of these. AU is Apple's, free.
+
+**Mac and Windows**
+- Mac first: the owner has a MacBook and the Apple Developer account (signing and notarising plugins is included, no extra cost).
+  Ableton supports AU, AUv3 (since 11.2) and VST3; Logic needs AU.
+- Windows later: VST3 only. Needs a Windows PC or a Windows virtual machine on the Mac to test (Parallels, about $100 a year, or a
+  cheap PC), and code signing (Microsoft Artifact Signing, $9.99 a month; still shows SmartScreen warnings until downloads build trust).
+  Both need the owner's approval.
+- Claude can build and test the sound code on Linux in its sessions (JUCE builds Linux VST3s), so most work doesn't need the Mac; the
+  owner builds the Mac version and tries it in Ableton.
+
+**How Pro would be checked on a computer**
+| Way | How | Trade-off |
+|---|---|---|
+| A. Link code from the phone (Claude's pick) | Noodle Pro on the phone shows a code; the takes service checks the App Store purchase (Apple's signed transaction) and returns a signed licence; the plugin checks the signature offline | Mac and Windows; one purchase; needs a small takes-service part (keen-bardeen's folder) and an App Store Server API key (free, owner makes it in App Store Connect) |
+| B. Mac App Store, universal purchase | the plugin ships as an AUv3 inside a Mac app with the same App Store record as Noodle, so Apple's StoreKit sees Pro on the Mac too | no server, Apple handles it; Mac only, AUv3 only (no VST3), and universal purchase can't be undone once both are approved |
+| C. A separate desktop sale (Gumroad, Paddle…) | buy again on the computer | simple, but people pay twice and the store takes 5–10%; not recommended |
+Any check can be cracked; the aim is to keep honest people honest, not to fight piracy.
+
+**Effort (rough; Claude's session time unless said)**
+- Prototype: one synth (Saw lead) and one recorded instrument (E-piano), Mac AU + VST3, plain UI. About 1–2 weeks of sessions;
+  owner about 2 hours (build, try in Ableton). Answers: does a C++ port sound the same as the app, and is it worth it.
+- Mac v1: all synths, CC0 and CC BY instruments, Noodle's drum kits, a small UI in Noodle's style, installer, Pro check A:
+  about 6–10 weeks of sessions; owner a few hours a week testing.
+- Windows: about 2–3 more weeks, plus the costs above.
+
+**Sources (checked 3 Dec 2026)**
+- JUCE 8 licence tiers (forum, the EULA itself wasn't reachable): https://forum.juce.com/t/revenue-limits-for-juce-tiers/61058 and
+  https://forum.juce.com/t/important-changes-to-the-juce-end-user-licence-agreement-for-juce-8/61265
+- VST3 SDK under MIT since 3.8: https://steinbergmedia.github.io/vst3_dev_portal/pages/VST+3+Licensing/VST3+License
+- iPlug2 (licence, formats): https://github.com/iPlug2/iPlug2
+- Ableton supported plug-in formats (AUv3 since 11.2): https://help.ableton.com/hc/en-us/articles/5937501570460
+- Windows signing (Artifact Signing, SmartScreen): https://learn.microsoft.com/windows/apps/package-and-deploy/code-signing-options and
+  https://moonbase.sh/articles/code-signing-audio-plugins-in-2025-a-round-up/
+- Universal purchase between iOS and macOS apps: https://developer.apple.com/forums/thread/751188
+- Sample licences: `noodle/samples/CREDITS.md`
 
 ## Analytics (agreed 28 Nov: "the more the merrier"; built with the prototype)
 - One event, `daw`, with a label: `on` / `off`, `setup`, `bluetooth`, `timing test`, `connected cable` / `connected other` (value: how
@@ -90,8 +154,10 @@ Launch rule: v1 ships only if it's solid. If it slips, launch without it and mak
 - [x] Claude: build the prototype (28 Nov).
 - [ ] Owner: archive a TestFlight build; paste any Xcode errors.
 - [ ] Owner: run the prototype test (cable, then Bluetooth) and report the five results.
-- [ ] Owner: Free or Pro.
-- [ ] Owner: deploy the takes service so `daw` events count.
+- [x] Owner: Free or Pro: Send to computer is free (3 Dec).
+- [x] Takes service deployed with `daw` (keen-bardeen, by 2 Dec).
+- [ ] Owner: answer the plugin questions (`sessions/clever-edison.md`).
+- [ ] App session: `PRO.md` line for Send to computer → free, confirmed 3 Dec (their file; asked in `sessions/clever-edison.md`).
 - [ ] Claude: check the LinkKit licence text before phase C.
 - [ ] Claude: add v1 to `ROADMAP.md` once the prototype passes.
 
