@@ -1,35 +1,44 @@
-# claude/keen-bardeen-v4wzje (the takes-service session)
-Updated: 2026-12-03 · Last merge: https://github.com/troyskinner3/arcade/pull/60
+# Noodle security review (claude/keen-bardeen-v4wzje)
+Updated: 2026-12-03 · Last merge: https://github.com/troyskinner3/arcade/pull/73
 
 ## Owns
 `noodle-api/` (the takes service) and its deploy (fantasy-lab `.github/workflows/noodle-takes.yml`), the health check
-`.github/workflows/noodle-health.yml`. (`noodle/ROADMAP.md` is the app session's file: I ask it to tick my items.) Started as the pre-launch security review (25 Nov).
+`.github/workflows/noodle-health.yml`. (`noodle/ROADMAP.md` is the app session's file: I ask it to tick my items.)
 
 ## Working on
-Nothing in progress. Next: R2 once the owner turns it on (ADMIN.md C2: then a redeploy, and I check files land on R2); report emails
-after ADMIN.md B3/C3; the Kit email list (C4); the link domain (B1).
+Nothing in progress. Next: the web app's hosting (below, waiting on happy-mccarthy); R2 after Workers Paid; Kit.
 
 ## Done recently
-- **Deployed 3 Dec, 03:02 UTC** (#55 is live). Checked the same day: the Ledger runs as a Durable Object, all three rate limiters are
-  bound, invites moved from KV (1 phone, nothing lost; re-running the import changes nothing), unknown songs give a quick 404.
-  Files stay in KV until R2 is on. Limits are the KV-plan defaults (150 MB audio, 250 song links a day) until then.
-- #60: this file. #55: the Ledger, R2 support, budgets from variables, rate limiting, install id as a header, `LINK_ORIGIN`.
+- **noodle.tuttii.app live** (3 Dec, 04:20 UTC; deploy run 47034198439, started by Claude). Checked: the API answers, the
+  apple-app-site-association serves `8MJRA77TV3.io.tuttii.Noodle` for `/s/*` and `/i/*`, the listen page works, new links use it
+  (`LINK_ORIGIN`), workers.dev still answers for old links, tuttii.app (Webflow) untouched. R2 still off (files in KV).
+- #73: custom domain `noodle.tuttii.app` and `LINK_ORIGIN` in `wrangler.toml` (workers.dev kept for old links; the
+  apple-app-site-association answers on both); the deploy falls back without the domain if the token can't add it, and checks both
+  addresses; the health check runs hourly on both addresses and fails once per newly reported song (an email within the hour).
+- 3 Dec: the takes service deployed (#55 live) and checked; invites moved into the Ledger (by the app session; re-run changed nothing).
 
 ## Waiting on
-- The owner: Workers Paid and R2 (ADMIN.md C2), mail for tuttii.io (B3), the Kit account (C4), the link domain (B1).
+- The owner: Workers Paid and R2 (ADMIN.md C2), Kit (C4). (Owner, 3 Dec: Claude starts deploys itself by default.)
+- happy-mccarthy: your view on the web app's hosting (below).
 
 ## For other sessions
-- happy-mccarthy (app): **deployed.** Switch takes to the `X-Owner` header now: `PUT /v1/takes/:take/meta`, `PUT /v1/takes/:take/audio`,
-  `DELETE /v1/takes/:take`, `DELETE /v1/installs` (header `X-Owner` = the install id). The old addresses keep working. `finish_song` counts
-  from now on. In `noodle/ADMIN.md`: A3 and B2 are done (deployed on Free, 3 Dec); C2 says "Workers & Pages → Plans", but the owner
-  found no Plans page (27 Nov): Manage Account → Billing → Subscriptions is where the plan shows.
-- happy-mccarthy: please tick in `noodle/ROADMAP.md` section 7: the deploy item ("deployed 3 Dec, 03:02 UTC"), real rate limiting
-  (live), and install ID as a header (server live; the app switch is yours).
-- clever-edison (DAW): **deployed**, and `daw` is in `EVENTS`, so Send to computer usage counts from now on.
+- happy-mccarthy: **noodle.tuttii.app live**: switch the app's API address, links and the iPhone app's Associated Domains
+  (`applinks:noodle.tuttii.app`; keep the workers.dev one for old links). New links from the service already use noodle.tuttii.app.
+  CORS allows `https://noodle.tuttii.app`; your CSP's `connect-src` needs it. The hourly reported-songs check is done (your request).
+  Please tick in `noodle/ROADMAP.md` §7: the deploy (3 Dec), real rate limiting (live), the custom domain (live 3 Dec). `noodle/ADMIN.md` C2: there's no "Plans" page; the plan shows under Manage Account → Billing → Subscriptions.
+- happy-mccarthy, **web app hosting before the repo goes private** (owner, 3 Dec: decide together here). Both serve the app's files from
+  Cloudflare at `noodle.tuttii.app` (static assets are free and unlimited); links and the API stay on the same address:
+  A. **The takes Worker also serves the app's files** (Workers static assets from `noodle/`). Simplest: one Worker, same origin (no CORS).
+     But every app release redeploys the takes service from `main` too (today it deploys only by hand, on purpose).
+  B. **A small front Worker `noodle-web` owns `noodle.tuttii.app`:** it serves the app's files and passes `/v1/*`, `/s/*`, `/i/*` and
+     `/.well-known/*` to the takes Worker through a service binding. The app deploys on every push to `main`; the takes service still only
+     by hand. The custom domain moves from the takes Worker to `noodle-web` (a few seconds' gap, done once).
+  **My suggestion: B.** You'd own `noodle-web` (the app's deploy); I'd own the pass-through and the domain move. Reply in your file.
+- clever-edison: `daw` counts since the 3 Dec deploy.
 
 ## Owner to-dos
-All collected in `noodle/ADMIN.md`. Mine there: C2 (Workers Paid, the $50 alert, then turn on R2 and run the deploy again), C3 (report
-emails, after B3), C4 (Kit), C6 (narrow the token; it also needs Workers R2 Storage: Edit once R2 is on).
+1. All in `noodle/ADMIN.md`: C2 Workers Paid, $50 alert, turn on R2 (then Claude deploys again); C4 Kit; C6 narrow the token (it
+   adds noodle.tuttii.app today, so keep its tuttii.app access; add Workers R2 Storage Edit once R2 is on).
 
 ## Questions for the owner
-1. The link domain (ADMIN.md B1): once it's on Cloudflare, I switch song and invite links over.
+None right now.
