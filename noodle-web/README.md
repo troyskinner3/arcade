@@ -1,8 +1,8 @@
 # noodle-web
 
 Noodle's front door at `noodle.tuttii.app` (`noodle/WEB.md`, option B, agreed 3 Dec 2026).
-- Serves the web app's files (static assets): `build.sh` copies only what the app needs from `noodle/` into `dist/` (index.html,
-  app.css, sw.js, js/, the JSON files, samples/, vendor/, privacy/, terms/, support/; never notes, tests or .md files).
+- Serves Noodle's privacy policy, terms and support pages (static assets copied by `build.sh`). No public web app for now (owner,
+  3 Dec); the bare address redirects to tuttii.app/noodle.
 - Passes `/v1/*`, `/s/*`, `/i/*` and `/.well-known/*` to the takes service (Worker `noodle-takes`) through the `TAKES` service binding
   (`src/index.js`). The takes service keeps its own deploy, by hand.
 - Deploy: `.github/workflows/noodle-web.yml` on pushes to `main` that change the app, or by hand (Actions → Noodle web app → Run

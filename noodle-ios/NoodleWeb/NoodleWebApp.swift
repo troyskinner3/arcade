@@ -16,14 +16,11 @@ import CoreHaptics
 import CoreMIDI
 import CoreAudioKit
 
-let liveURL = URL(string: "https://troyskinner3.github.io/arcade/noodle/")!
-/* Noodle's own pages: the bundled copy (noodle://) or the live site under /arcade/noodle/ (architecture review, 29 Nov) */
+/* Noodle's own pages: the bundled copy (noodle://) or noodle.tuttii.app (3 Dec). The app no longer falls back to a website copy (owner,
+   3 Dec: no public web app for now; the architecture review suggested removing the fallback). */
 func isNoodleURL(_ u: URL?) -> Bool {
   guard let u = u else { return false }
-  if u.scheme == "noodle" { return true }
-  if u.scheme == "https" && u.host == "noodle.tuttii.app" { return true }   // Noodle's own address (3 Dec): the app, song and invite links
-  let base = liveURL.path.hasSuffix("/") ? String(liveURL.path.dropLast()) : liveURL.path
-  return u.scheme == "https" && u.host == liveURL.host && (u.path == base || u.path.hasPrefix(base + "/"))
+  return u.scheme == "noodle" || (u.scheme == "https" && u.host == "noodle.tuttii.app")   // the bundled app, or Noodle's own address
 }
 /* the native bridge answers only Noodle's own page in the main frame: any other page that ended up in the web view, or a frame inside it,
    can't start a purchase, ask for a device token, send MIDI or open Settings (architecture review, 29 Nov) */
@@ -364,7 +361,7 @@ struct NoodleWeb: UIViewRepresentable {
     #if DEBUG
     if #available(iOS 16.4, *) { web.isInspectable = true }   // Safari > Develop can inspect it while testing
     #endif
-    web.load(URLRequest(url: webRoot != nil ? bundledURL : liveURL))
+    web.load(URLRequest(url: bundledURL))
     ProStore.shared.web = web; ProStore.shared.start()
     NativeBridge.shared.web = web; NativeBridge.shared.start()
     return web
@@ -375,19 +372,8 @@ struct NoodleWeb: UIViewRepresentable {
     // microphone: the app already asked once (Info.plist text), so don't ask again inside the page
     func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo,
                  type: WKMediaCaptureType, decisionHandler: @escaping (WKPermissionDecision) -> Void) {
-      // Noodle's own pages only: the bundled copy (noodle://), or the live site under /arcade/noodle/ (the frame's URL; an origin has no path).
-      // Any other page on github.io gets the normal question (security review, Nov 2026).
-      let p = frame.request.url?.path ?? "", live = origin.host == liveURL.host && (p == liveURL.path || p.hasPrefix(liveURL.path + "/"))
-      decisionHandler(origin.`protocol` == "noodle" || live ? .grant : .prompt)
-    }
-    // the bundled page must be allowed to use the microphone (a secure context); if not, use the live site instead
-    private var checked = false
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-      guard !checked, webView.url?.scheme == "noodle" else { return }
-      checked = true
-      webView.evaluateJavaScript("window.isSecureContext && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)") { ok, _ in
-        if (ok as? Bool) != true { webView.load(URLRequest(url: liveURL)) }
-      }
+      // the bundled app only (noodle://); any other page gets the normal question (security review, Nov 2026)
+      decisionHandler(origin.`protocol` == "noodle" ? .grant : .prompt)
     }
     // exports: links with a download attribute (WAV, MIDI, video) become downloads, then go to the share sheet
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
@@ -432,8 +418,8 @@ struct NoodleWeb: UIViewRepresentable {
       let failed = (e.userInfo[NSURLErrorFailingURLErrorKey] as? URL) ?? webView.url
       if let sch = failed?.scheme?.lowercased(), !["http", "https", "noodle"].contains(sch) { return }   // a link meant for another app: nothing to reload
       if webRoot != nil && failed?.scheme != "noodle" { webView.load(URLRequest(url: bundledURL)); return }
-      let retry = webRoot != nil ? bundledURL.absoluteString : liveURL.absoluteString
-      let msg = webRoot != nil ? "Noodle couldn’t open." : "Noodle couldn’t load. Check your connection."
+      let retry = bundledURL.absoluteString
+      let msg = "Noodle couldn’t open."
       webView.loadHTMLString("<meta name='viewport' content='width=device-width'><body style='background:#121417;color:#e9ebef;font:17px -apple-system;padding:48px 24px'><h2>Something went wrong</h2><p>\(msg)</p><p><a href='\(retry)' style='color:#ffb547'>Try again</a></p><p style='color:#8a9099;font-size:13px'>\(e.domain) \(e.code)</p></body>", baseURL: nil)
     }
     // after a phone call or Siri, get the audio back

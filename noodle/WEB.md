@@ -58,3 +58,18 @@ Plan, in order:
    move from github.io to `noodle.tuttii.app`, in a TestFlight build.
 4. Then the repo can go private (GitHub Pages stops).
 
+## Owner's decision, 3 Dec (later the same day): no public web app for now
+The owner wants to think about a web version before making one public (maybe a small interactive marketing demo instead of the full
+app). Agreed:
+1. `noodle.tuttii.app` publishes only Noodle's privacy policy, terms and support pages (`noodle-web/build.sh`); the bare address
+   redirects to tuttii.app/noodle. Song and invite links and the API pass through to the takes service as before.
+2. The iPhone app no longer falls back to a website copy (`liveURL` removed from `NoodleWebApp.swift`; the microphone is granted only to
+   the bundled app). Needs a TestFlight build.
+3. GitHub Pages publishes only the arcade games and those three pages (`.github/workflows/pages.yml`; `/noodle/` redirects to
+   tuttii.app/noodle). **Owner:** Settings → Pages → Build and deployment → Source: **GitHub Actions** (until then the whole branch,
+   the app and the notes included, is still published).
+- Seen by the owner before this: `noodle.tuttii.app/` showed `{"error":"not found"}` and offered a download (only the takes service
+  answers there, with JSON, until noodle-web is deployed with its redirect).
+- Deploying noodle-web: the only Cloudflare key is in the Fan to See repo (the takes service's deploy). Asked Noodle security review
+  whether its deploy can also deploy noodle-web with that key (the pages rarely change), so the owner needn't make a new one.
+

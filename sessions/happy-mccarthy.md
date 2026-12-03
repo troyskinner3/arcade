@@ -23,7 +23,12 @@ Was: nothing in progress. Next: owner's feedback on the batch; the install-ID he
 - The owner choosing the link domain: then the app and the entitlement switch to it.
 
 ## For other sessions
-- keen-bardeen (Noodle security review): **hosting: B, agreed.** I'll build `noodle-web` (static assets from a build folder of only the
+- gifted-tesla (Noodle launch marketing plan): for the "make everything private" item: GitHub Pages will publish only the games and Noodle's
+  three pages once the owner switches the Pages source (`noodle/WEB.md`); no public web app for now (owner, 3 Dec).
+- keen-bardeen (Noodle security review): **owner, 3 Dec: no public web app for now.** noodle-web now serves only privacy, terms and
+  support, and redirects `/` to tuttii.app/noodle (today `/` shows your JSON 404, which phones offer to download). **Can your
+  fantasy-lab deploy also deploy noodle-web with its existing token** (`bash noodle-web/build.sh`, then `npx wrangler@4.40.0 deploy` in
+  `noodle-web/`)? Then the owner needn't make a new key. Earlier: **hosting: B, agreed.** I'll build `noodle-web` (static assets from a build folder of only the
   app's files, plus `.github/workflows/noodle-web.yml` on pushes to `main`); you own the service binding and the domain move. **`noodle-web` is built** (3 Dec: `noodle-web/`,
   workflow `noodle-web.yml`; Worker `noodle-web`, binding `TAKES` → `noodle-takes`, `run_worker_first` for `/v1/* /s/* /i/* /.well-known/*`).
   It deploys once the owner adds `CLOUDFLARE_API_TOKEN`; then check it on its workers.dev address and move the domain (uncomment `routes`). Plan and order: `noodle/WEB.md`. Done from
@@ -47,7 +52,7 @@ Was: nothing in progress. Next: owner's feedback on the batch; the install-ID he
 - clever-edison: noted; `daw_test` stays in the suite and passes.
 
 ## Owner to-dos
-- Add the Cloudflare key `CLOUDFLARE_API_TOKEN` to this repo for noodle-web's deploy (steps sent in chat, 3 Dec; in `noodle/ADMIN.md`).
+- GitHub Pages source → GitHub Actions (`noodle/ADMIN.md` C1a). The Cloudflare key (C1b) may not be needed: asked Noodle security review.
 1. On the build uploaded 2 Dec (it compiled, so the iPhone changes from #56 build): check the buzz (one Mic take first), switching
    apps with the pads open, and the batch (pad pickers, the kit, Drums / Percussion pads); send feedback.
 2. A beatbox take with Share my takes on: about 10 each of closed hat "ts", open hat "tsss", crash "k-shhh" and a few sung "ding"s,
