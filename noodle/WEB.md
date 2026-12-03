@@ -28,5 +28,12 @@
   DNS from GoDaddy to Cloudflare (steps sent in chat 3 Dec; records to keep: A `@` 198.202.211.1 and CNAME `www` cdn.webflow.com, both
   DNS only; TXT google-site-verification and `_webflow`). No DNSSEC on tuttii.app. Then Noodle security review adds `noodle.tuttii.app`
   as the takes service's custom domain, and the app session moves the app and links there.
-- Support mail: forward from info@tuttii.io by a Gmail filter on the subject `Noodle support` (the app and support page set it).
+- Support mail: Noodle's contact links all go to `info+noodle@tuttii.io` (subject `Noodle support`), delivered to info@tuttii.io; the
+  owner's Gmail filter forwards mail to that address (3 Dec).
+- 3 Dec: **tuttii.app/noodle is live** (Webflow page "Noodle", made from the contact page's layout: site nav and footer, the site's
+  th- classes plus `noodle-steps`, `noodle-links`, `noodle-soon`). Copy follows `BRAND.md`: "Make the song in your head.", three steps
+  (Get it out, Shape it, Share it), "Coming soon to iPhone", Contact (info+noodle@tuttii.io), links to Noodle's support, privacy and
+  terms (still on github.io: switch to noodle.tuttii.app when the app moves). Search and sharing description: the owner's standard line.
+- Privacy policy, terms and support stay in the repo (`noodle/privacy/`, `terms/`, `support/`), served with the app, not copied into
+  Webflow: one copy that always matches what the app sends (the privacy rule).
 

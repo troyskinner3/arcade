@@ -53,6 +53,18 @@ is; 7 → later; 8 → no date: the owner decides when, Claude does as much of t
 6. **Narrow the Cloudflare token** only after checking what Fan to See's deploy needs (the same token deploys it): ask the Fan to See
    session first.
 
+## C2. Before launch: forward Noodle support mail to your personal email (owner, 3 Dec: "add to my to-do list")
+Noodle's contact links send to `info+noodle@tuttii.io` (subject "Noodle support"); Gmail delivers it to info@tuttii.io. Sign in to Gmail
+as **info@tuttii.io**:
+1. **Add your personal address as a forwarding address:** gear icon (top right) → **See all settings** → **Forwarding and POP/IMAP** tab
+   → **Add a forwarding address** → your personal email → **Next** → **Proceed**. Open your personal inbox and click Gmail's
+   confirmation link. Back in info@tuttii.io's settings, leave **Forward a copy of incoming mail** off (that would forward everything).
+2. **Create the filter:** in the Gmail search bar, click the sliders icon (search options) → **To**: `info+noodle@tuttii.io` →
+   **Create filter** → tick **Forward it to:** → choose your personal address → **Create filter**.
+3. **Test:** from your personal email, send a message to `info+noodle@tuttii.io`; it should arrive at info@tuttii.io and come back to you.
+If **Add a forwarding address** is greyed out: admin.google.com → **Apps** → **Google Workspace** → **Gmail** → **End User Access** →
+**Automatic forwarding** → allow, then repeat step 1.
+
 ## D. On TestFlight (testing, not admin)
 1. App session: one Mic take with Silent metronome on, then a pad take (buzz); switch to Chrome and back with the Drum pads open; the pad
    screen's Instrument and Sound; Your kit (Add a drum, ✕); the drum editor's + All drums.
