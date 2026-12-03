@@ -79,7 +79,7 @@ Draft copy is in `noodle-ios/APP_STORE_LISTING.md`.
 - [ ] Check Cloudflare free-plan limits (requests, KV reads/writes, storage) against launch-day traffic; know what happens if they're hit.
 - [x] Alerts: `.github/workflows/noodle-health.yml` checks the service every 30 minutes, and once a day checks crash reports (more than 25
   distinct a day) and reported songs waiting for review. A failed run is the alert: GitHub emails you.
-- [ ] **Owner:** for the daily checks, add the repository secret `NOODLE_ADMIN_KEY` (the takes service's `ADMIN_KEY`) in this repo's
+- [x] **Owner:** for the daily checks, add the repository secret `NOODLE_ADMIN_KEY` (set; confirmed from the daily check's log, 3 Dec) (the takes service's `ADMIN_KEY`) in this repo's
   Settings → Secrets and variables → Actions. Check that GitHub emails you about failed workflow runs (github.com → Settings →
   Notifications → Actions). If the repo goes 60 days without changes, GitHub pauses the schedule; turn it back on under Actions.
 - [x] App-side security fixes (from the security review): the website ignores a saved Pro flag and console purchase reports (Pro is
