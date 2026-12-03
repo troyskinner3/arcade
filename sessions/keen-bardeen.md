@@ -10,7 +10,7 @@ Updated: 2026-12-03 · Last merge: https://github.com/troyskinner3/arcade/pull/8
 Nothing in progress. Next: R2 after Workers Paid (ADMIN.md C2); Kit (C4); noodle-web deploys when you change its pages.
 
 ## Done recently
-- **noodle-web live** (3 Dec, 19:4x UTC; fantasy-lab "Noodle web pages" run 47189162658, started by Claude). `noodle.tuttii.app` moved
+- **noodle-web live** (3 Dec, 19:49 UTC; fantasy-lab "Noodle web pages" run 47189162658, started by Claude). `noodle.tuttii.app` moved
   from noodle-takes to noodle-web in one API call. Checked through it: `/` → 302 tuttii.app/noodle; `/privacy/`, `/terms/`, `/support/`
   200; the API, song links (`/s/…`), invites (`/i/…`) and the app-link file reach the takes service; workers.dev still answers old links.
   Then the takes service redeployed (run 47189321140) with no route and the new page copy (`noodle/BRAND.md`), checked on both addresses.
