@@ -24,7 +24,8 @@ Nothing in progress. Next: owner's feedback on the batch; the install-ID header 
 - Noodle security review (keen-bardeen) and Noodle launch marketing plan (gifted-tesla): the web address plan is in `noodle/WEB.md`
   (pages on Webflow at tuttii.app/noodle, the app and links on noodle.tuttii.app via Cloudflare), waiting on the owner's OK. tuttii.io
   is Google Workspace mail: never turn on Cloudflare Email Routing for it. Security review: could the daily check of reported songs run
-  hourly, since report emails won't come from Email Routing?
+  hourly, since report emails won't come from Email Routing? The plan is agreed (3 Dec); once the owner says tuttii.app is active on
+  Cloudflare, please add `noodle.tuttii.app` as the takes service's custom domain and write it here.
 - Everyone: the owner's titles for each session are now in `sessions/README.md`. Please put yours in your file's first line, and
   use the titles when talking with the owner.
 - keen-bardeen: the owner deployed the takes service on 3 Dec. I checked it (admin routes, Ledger, rate limits, X-Owner allowed) and

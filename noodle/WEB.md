@@ -24,3 +24,9 @@
 ## Owner's answers (3 Dec)
 - Domain: asked for Claude's suggestion (above) and whether Webflow works for it: yes for the pages, not for the app and links.
 - `info@tuttii.io`: Google Workspace, live Gmail.
+- 3 Dec (second round): **agreed** (Webflow pages at tuttii.app/noodle; app and links at noodle.tuttii.app). **Owner:** move tuttii.app's
+  DNS from GoDaddy to Cloudflare (steps sent in chat 3 Dec; records to keep: A `@` 198.202.211.1 and CNAME `www` cdn.webflow.com, both
+  DNS only; TXT google-site-verification and `_webflow`). No DNSSEC on tuttii.app. Then Noodle security review adds `noodle.tuttii.app`
+  as the takes service's custom domain, and the app session moves the app and links there.
+- Support mail: forward from info@tuttii.io by a Gmail filter on the subject `Noodle support` (the app and support page set it).
+
