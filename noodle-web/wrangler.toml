@@ -8,11 +8,11 @@ compatibility_date = "2026-09-01"
 workers_dev = true   # noodle-web.<account>.workers.dev, to check it before noodle.tuttii.app moves here
 preview_urls = false
 
-# the app's files, copied by build.sh (only what the app needs: never notes, tests or .md files)
+# the pages, copied by build.sh (privacy, terms, support; never notes, tests or .md files)
 [assets]
 directory = "./dist"
 binding = "ASSETS"
-run_worker_first = ["/v1/*", "/s/*", "/i/*", "/.well-known/*"]
+run_worker_first = ["/", "/index.html", "/v1/*", "/s/*", "/i/*", "/.well-known/*"]
 
 # the takes service (the Worker noodle-takes, its own deploy)
 [[services]]

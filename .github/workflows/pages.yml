@@ -1,0 +1,39 @@
+# GitHub Pages publishes only what should be public (owner, 3 Dec): the arcade games and Noodle's privacy policy, terms and support
+# pages. Not the Noodle web app (no public web app for now), the notes (.md), the takes service, the iPhone project or anything else.
+# Needs Settings → Pages → Build and deployment → Source: "GitHub Actions" (until then GitHub publishes the whole branch).
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the public site
+        run: |
+          mkdir -p _site/noodle
+          cp index.html _site/
+          for d in climber climber-classic mouth-machine two-thumbs-up two-thumbs-up-classic; do [ -d "$d" ] && cp -R "$d" _site/; done
+          for d in privacy terms support; do cp -R "noodle/$d" _site/noodle/; done
+          printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=https://tuttii.app/noodle"><link rel="canonical" href="https://tuttii.app/noodle"><title>Noodle</title><a href="https://tuttii.app/noodle">Noodle</a>' > _site/noodle/index.html
+          find _site -name '*.md' -delete
+          touch _site/.nojekyll
+          find _site -type f | wc -l
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

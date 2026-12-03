@@ -53,7 +53,11 @@ is; 7 → later; 8 → no date: the owner decides when, Claude does as much of t
 6. **Narrow the Cloudflare token** only after checking what Fan to See's deploy needs (the same token deploys it): ask the Fan to See
    session first.
 
-## C1b. Cloudflare key for the web app's deploy (3 Dec)
+## C1a. GitHub Pages: publish only the games and Noodle's pages (3 Dec)
+github.com/troyskinner3/arcade → **Settings** → **Pages** → **Build and deployment** → **Source** → **GitHub Actions**. That's all:
+the `Pages` workflow then publishes the games and Noodle's privacy, terms and support pages only (no app, no notes).
+
+## C1b. Cloudflare key for noodle-web's deploy (3 Dec; may not be needed: Noodle security review may deploy it with the existing key)
 1. dash.cloudflare.com → your profile icon (top right) → **My Profile** → **API Tokens** → **Create Token** → **Edit Cloudflare Workers**
    → **Use template**.
 2. **Account Resources:** Include → your account. **Zone Resources:** Include → Specific zone → **tuttii.app**.
