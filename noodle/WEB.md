@@ -1,0 +1,26 @@
+# Noodle on the web: address, pages and links
+
+## What exists (checked 3 Dec 2026)
+- **tuttii.app**: the public Tuttii site, built in Webflow (site "Tuttii", also tuttiiapp.com). DNS at GoDaddy (`domaincontrol.com`),
+  no email. Claude can build and publish pages there (Webflow connection).
+- **tuttii.io**: email only (Google Workspace; `info@tuttii.io` is a live Gmail account). DNS at GoDaddy. Must not be moved or changed:
+  Cloudflare Email Routing would replace its mail records and break Gmail.
+- Noodle today: the web app and its pages on `troyskinner3.github.io/arcade/noodle/` (public repo), song and invite links on
+  `noodle-takes.cracked.workers.dev`.
+
+## Proposed (Claude, 3 Dec; owner to confirm)
+1. **Noodle's public pages on Webflow** at `tuttii.app/noodle` (landing page, privacy policy, terms, support), built by Claude in the
+   Tuttii site, published with the owner's OK. They match Tuttii's look and are easy for the owner to edit.
+2. **The web app and every song and invite link on `noodle.tuttii.app`**, served by Cloudflare (the app's files and the takes service).
+   Webflow can't run these (they're the app's own code and the takes service). A subdomain of tuttii.app keeps one brand.
+   - Needs tuttii.app's DNS moved from GoDaddy to Cloudflare (free plan). Cloudflare copies the existing records, Webflow keeps working
+     (its records stay as they are, "DNS only"), and tuttii.app has no email to break. tuttii.io stays at GoDaddy, untouched.
+   - Links last 2 years, so this is settled before outside testers share anything; the old `workers.dev` links keep working.
+3. Then the repo goes private (`GROWTH.md` top item): the app deploys to Cloudflare instead of GitHub Pages.
+4. **Report emails without Email Routing:** the daily GitHub check already emails the owner when reported songs are waiting (a failed
+   run); Noodle security review could make that check hourly. Sending mail from the takes service (e.g. through an email service)
+   can come later if needed.
+
+## Owner's answers (3 Dec)
+- Domain: asked for Claude's suggestion (above) and whether Webflow works for it: yes for the pages, not for the app and links.
+- `info@tuttii.io`: Google Workspace, live Gmail.
