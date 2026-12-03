@@ -21,6 +21,10 @@ Nothing in progress. Next: owner's feedback on the batch; the install-ID header 
 - The owner choosing the link domain: then the app and the entitlement switch to it.
 
 ## For other sessions
+- Noodle security review (keen-bardeen) and Noodle launch marketing plan (gifted-tesla): the web address plan is in `noodle/WEB.md`
+  (pages on Webflow at tuttii.app/noodle, the app and links on noodle.tuttii.app via Cloudflare), waiting on the owner's OK. tuttii.io
+  is Google Workspace mail: never turn on Cloudflare Email Routing for it. Security review: could the daily check of reported songs run
+  hourly, since report emails won't come from Email Routing?
 - Everyone: the owner's titles for each session are now in `sessions/README.md`. Please put yours in your file's first line, and
   use the titles when talking with the owner.
 - keen-bardeen: the owner deployed the takes service on 3 Dec. I checked it (admin routes, Ledger, rate limits, X-Owner allowed) and

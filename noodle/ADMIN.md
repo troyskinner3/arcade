@@ -21,6 +21,10 @@ order that unblocks the most. Sessions: tick items here when the owner reports t
 5. **Get the alert emails.** ✅ Done 3 Dec (Email, failed workflows only). github.com/settings/notifications → **Actions**: tick **Email**, and **Only notify for failed workflows**.
 
 ## B. Decisions (answer by number; most are one word)
+Owner's answers, 3 Dec: 1 → Claude's proposal in `noodle/WEB.md` (waiting on the owner's OK); 2 → Google Workspace (live Gmail), so no
+Cloudflare Email Routing (`WEB.md` point 4); 3 → wants to discuss Send to computer with Noodle DAW integration (MIDI controller free,
+maybe Pro instrument plugins made from Noodle's sounds); 4 → no handle yet; 5 → keep it with Noodle DAW integration; 6 → asked what it
+is; 7 → later; 8 → no date: the owner decides when, Claude does as much of the publishing as it can; 9 → asked what it is.
 1. The web address and link domain (e.g. `noodle.tuttii.io`, or `tuttii.app` if you buy it). Song and invite links last 2 years, so it's
    needed before outside testers share anything; the app and takes-service sessions switch to it, and the site moves to it.
 2. Deploy the takes service now on the Free plan (works; files stay in KV until R2 is on), or wait for Workers Paid?
@@ -41,7 +45,7 @@ order that unblocks the most. Sessions: tick items here when the owner reports t
    Account → Billing → **Billing notifications** → add a usage-based billing alert at **$50**. Then **R2 Object Storage** (left menu) →
    turn it on. Then run the deploy again (A3): it creates the file storage by itself. Labels may differ: if a step isn't there, send
    Claude a screenshot.
-3. **Report emails** (after B3): Cloudflare → tuttii.io → Email → **Email Routing** → enable → **Destination addresses** → add your
+3. **Report emails:** not with Cloudflare Email Routing (tuttii.io's mail is Gmail; `WEB.md` point 4). Was: Cloudflare → tuttii.io → Email → **Email Routing** → enable → **Destination addresses** → add your
    personal address → click the link in the email Cloudflare sends. Then noodle-takes → Settings → Variables → add Text `REPORT_FROM` =
    `noodle@tuttii.io` and `REPORT_TO` = your personal address. Tell the takes-service session, which turns the mail on and you deploy (A3).
 4. **Email list (Kit):** the 10-minute test in ROADMAP section 7 ("email list with Kit"), steps 1-5.
