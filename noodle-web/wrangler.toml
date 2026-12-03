@@ -7,6 +7,9 @@ account_id = "5649ad1dfbf6102845b7facae8598e7b"
 compatibility_date = "2026-09-01"
 workers_dev = true   # noodle-web.<account>.workers.dev, to check it before noodle.tuttii.app moves here
 preview_urls = false
+# noodle.tuttii.app, moved here from noodle-takes on 3 Dec by the takes-service session (Noodle security review), which deploys this
+# Worker from fantasy-lab's "Noodle web pages" workflow with the existing Cloudflare token (owner, 3 Dec: no new key).
+routes = [{ pattern = "noodle.tuttii.app", custom_domain = true }]
 
 # the pages, copied by build.sh (privacy, terms, support; never notes, tests or .md files)
 [assets]
@@ -19,5 +22,3 @@ run_worker_first = ["/", "/index.html", "/v1/*", "/s/*", "/i/*", "/.well-known/*
 binding = "TAKES"
 service = "noodle-takes"
 
-# noodle.tuttii.app moves here from noodle-takes once the takes-service session is ready (its step; then uncomment):
-# routes = [{ pattern = "noodle.tuttii.app", custom_domain = true }]

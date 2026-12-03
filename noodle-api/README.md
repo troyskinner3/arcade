@@ -62,12 +62,13 @@ separate from Fan to See. API and rules are at the top of `src/index.js`. `npm t
 - Owner access (`/v1/admin/*`) needs the `ADMIN_KEY` secret (compared as hashes, so timing doesn't leak it). `GET /v1/admin/usage` shows how
   much is stored, by kind: `mb` is KV (1 GB included), `files` is R2 once it is used (it reads every key's size, so use it now and then).
   `GET /v1/admin/list?prefix=` lists KV; add `&files=1` for the files store.
-- **Custom domain: `noodle.tuttii.app`** (owner, 3 Dec: `noodle/WEB.md`). Song and invite links and the takes service. In `wrangler.toml`:
-  a `[[routes]]` custom domain (the deploy creates its DNS record and certificate in the tuttii.app zone, without touching tuttii.app's
-  Webflow records) and `LINK_ORIGIN = "https://noodle.tuttii.app"` for new links. `workers_dev = true` stays, so links already shared on
-  `noodle-takes.cracked.workers.dev` keep working. The apple-app-site-association is served on both addresses (app id from the
-  `APPLE_APP_ID` variable). If the token can't add the domain, the deploy goes ahead without it (and without `LINK_ORIGIN`) and says
-  how to add it in the dashboard; the workflow's last step checks that both addresses answer. tuttii.io (Google mail) is never touched.
+- **Address: `noodle.tuttii.app`** (owner, 3 Dec: `noodle/WEB.md`). The custom domain belongs to the Worker **noodle-web** (`noodle-web/`):
+  it serves Noodle's privacy, terms and support pages, redirects `/` to tuttii.app/noodle, and passes `/v1/*`, `/s/*`, `/i/*` and
+  `/.well-known/*` to this Worker through a service binding. This Worker has no route of its own; `LINK_ORIGIN =
+  "https://noodle.tuttii.app"` makes new song and invite links use it. `workers_dev = true` stays, so links already shared on
+  `noodle-takes.cracked.workers.dev` keep working, straight to this Worker. The apple-app-site-association (app id from `APPLE_APP_ID`)
+  answers on both addresses. noodle-web deploys from fantasy-lab's **"Noodle web pages"** workflow (same token; its first run moved the
+  domain over in one API call and checks every path). tuttii.io (Google mail) is never touched.
 - Hardening: audio must be exactly the WAV the app writes (44-byte header, 16-bit mono PCM, matching sizes); every reply carries
   `X-Content-Type-Options: nosniff`. A song's first report emails the owner (at most 30 emails a day); reports stop being stored after 10.
   A Pro code handed out is marked in the Ledger, so it is never handed out twice or put back in the pool.

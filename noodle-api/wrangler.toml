@@ -66,9 +66,6 @@ namespace_id = "2103"
 # binding = "FILES"
 # bucket_name = "noodle-files"
 
-# Custom domain for song and invite links and the takes service (owner, 3 Dec: noodle/WEB.md). tuttii.app's DNS is on this account;
-# the deploy creates the DNS record and certificate for noodle.tuttii.app. workers_dev above stays true: workers.dev links keep working.
-# tuttii.app's own records (Webflow) are not touched. If the token can't add the domain, the deploy goes ahead without it and says so.
-[[routes]]
-pattern = "noodle.tuttii.app"
-custom_domain = true
+# noodle.tuttii.app belongs to noodle-web (owner, 3 Dec: noodle-web/, noodle/WEB.md): it serves Noodle's pages and passes /v1/*, /s/*,
+# /i/* and /.well-known/* to this Worker through a service binding. So no route here; LINK_ORIGIN above still makes new links use it.
+# workers_dev stays true: links already shared on noodle-takes.cracked.workers.dev keep working, straight to this Worker.
