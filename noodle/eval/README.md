@@ -1196,3 +1196,10 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
   screen's pickers (whole track, ‹ ›, Pro try and keep, locked in a take, Lead → Bass), MIDI notes.
 - The first full run failed in 3: `drumed_test` couldn't reach the kick and snare rows (16 rows pushed them off screen: the editor now
   shows the main 8 and the part's drums, + All drums for the rest), `round21_test` and `tapin_test` expected the 5-drum kit.
+
+## Round 35, after the takes-service deploy (3 Dec)
+- The owner deployed the takes service. Checked live: `/v1/admin/usage`, `/v1/admin/ledger` (Durable Object, three rate limit bindings),
+  `/v1/admin/reports` answer; CORS allows `X-Owner`. Ran `POST /v1/admin/ledger-import` once (imported 2).
+- App: shared takes and deleting everything shared now send the install id as the `X-Owner` header (`sharePut`, the delete in
+  `takes.js`), not in the address. `finish_song` is counted (label: what was added; value: how many parts). Privacy page updated.
+- Tests: `onboard_test` and `offline_test` (share, update, delete against the local takes service, restarted on today's code).

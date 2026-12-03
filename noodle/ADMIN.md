@@ -13,12 +13,12 @@ order that unblocks the most. Sessions: tick items here when the owner reports t
    - Check `APPLE_APP_ID` is there, value `<Team ID>.io.tuttii.Noodle`; if not, add it as Text.
    - `ADMIN_KEY` (Secret) is there and correct: leave it (3 Dec: Claude's sessions and the GitHub alerts both use it successfully).
    - Click **Deploy** (or Save) to keep the changes.
-3. **Run the deploy.** github.com/Persnickety-Games/fantasy-lab → Actions → **Noodle takes service** (left list) → **Run workflow** →
+3. **Run the deploy.** ✅ Done 3 Dec (the Ledger, rate limits and new admin routes answer; Claude ran the Ledger import: 2 records). github.com/Persnickety-Games/fantasy-lab → Actions → **Noodle takes service** (left list) → **Run workflow** →
    branch `main` → green **Run workflow**. Wait for the green tick (about 2 minutes). A red ✕: open it and send Claude a screenshot.
    Then tell any Claude session "takes service deployed": the takes-service session moves invites into the Ledger and confirms; the app
    session switches to the `X-Owner` header and turns the Finish song count on.
 4. **GitHub secret for the daily alerts.** ✅ Already set (`NOODLE_ADMIN_KEY`; the daily check reads crash reports with it). Don't change it.
-5. **Get the alert emails.** github.com/settings/notifications → **Actions**: tick **Email**, and **Only notify for failed workflows**.
+5. **Get the alert emails.** ✅ Done 3 Dec (Email, failed workflows only). github.com/settings/notifications → **Actions**: tick **Email**, and **Only notify for failed workflows**.
 
 ## B. Decisions (answer by number; most are one word)
 1. The web address and link domain (e.g. `noodle.tuttii.io`, or `tuttii.app` if you buy it). Song and invite links last 2 years, so it's
