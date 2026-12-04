@@ -210,6 +210,20 @@ function audioRestart() {
    audio context straight away (the app re-applies its audio session first: noodleForeground), unless something is being recorded. */
 let audioRestartAt = 0,
   hiddenAt = 0;
+/* 4 Dec (owner): the sound came about half a second late again (and the buzz and clicks off the beat) after a while of going between the
+   pads and the timeline, without leaving Noodle; opening a policy link (which leaves Noodle for a moment, so the audio was made fresh)
+   fixed it. iOS doesn't report that delay, so the check above can't see it. So the audio is made fresh at the quiet moments just before
+   it matters: opening the pads, starting a pad take or a mic take, pressing Play, if it has been running more than 20 s. Quick: the
+   parts already made are kept. */
+function audioFresh() {
+  if (!ctx || recState || audioBusy || playing || document.hidden) return;
+  if (tapIn && (tapIn.playing || tapIn.state === 'count' || tapIn.state === 'take')) return;
+  if (performance.now() - audioRestartAt < 20000) return;
+  try {
+    statsSess.fresh = (statsSess.fresh || 0) + 1;
+  } catch (e) {}
+  audioRestart();
+}
 function audioReturn() {
   if (!ctx || document.hidden || recState || audioBusy) return;
   if (tapIn && (tapIn.state === 'count' || tapIn.state === 'take')) return;

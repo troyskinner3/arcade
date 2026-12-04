@@ -15,11 +15,19 @@ const {chromium,devices}=require('playwright');
     // 2. picked on the pad screen: Saw → Your voice makes it
     S.yv=null; await projLoadState(song('Saw')); t=S.tracks[0]; t._raw={x:X,sr}; t._an=analyzeTake(X,sr,'lead',S.sens,true);
     await tapOpen('xy',s2LaneId(t)); await w(250); o.sawNoYv=!S.yv; await padSetSound(tapIn,'Your voice'); await w(200); o.pickMade=!!S.yv; o.pickSound=S.tracks[0].sound; tapClose(); await w(150);
-    // 3. no sung take in the song: the pad says so, plays Choir meanwhile
+    // 2b. no sung take: picking it on the pad is refused with the message, the sound stays (owner, 4 Dec: option A)
+    S.yv=null; await projLoadState(song('Saw')); t=S.tracks[0]; lastMsg=''; await tapOpen('xy',s2LaneId(t)); await w(250); await padSetSound(tapIn,'Your voice'); await w(100);
+    o.refused={sound:tapIn.sound, track:S.tracks[0].sound, msg:lastMsg}; tapClose(); await w(150);
+    // 2c. the track's Sound picker: refused the same way
+    S.yv=null; await projLoadState(song('Saw')); t=S.tracks[0]; lastMsg=''; s2PickSheet(s2Lane(s2LaneId(t)),'sound'); await w(300); const yb=document.querySelector('#s2Snd button[data-x="Your voice"]'); if(yb) yb.click(); await w(200);
+    o.sheet={found:!!yb, sound:S.tracks[0].sound, msg:lastMsg}; nxClose(); await w(150);
+    // 3. a part already set to Your voice with no sung take: the pad says so, plays Choir meanwhile
     S.yv=null; await projLoadState(song('Your voice')); t=S.tracks[0]; lastMsg='';
     await tapOpen('xy',s2LaneId(t)); await w(250); o.noTake={yv:!!S.yv, msg:lastMsg}; tapClose(); await w(150);
     return o; });
   if(!r.openMade) errs.push('opening the pad did not make Your voice'); if(/Sing a take/.test(r.openMsg)) errs.push('said "sing a take" with a take');
   if(!r.sawNoYv) errs.push('Your voice made for a Saw part'); if(!r.pickMade||r.pickSound!=='Your voice') errs.push('picking Your voice on the pad did not make it');
+  if(r.refused.sound!=='Saw'||r.refused.track!=='Saw'||!/Sing a take first/.test(r.refused.msg)) errs.push('no take: Your voice was picked anyway '+JSON.stringify(r.refused));
+  if(!r.sheet.found||r.sheet.sound!=='Saw'||!/Sing a take first/.test(r.sheet.msg)) errs.push('sheet: '+JSON.stringify(r.sheet));
   if(r.noTake.yv||!/Sing a take first/.test(r.noTake.msg)) errs.push('no take: no message');
   console.log(JSON.stringify(r,null,1),errs); await b.close(); })();

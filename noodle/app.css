@@ -3984,6 +3984,22 @@ select.nx-txt {
   gap: 10px;
   min-width: 0;
 }
+.ti-pads {
+  position: relative;
+  overflow: hidden;
+}
+/* the next octave or set, coming in beside the pads while you drag (padGhost) */
+.ti-ghost {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+.ti-ghost .ti-strip {
+  visibility: hidden;
+}
 .ti-half {
   flex: 1;
   display: grid;

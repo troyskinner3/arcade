@@ -1,7 +1,7 @@
 // the hum-along screen: piano roll with a moving playhead, Listen again as often as wanted, the tune under the take when asked for, and off otherwise
 const {chromium,devices}=require('playwright');
 (async()=>{ const b=await chromium.launch({args:['--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required']}); const c=await b.newContext({...devices['iPhone 13'],permissions:['microphone'],colorScheme:'dark'}); const p=await c.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-  await p.addInitScript(()=>{ try{ localStorage.setItem('noodle.onboard','1'); }catch(e){} navigator.mediaDevices.getUserMedia=async()=>{ const cx=window.__ctx, dst=cx.createMediaStreamDestination(); window.__dst=dst; return dst.stream; }; });
+  await p.addInitScript(()=>{ try{ localStorage.setItem('noodle.onboard','1'); }catch(e){} navigator.mediaDevices.getUserMedia=async()=>{ const cx=(typeof ctx!=='undefined'&&ctx)||window.__ctx, dst=cx.createMediaStreamDestination(); window.__dst=dst; return dst.stream; }; });
   await p.goto('http://localhost:8800/noodle-s2.html'); await p.waitForTimeout(900); const out={};
   await p.evaluate(async()=>{ ensureCtx(); window.__ctx=ctx; await ctx.resume(); nxVoiceCheck(); }); await p.waitForTimeout(300); await p.tap('#vcGo');
   await p.waitForSelector('#vcRoll'); await p.waitForTimeout(2500);
