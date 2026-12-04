@@ -1248,3 +1248,7 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
 - Test: `chords8_test.js` (new): names in C major and A minor, B♭ = B♭ D F, E = E G♯ B, Bdim = B D F, only the outside one tinted,
   4 per row with C Dm Em F on the bottom, a recorded E keeps its quality and becomes E7 with the Seventh shape. `tapin_test`'s
   expected pad list updated (8 chords, top row first).
+
+## Round 43, pad screen header (4 Dec)
+- Owner: the title was squeezed by the dropdowns. Instrument, Sound and ‹ › now share one row under the title (`PADS.md`). Checked in
+  pictures (Note pads, Play pad while playing, Drum pads); the pad tests pass unchanged.

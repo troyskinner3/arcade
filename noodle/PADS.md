@@ -113,3 +113,8 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
   minor); else the four major, then the flat seven. The outside chord's notes carry `cq` ('M' / 'm') so it plays, records, renders and
   exports as that chord with any chord shape (E7 with Seventh). Chord names are 24 px (four across). Marked with a faint amber tint (7%) and
   gold text (owner chose this from pictures of tint, glow, text and their mixes, 4 Dec; checked in light and dark). Test: `chords8_test`.
+- 4 Dec (owner, screenshots): **the pad screen's title was squeezed** into a narrow column by the Instrument and Sound dropdowns beside
+  it ("S…", "Play / pad · / A / minor…"). Now the title and its line ("Note pads · A minor · from bar 1") have the whole top row (with
+  ‹ back and ▶/❚❚), and Instrument, Sound and ‹ › sit in one row under it: Instrument about a third, Sound the rest (sound names are
+  longer). About the same height as before (the ‹ › used to take their own row). `#tiPick` moved out of `.s2-top` (`beats.js`), `.ti-pick`
+  in `app.css`.

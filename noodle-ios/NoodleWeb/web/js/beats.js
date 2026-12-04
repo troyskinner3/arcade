@@ -1969,7 +1969,8 @@ async function tapOpen(kind, laneId) {
   }
   el.innerHTML = `<div class="s2-top s2-g"><button class="s2-ib" id="tiBack" aria-label="Back to the timeline"><svg class="nx-ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="s2-edt"><b>${nxEsc(s2Name(L))}</b><small>${TAP_NAMES[kind]} · ${kind === 'drums' ? S.bpm + ' BPM' : tapKeyName(T.K)} · from bar ${T.P + 1}</small></div>
-    <button class="s2-ib" id="tiPlay" aria-label="Play the take" hidden></button><div class="ti-pick" id="tiPick"></div></div>
+    <button class="s2-ib" id="tiPlay" aria-label="Play the take" hidden></button></div>
+    <div class="ti-pick s2-g" id="tiPick"></div>
     <div class="ti-sets s2-g" id="tiSets" role="group" aria-label="Pad set"></div><div class="ti-body">${kind === 'xy' ? '<div class="ti-xy" id="tiXY" role="application" aria-label="Play pad: across for notes, up for a brighter sound"><canvas></canvas></div>' : kind !== 'rhythm' ? `<div class="ti-pads ti-k-${kind}">${tapPadsHTML(T)}</div>` : '<button class="ti-pad ti-one" id="tiOne" aria-label="Tap pad">Tap</button>'}</div>
     ${dawOk() && kind !== 'rhythm' ? dawRowHTML() : ''}<div class="s2-edh s2-g" id="tiHint"></div><div class="ti-bar s2-g" id="tiBar"></div>`;
   el.hidden = false;

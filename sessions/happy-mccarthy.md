@@ -9,6 +9,7 @@ Updated: 2026-12-04 · Last merge: https://github.com/troyskinner3/arcade/pull/7
 Nothing; waiting for owner feedback from the next TestFlight build.
 
 ## Done recently
+- Pad screen: Instrument / Sound row under the title (title no longer squeezed), owner 4 Dec.
 - Chord pads: 8 (the key's 7 + one from outside it, faintly tinted), owner 4 Dec.
 - Pads: swipe for another octave (strip between the halves, or a fast swipe from a pad), owner 4 Dec.
 - Note and chord pads hold like a MIDI keyboard: length = how long the pad is held (owner, 4 Dec; `PADS.md`). Not merged yet (owner batching).
