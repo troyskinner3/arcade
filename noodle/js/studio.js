@@ -406,7 +406,7 @@ function s2Render() {
   });
   if (!S.tracks.length)
     h += `<div class="s2-hint"><b>New song</b>Tap record and pick what you’re recording.<button class="nx-ghost" id="s2Beat" style="margin-top:14px">Start from a beat</button></div>`;
-  h += `<div class="s2-add"><button id="s2Add">+ Add track</button>${finishMissing().length && !recState ? '<button id="s2Finish" class="s2-finish"><svg class="nx-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>Finish song</button>' : ''}</div><div class="s2-ph" id="s2Ph"></div>${s2.mark ? '<div class="s2-mdim" id="s2MDimL"></div><div class="s2-mdim" id="s2MDimR"></div>' : ''}`;
+  h += `<div class="s2-add"><button id="s2Add">+ Add track</button>${finishCan() && !recState ? '<button id="s2Finish" class="s2-finish"><svg class="nx-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>Finish song</button>' : ''}</div><div class="s2-ph" id="s2Ph"></div>${s2.mark ? '<div class="s2-mdim" id="s2MDimL"></div><div class="s2-mdim" id="s2MDimR"></div>' : ''}`;
   $('s2In').innerHTML = h;
   s2MarkDraw();
   lanes.forEach((L) => {

@@ -1305,3 +1305,11 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
   `padLitSync` lights a pad only if a held note has that page and button (the halves and the peeking page).
 - `pads47_test` check 5: hold pad 4 on Lead, swipe up (pad not lit on the new page), swipe back (lit again). `swipe_test`,
   `holdnote_test`, `answers46_test` pass.
+
+## Round 51, Finish song makes a verse and a chorus that differ (4 Dec)
+- `FINISH_SONG.md` (owner's answers and what was built): one short loop becomes a thinner verse building into a fuller chorus
+  (`arrangeSeed`, `arrangeChorus`); offered even when nothing is missing (`finishCan`).
+- Test `arrange_test.js` (new): the example song: the original parts in the chorus, the verse with quarter-note hats, the Bell hook only
+  from bar 3, a snare fill in bar 4, the crash, the Warm pad, the Low pass on the verse, a riser and an impact; the verse's high end
+  (first-difference energy) -32.7 dB vs -23.8 in the chorus (overall level about the same: the master evens it out); one Undo; a loop
+  with nothing missing gets the button and is arranged; a 3-bar loop becomes 12 bars (6 + 6). `finish_test` passes unchanged.

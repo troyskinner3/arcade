@@ -6,9 +6,10 @@ Updated: 2026-12-04 · Last merge: this round (pad improvements, 4 Dec)
 (`noodle/PADS.md`, `AUDIO.md`, `KIT.md`, `WEB.md`, `BRAND.md`, `ADMIN.md`, `ROADMAP.md`, `PRO.md`, `eval/`), and `sessions/README.md` and its check.
 
 ## Working on
-Finish song sections that differ (`noodle/FINISH_SONG.md`): proposal sent 4 Dec, waiting for the owner's answers.
+Nothing; waiting for the owner's next feedback.
 
 ## Done recently
+- Finish song turns one short loop into a verse that builds into a fuller chorus (owner's answers, 4 Dec; `FINISH_SONG.md`).
 - A held pad's highlight no longer shows on the next octave's page (owner's video, 4 Dec).
 - Bluetooth playback error fixed (reverb at the wrong sound rate after fresh audio); beatbox "k-shhh" reads as crash (owner's take), 4 Dec.
 - Owner's answers (4 Dec): Lead/Bass one note at a time, Play pad newest finger; Chords | Notes switch (Mic / Pads in the lists); "Your kit*".
@@ -48,4 +49,4 @@ Nothing.
 3. After the TestFlight build works: make the arcade repo private (`noodle/ADMIN.md` C3).
 
 ## Questions for the owner
-1-4 in `noodle/FINISH_SONG.md` (Finish song sections).
+None open.
