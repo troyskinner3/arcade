@@ -1293,6 +1293,7 @@ function padSwipe(T, dir, still) {
       }
     }); /* the same buttons (a finger may be holding one: its note keeps sounding), new notes */
     box.querySelectorAll('.ti-dot').forEach((d, j) => d.classList.toggle('on', pg[j] === nx));
+    padLitSync(T);
     if (!still) padSlide(box, dir);
   }
   track('take', T.kind + ' pad octave ' + (nx > 0 ? '+' : '') + nx, 1);
@@ -1345,6 +1346,7 @@ function padGhost(D, dir) {
   g.className = 'ti-ghost';
   g.innerHTML = tapPadsHTML(F);
   g._pads = F.pads;
+  g._pg = D.nx;
   g.querySelectorAll('.ti-pad').forEach((b) => {
     b.dataset.k = 'g' + D.nx + ':' + b.dataset.i;
     b.addEventListener('pointerdown', (e) => {
@@ -1355,6 +1357,7 @@ function padGhost(D, dir) {
   });
   D.box.appendChild(g);
   D.ghost = g;
+  padLitSync(T);
 }
 function padDragPaint(D, dx, anim) {
   const W = D.box.getBoundingClientRect().width,
@@ -1419,16 +1422,6 @@ function padDragEnd(e) {
   setTimeout(() => {
     if (tapIn !== D.T) return;
     padSwipe(D.T, D.dir, true);
-    if (D.T.held)
-      D.T.held.forEach((h, k) => {
-        const m = String(k).match(/^g(-?\d+):(\d+)$/);
-        if (!m || +m[1] !== D.nx) return;
-        const rb = D.box.querySelector(`:scope > .ti-half .ti-pad[data-i="${m[2]}"]`);
-        if (rb) {
-          h.el2 = rb;
-          rb.classList.add('held');
-        }
-      }); /* a pad held on the page that slid in stays lit where it now is */
     done();
   }, 190);
 }
@@ -2322,9 +2315,10 @@ function tapHit(b, e) {
       tap: null,
       stole,
       pid: e && e.pointerId,
-      el: b,
+      pg: gh ? +String(k).slice(1).split(':')[0] : padPage(T),
+      i: +b.dataset.i,
     });
-    b.classList.add('held'); /* lit while held (owner, 4 Dec) */
+    padLitSync(T); /* lit while held (owner, 4 Dec) */
   }
   dawPad(T, c, k, e);
   if ((T.state !== 'take' && T.state !== 'count') || !T.start) return;
@@ -2347,13 +2341,24 @@ function tapHit(b, e) {
   if (h) h.tap = tap;
 }
 /* Note pads: a lifted finger ends the note, live and in the take (owner, 4 Dec: "like a standard MIDI controller") */
+/* which pads are lit: a held note lights its pad only on the page it was pressed on, wherever that page shows (the pads themselves are
+   reused for every page; owner, 4 Dec: after swiping away from a held E5, the E4 in its place lit up though it was never tapped) */
+function padLitSync(T) {
+  const box = document.querySelector('#tapIn .ti-pads');
+  if (!box || !T) return;
+  const on = (pg, i) => !!T.held && [...T.held.values()].some((h) => h.pg === pg && h.i === i),
+    cur = padPage(T);
+  box.querySelectorAll(':scope > .ti-half .ti-pad').forEach((b) => b.classList.toggle('held', on(cur, +b.dataset.i)));
+  const g = box.querySelector(':scope > .ti-ghost');
+  if (g && g._pg != null) g.querySelectorAll('.ti-pad').forEach((b) => b.classList.toggle('held', on(g._pg, +b.dataset.i)));
+}
 const padKey = (b) => b.dataset.k || b.dataset.i; /* a pad's key while held: its number, or "g<page>:<number>" on a page peeking in */
 function padLift(i, e) {
   const T = tapIn,
     h = T && T.held && T.held.get(i);
   if (!h) return;
   T.held.delete(i);
-  [h.el, h.el2].forEach((x) => x && x.classList.remove('held'));
+  padLitSync(T);
   if (h.rel) h.rel();
   if (!h.ducked) padTapEnd(T, h, e); /* a note taken over ended when it was */
 }
@@ -2378,7 +2383,7 @@ function padUnhit(T, k) {
   const h = T && T.held && T.held.get(k);
   if (!h) return;
   T.held.delete(k);
-  [h.el, h.el2].forEach((x) => x && x.classList.remove('held', 'hit'));
+  padLitSync(T);
   if (h.rel && h.rel.duck) h.rel.duck(true);
   if (h.rel) setTimeout(h.rel, 60);
   if (h.tap) {

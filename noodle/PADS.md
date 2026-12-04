@@ -166,3 +166,8 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
     hear the sub"). The lowest page may now start at MIDI 12 for Bass (was 23 for every instrument): in A minor the pages run A0 to
     A4. A Bass track with no octave chosen opens on the page an octave down (A1 in A minor, C1 in C major); a track keeps the octave
     you swiped to. Other instruments unchanged. Tests `pads47_test`, `tapin_test` (Bass pads now C1-C2 in C major).
+- 4 Dec (owner, video): **a held pad lit up the pad in the same place on the next page.** Holding a note and swiping to another
+  octave with a second finger left the highlight on that button, so a note you never tapped looked active with no sound. Now a
+  highlight belongs to the note's page and button (`padLitSync` in `beats.js`): it goes when you swipe away, comes back when you swipe
+  back while still holding, and shows on the peeking page while it slides in. Only a new tap that starts a sound lights a pad.
+  Test `pads47_test` (check 5).

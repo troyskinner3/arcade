@@ -1299,3 +1299,9 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
   `swipe_test` / `answers46_test` count only sounding notes. Picture checked (the peeking page with a pad held, lit).
 - Bass: down to octave 0, opens an octave lower (`PADS.md`); `pads47_test` checks A1 start and A0 lowest page; `tapin_test`'s Bass pad
   range moved down an octave.
+
+## Round 50, a held pad's highlight stays on its own page (4 Dec)
+- `PADS.md` (owner's video): after holding a note and swiping to another octave, the button in the same place stayed lit.
+  `padLitSync` lights a pad only if a held note has that page and button (the halves and the peeking page).
+- `pads47_test` check 5: hold pad 4 on Lead, swipe up (pad not lit on the new page), swipe back (lit again). `swipe_test`,
+  `holdnote_test`, `answers46_test` pass.
