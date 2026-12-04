@@ -118,3 +118,7 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
   ‹ back and ▶/❚❚), and Instrument, Sound and ‹ › sit in one row under it: Instrument about a third, Sound the rest (sound names are
   longer). About the same height as before (the ‹ › used to take their own row). `#tiPick` moved out of `.s2-top` (`beats.js`), `.ti-pick`
   in `app.css`.
+- 4 Dec (owner, screenshots): **Play pad drawing glitch after a take**: a second row of note names across the middle and a smeared
+  yellow mark. Cause: the pad's canvas was resized only when its width changed; after a take Keep / Retake make the area below taller,
+  the pad gets shorter, and the old drawing was squashed and only partly cleared. Fixed (`xyMount`): the canvas follows the height too
+  and is redrawn when the pad changes size (ResizeObserver). Test: `xyresize_test`.

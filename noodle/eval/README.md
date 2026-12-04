@@ -1252,3 +1252,9 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
 ## Round 43, pad screen header (4 Dec)
 - Owner: the title was squeezed by the dropdowns. Instrument, Sound and ‹ › now share one row under the title (`PADS.md`). Checked in
   pictures (Note pads, Play pad while playing, Drum pads); the pad tests pass unchanged.
+
+## Round 44, Play pad glitch after a take (4 Dec)
+- Owner's screenshots: two rows of note names and a smear on the Play pad after a take. The canvas only resized on a width change; the
+  pad gets shorter after a take. Now width or height, and a redraw on resize (`PADS.md`).
+- Test: `xyresize_test.js` (new): shrinks the pad as Keep / Retake do; the canvas matches it and nothing is left mid-pad. Fails on
+  the old code.

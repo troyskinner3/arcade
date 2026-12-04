@@ -1629,10 +1629,10 @@ function xyMount(T) {
   const draw = (fx, fy) => {
     const r = box.getBoundingClientRect(),
       dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (cv.width !== Math.round(r.width * dpr)) {
+    if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) {
       cv.width = Math.round(r.width * dpr);
       cv.height = Math.round(r.height * dpr);
-    }
+    } /* the height too: after a take the buttons below grow and the pad gets shorter (owner, 4 Dec: a second row of note names and a smear) */
     const g = cv.getContext('2d');
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, r.width, r.height);
@@ -1665,6 +1665,13 @@ function xyMount(T) {
   };
   T.xy.draw = draw;
   requestAnimationFrame(() => draw());
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(() => {
+      if (tapIn !== T || !box.isConnected) return ro.disconnect();
+      if (!T.xy.down) draw(); /* redrawn clean when the pad changes size */
+    });
+    ro.observe(box);
+  }
   const at = (e) => {
     const r = box.getBoundingClientRect(),
       x = clamp(e.clientX - r.left, 0, r.width - 0.01),
