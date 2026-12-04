@@ -15,4 +15,4 @@ a phone with Noodle opens the app, which adds the song as a new song called "Rem
   never "a song".
 
 ## Open questions
-- None. (Asked the owner, 4 Dec: was the song you shared still "Untitled"? If it had a name, the name went missing and needs a look.)
+- None. The owner confirmed (4 Dec) the shared song was still "Untitled", so no name went missing.

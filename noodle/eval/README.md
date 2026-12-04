@@ -1275,3 +1275,9 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
   closes everything first; an untitled song gives "Remix of Untitled" (was "Remix of a song"). `SONG_LINKS.md`.
 - Test: `remixland_test.js` (new): Share sheet up (and the pads open) → open the link → the timeline, nothing open, "Remix of Night bus";
   an untitled song → "Remix of Untitled". Fails on the old code (sheet left up).
+
+
+## Round 47, the owner's answers (4 Dec)
+- Lead and Bass one note at a time on Note pads (newest wins, live and in the part); the Play pad's newest finger plays; Keys, Pad and
+  Arp: Mic / Pads in the lists and a Chords | Notes switch on the pad screen; "Your kit*" for a changed kit. `PADS.md`, `KIT.md`.
+- Test: `answers46_test.js` (new). Switch checked in a picture (Keys, A minor: Chords | Notes under Instrument / Sound).
