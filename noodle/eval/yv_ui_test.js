@@ -21,6 +21,6 @@ const wav=f=>{ const b=fs.readFileSync(f); let o=12, data=null, sr=0, ch=1; whil
     out.inSong=JSON.parse(snapNow().json).yv&&JSON.parse(snapNow().json).yv.pcm===S.yv.pcm; out.kb=Math.round(S.yv.pcm.length/1024);
     nxClose(); const o2=defaultState(); o2.tracks=[mkTrack('lead',{id:901,off:0,len:1,rep:false,lenSet:true,sound:'Saw',notes:[{s:0,l:4,p:60,v:.8}]})]; S.yv=null; await projLoadState(o2);
     const t2=S.tracks[0]; s2PickSheet(s2Lane(s2LaneId(t2)),'sound'); await new Promise(r=>setTimeout(r,300)); document.querySelector('#s2Snd button[data-x="Your voice"]').click(); await new Promise(r=>setTimeout(r,300));
-    out.noTake={yv:!!S.yv, msg:lastMsg}; const bb=await renderStem(t2); out.noTake.plays=rms(bb)>-60; nxClose();
+    out.noTake={yv:!!S.yv, msg:lastMsg, kept:t2.sound}; nxClose(); /* 4 Dec: with no take it isn't picked (the sound stays Saw) */
     return out; },{x,sr});
   console.log(JSON.stringify(r,null,1),errs); await b.close(); })();

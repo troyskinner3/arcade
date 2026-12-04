@@ -160,6 +160,7 @@ const autoLat = () =>
 const latency = () => (S.latAuto ? autoLat() : S.latMs / 1000);
 async function startRecord(calib = false, teach = null) {
   if (!calib && !teach && feelBeat()) native({ type: 'metroWarm' }); /* start the phone's vibration engine now, before the count-in */
+  if (!recState) audioFresh();
   ensureCtx();
   if (recState) {
     cancelRecord();

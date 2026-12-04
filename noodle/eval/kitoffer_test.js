@@ -2,7 +2,7 @@
 const {chromium,devices}=require('playwright');
 (async()=>{ const b=await chromium.launch({args:['--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required']}); const out={}, errs=[];
   const page=async()=>{ const c=await b.newContext({...devices['iPhone 13'],permissions:['microphone'],colorScheme:'dark'}); const p=await c.newPage(); p.on('pageerror',e=>errs.push(e.message));
-    await p.addInitScript(()=>{ navigator.mediaDevices.getUserMedia=async()=>{ const cx=window.__ctx, dst=cx.createMediaStreamDestination(); window.__dst=dst; return dst.stream; }; });
+    await p.addInitScript(()=>{ navigator.mediaDevices.getUserMedia=async()=>{ const cx=(typeof ctx!=='undefined'&&ctx)||window.__ctx, dst=cx.createMediaStreamDestination(); window.__dst=dst; return dst.stream; }; });
     await p.goto('http://localhost:8800/noodle-s2.html?studio'); await p.waitForTimeout(1000); await p.evaluate(()=>{ ensureCtx(); window.__ctx=ctx; return ctx.resume(); }); return {c,p}; };
   // 1. Not now
   { const {c,p}=await page(); await p.tap('#s2RecB'); await p.tap('#nxSheet [data-k="kit"]'); await p.evaluate(()=>{ const b=document.querySelector('#nxSheet [data-rin="mic"]'); if(b) b.click(); }); await p.waitForTimeout(250);
@@ -14,7 +14,7 @@ const {chromium,devices}=require('playwright');
   // 2. Teach my sounds
   { const {c,p}=await page(); await p.tap('#s2RecB'); await p.tap('#nxSheet [data-k="kit"]'); await p.evaluate(()=>{ const b=document.querySelector('#nxSheet [data-rin="mic"]'); if(b) b.click(); }); await p.waitForTimeout(250); await p.tap('#kitTeach'); const said=[];
     for(let k=0;k<3;k++){ await p.waitForFunction(()=>recState&&recState.teach,null,{timeout:15000}); said.push(await p.evaluate(()=>recState.teach.d));
-      const w=await p.evaluate(()=>{ const r=recState, cx=window.__ctx, dst=window.__dst, beat=60/S.bpm, d=r.teach.d, sr=cx.sampleRate;
+      const w=await p.evaluate(()=>{ const r=recState, dst=window.__dst, cx=dst.context, beat=60/S.bpm, d=r.teach.d, sr=cx.sampleRate;
         for(let i=0;i<8;i++){ const t=r.start+i*beat+0.01; if(t>r.end-0.1) break; const n=cx.createBufferSource(), buf=cx.createBuffer(1,Math.round(sr*0.2),sr), x=buf.getChannelData(0); let y=0,ph=0;
           for(let j=0;j<x.length;j++){ const u=j/sr, v=Math.random()*2-1;
             if(d==='kick'){ ph+=2*Math.PI*(150*Math.exp(-u*18)+45)/sr; x[j]=0.7*Math.sin(ph)*Math.exp(-u*14); }

@@ -1258,3 +1258,20 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
   pad gets shorter after a take. Now width or height, and a redraw on resize (`PADS.md`).
 - Test: `xyresize_test.js` (new): shrinks the pad as Keep / Retake do; the canvas matches it and nothing is left mid-pad. Fails on
   the old code.
+
+## Round 45, owner's 13 points after the new build (4 Dec)
+- Swipe follows the finger (drag with spring-back / commit), Note pads on chord instruments sound the chord, Your voice can't be picked
+  without a sung take, main drums on the first Drum pad set, the track sheet keeps its place after a kit change, audio made fresh at
+  quiet moments (hidden iOS delay). Details: `PADS.md`, `AUDIO.md`, `KIT.md`.
+- Tests: `kitpads_test.js`, `notechord_test.js` (new); `swipe_test` (drag part way and back, past a third), `yvpad_test` and
+  `yv_ui_test` (Your voice refused, sound kept) updated. Drag checked in a picture (both halves move, next page beside them).- Test fixes for the fresh audio: tests that fake the mic built it on the audio they saw at load; the app now makes the audio fresh when
+  Record is pressed (after 20 s), so their fake mic sang into the old audio and the take came out empty (`s2_linear`, `train_test`
+  failed). The fake mic and its singing now use the current audio (`s2_*`, `train_test`, `taprec_test`, `fx_record`, `kitoffer_test`,
+  `recsheet_cal`, `review1_test`, `teachcrash_test`, `humalong_test`, `voice_test`, `noise_ui*`). The real app opens the mic on the
+  current audio each time, so it isn't affected. `daw_test` counts Keys note pads' sound through `padVoice` too (they sound the chord now).
+
+## Round 46, opening a remix link (4 Dec)
+- Owner: the Share sheet was still up after opening a remix link from Chrome; the remix should be "Remix of <name>". Now `linkLand`
+  closes everything first; an untitled song gives "Remix of Untitled" (was "Remix of a song"). `SONG_LINKS.md`.
+- Test: `remixland_test.js` (new): Share sheet up (and the pads open) → open the link → the timeline, nothing open, "Remix of Night bus";
+  an untitled song → "Remix of Untitled". Fails on the old code (sheet left up).

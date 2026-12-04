@@ -889,6 +889,7 @@ function ksVoice(c, out, t, dur, m, v, T, fromM) {
   if (VOICE_DONE) VOICE_DONE.push({ n: pn, end: t + Math.min(b.duration, dur + rel * 3) + 0.02 });
 } /* low strings a little left, high a little right, as across a harp */
 /* ---- Your voice ---- */
+const YV_NEED = 'Sing a take first: Your voice is made from your singing. Record a Vocal or a hummed part, then pick it.';
 const YV_SR = 24000;
 let VOICE_INST = null,
   YV_BUF = null,
@@ -2512,6 +2513,7 @@ function swapSource(tr) {
 }
 let playFrom = 0; // where Play resumes (seconds into the song), and a seek in progress (0..1)
 async function togglePlay() {
+  if (!playing) audioFresh();
   ensureCtx();
   if (recState) return;
   if (playing) {

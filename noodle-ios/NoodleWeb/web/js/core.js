@@ -1341,7 +1341,7 @@ async function songLinkOpen(ref) {
     return false;
   } /* offline isn't "deleted" */
   const g = f.songs[0],
-    t = g.title || 'a song';
+    t = String(g.title || (g.song && g.song.title) || 'Untitled').slice(0, 50); /* "Remix of <the song's own name>" (owner, 4 Dec) */
   g.title = ('Remix of ' + t).slice(0, 60);
   g.createdAt = Date.now();
   g.updatedAt = Date.now();
@@ -1356,10 +1356,32 @@ async function songLinkOpen(ref) {
     window.__remixAfterOb = { pid: songFileOpen.last, title: t };
     return true;
   } /* first launch: open it once the welcome is done */
+  linkLand();
   await projOpen(songFileOpen.last);
   if (typeof nxGo === 'function') nxGo('studio');
   toast(`Remixing “${t}”. Add your own part: tap + Add track.`, 6000);
   return true;
+}
+/* Opening a link lands on a clean screen: no sheet, pad, note editor or recording left up from before (owner, 4 Dec: the Share sheet
+   was still up over the remix). A kept-or-not take waiting on the old song is left alone (projOpen saves the old song first). */
+function linkLand() {
+  const t = (f) => {
+    try {
+      f();
+    } catch (e) {}
+  };
+  t(() => typeof tapIn !== 'undefined' && tapIn && tapClose());
+  t(() => recState && cancelRecord());
+  t(() => {
+    if (playing) {
+      stopAll();
+      playing = false;
+    }
+  });
+  t(() => !$('recSheet').hidden && closeRec());
+  t(() => typeof s2 !== 'undefined' && !$('s2Ed').hidden && s2EdClose());
+  t(() => !$('nxScrim').hidden && nxClose());
+  t(() => document.querySelectorAll('.info-pop').forEach((x) => x.remove()));
 }
 window.noodleOpenLink = (ref) => {
   const m = String(ref || '').match(/\/i\/([A-Za-z2-9]{6})\b/);
@@ -1615,6 +1637,7 @@ function nxSheet(html) {
     '</div>';
   $('nxSheet').style.transform = '';
   $('nxSheet').scrollTop = 0;
+  delete $('nxSheet').dataset.lane;
   sheetAboveTransport();
   $('nxScrim').hidden = false;
   $('nxX').onclick = (e) => {

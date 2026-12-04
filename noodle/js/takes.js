@@ -704,6 +704,8 @@ function statsSessionEnd() {
     track('session', 'minutes', Math.round((Date.now() - s.at) / 6e4));
   }
   if (s.lagFix) track('session', 'sound fell behind', s.lagFix);
+  if (s.fresh) track('session', 'audio made fresh', s.fresh);
+  s.fresh = 0;
   s.lagFix = 0;
   s.takes = 0;
   s.edits = 0;

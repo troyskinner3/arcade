@@ -91,4 +91,9 @@ octave picks triangle / bell / agogo), "chk", "tok", "pop"; the rest once taught
 - **Drum editor:** shows the kit's first 8 and any drum the part uses; "+ All drums" shows the whole kit (with 16 rows the kick and snare
   sat below the screen).
 - Usage: `part_used` / `kit add <drum>`. Tests: `kit16_test.js`, `drumed_test`, `round21_test` (a removed drum stays removed once updated).
-
+- 4 Dec (owner): changing Your kit jumped the track sheet back to the top: it now stays where you were (`s2TrackSheet` keeps the place
+  when the same track's sheet redraws). Kick and snare had ended up on different Drum pad sets after kit changes: the main 8 are always
+  the first set (`padDrumSets`). Test `kitpads_test`. **Open:** show "Your kit*" in the Kit dropdown once it's changed, until saved?
+  Asked the owner. Proposal: yes; the dropdown shows "Your kit*" once the kit differs from the kit it was
+  picked from, and the asterisk goes when it's saved with "Save kit as a preset" (the kit then shows under that preset's name). ⓘ:
+  "Changed since you picked it. Save kit as a preset to keep it as its own kit." Not built.

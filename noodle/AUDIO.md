@@ -11,6 +11,13 @@ How Noodle keeps its sound immediate and steady on iPhone: the audio session (`N
   few times, then full sounds with a big lag. Likely the audio running out of data (iOS changes the session while the app is away; this
   build also has background audio on, so the audio keeps running while starved), which iOS doesn't report as a delay, so the restart
   never fired.
+- 4 Dec (owner, new build): about half a second late again, without leaving the app (moving between the pads and the timeline,
+  changing the track's settings); the metronome and its buzz drifted off the beat too. Opening the terms / privacy links from More
+  put it right (that left the app and came back, so the audio was made fresh). iOS doesn't report this hidden delay, so the delay check
+  can't see it. Fix: the audio is made fresh (`audioFresh` in `engine.js`, the same restart as on return, parts kept, takes a moment)
+  at quiet moments before you play: opening a pad, pressing Record (pads and Mic) and pressing Play, only if it has run 20 s since the
+  last one, never during playback, a count-in or a take. Usage: `session` / `audio made fresh` (how many times per session). Privacy page
+  updated. **Owner:** say if the delay comes back, and what you did just before.
 
 ## Fix (29 Nov, built; owner: fix now, ahead of the batch; the most stable option, no lock-screen playback)
 - Leaving Noodle stops everything (it already stopped playback and paused the audio; now the pads too: a pad take is dropped cleanly,

@@ -1192,11 +1192,25 @@ function padChords(K, T) {
 /* Drum pads: one per drum in your kit, 8 at a time (owner, 29 Nov: two sets of 8, Drums and Percussion, so the pads stay big; a third
    set when the kit has more than 16) */
 const PAD_SETS = ['Drums', 'Percussion', 'More'];
-const padSetCount = () => Math.min(PAD_SETS.length, Math.ceil(S.kit.slots.length / 8));
+/* the main drums always on the first set, whatever you add or remove (owner, 4 Dec: kick and snare ended up on different sets); the
+   rest after them, 8 to a set */
+const PAD_MAIN = ['kick', 'snare', 'clap', 'hat', 'openhat', 'crash', 'rim', 'ride'];
+function padDrumSets() {
+  const sl = S.kit.slots,
+    main = sl.filter((x) => PAD_MAIN.includes(x.sound)).sort((a, b) => PAD_MAIN.indexOf(a.sound) - PAD_MAIN.indexOf(b.sound)),
+    first = main.slice(0, 8),
+    rest = sl.filter((x) => !first.includes(x)),
+    sets = [first];
+  for (let i = 0; i < rest.length; i += 8) sets.push(rest.slice(i, i + 8));
+  return sets.filter((x) => x.length).slice(0, PAD_SETS.length);
+}
+const padSetCount = () => padDrumSets().length;
 function tapDrumPads(set = 0) {
-  return S.kit.slots
-    .slice(set * 8, set * 8 + 8)
-    .map((sl) => ({ id: sl.id, name: slotLabel(sl.id), v: sl.sound === 'kick' ? 1 : sl.sound === 'hat' ? 0.75 : 0.9 }));
+  return (padDrumSets()[set] || []).map((sl) => ({
+    id: sl.id,
+    name: slotLabel(sl.id),
+    v: sl.sound === 'kick' ? 1 : sl.sound === 'hat' ? 0.75 : 0.9,
+  }));
 }
 /* the pads in two halves with a thin strip between them (owner, 4 Dec): swiping the strip, or a fast swipe from a pad, moves to the next
    octave (Note and Chord pads) or the next set (Drum pads); the strip shows where you are as dots */
@@ -1237,7 +1251,7 @@ function padStripHTML(T) {
   return `<div class="ti-strip" role="group" aria-label="${lbl}">${pg.map((x) => `<span class="ti-dot${x === padPage(T) ? ' on' : ''}"></span>`).join('')}</div>`;
 }
 /* one page along: dir +1 = swiped left (higher, or the next set), -1 = swiped right */
-function padSwipe(T, dir) {
+function padSwipe(T, dir, still) {
   if (!T || tapIn !== T) return false;
   const pg = padPages(T),
     at = pg.indexOf(padPage(T)),
@@ -1253,7 +1267,7 @@ function padSwipe(T, dir) {
   }
   if (T.kind === 'drums') {
     if (T.state === 'count' || T.state === 'take') return false; /* like the Drums / Percussion buttons */
-    padSetSet(T, nx, dir);
+    padSetSet(T, nx, dir, still);
     track('take', 'drums pad swipe', 1);
     return true;
   }
@@ -1270,7 +1284,7 @@ function padSwipe(T, dir) {
       }
     }); /* the same buttons (a finger may be holding one: its note keeps sounding), new notes */
     box.querySelectorAll('.ti-dot').forEach((d, j) => d.classList.toggle('on', pg[j] === nx));
-    padSlide(box, dir);
+    if (!still) padSlide(box, dir);
   }
   track('take', T.kind + ' pad octave ' + (nx > 0 ? '+' : '') + nx, 1);
   return true;
@@ -1280,30 +1294,122 @@ function padSlide(box, dir) {
   void box.offsetWidth;
   box.classList.add(dir > 0 ? 'ti-in-l' : 'ti-in-r');
 }
+/* The pages follow the finger (owner, 4 Dec: "genuinely responsive to the finger movement"): drag sideways on the strip, or on a pad once
+   the finger has moved a little (its note keeps sounding), and the pads move with it while the next octave or set comes in from the side;
+   drag back and it goes back; let go past a third of the way (or with a quick flick) to land on it, otherwise it springs back. At the
+   last page the pads only give a little. One drag at a time. */
+let padDrag = null;
+const PAD_GAP = 16;
+function padDragStart(T, e, fromPad) {
+  if (padDrag || !T || T.kind === 'xy') return;
+  const box = document.querySelector('#tapIn .ti-pads');
+  if (!box || !box.querySelector('.ti-strip')) return;
+  padDrag = {
+    T,
+    box,
+    id: e.pointerId,
+    x0: e.clientX,
+    fromPad,
+    on: false,
+    dir: 0,
+    nx: null,
+    ghost: null,
+    pts: [{ t: e.timeStamp, x: e.clientX }],
+  };
+}
+function padGhost(D, dir) {
+  if (D.ghost) D.ghost.remove();
+  D.ghost = null;
+  D.dir = dir;
+  const T = D.T,
+    pg = padPages(T),
+    nx = pg[pg.indexOf(padPage(T)) + dir];
+  D.nx = T.kind === 'drums' && (T.state === 'count' || T.state === 'take') ? null : nx; /* drum sets don't change during a take */
+  if (D.nx == null) return;
+  const F = T.kind === 'drums' ? { ...T, set: D.nx, pads: tapDrumPads(D.nx) } : { ...T, po: D.nx };
+  if (T.kind === 'notes') F.pads = tapNotePads(T.K, F);
+  else if (T.kind === 'chords') F.pads = padChords(T.K, F);
+  const g = document.createElement('div');
+  g.className = 'ti-ghost';
+  g.setAttribute('aria-hidden', 'true');
+  g.innerHTML = tapPadsHTML(F);
+  D.box.appendChild(g);
+  D.ghost = g;
+}
+function padDragPaint(D, dx, anim) {
+  const W = D.box.getBoundingClientRect().width,
+    t = anim ? 'transform 0.18s ease-out' : 'none',
+    off = D.nx == null ? dx * 0.25 : dx; /* the last page: only a little give */
+  D.box.querySelectorAll(':scope > .ti-half').forEach((h) => {
+    h.style.transition = t;
+    h.style.transform = off ? `translateX(${off}px)` : '';
+  });
+  if (D.ghost) {
+    D.ghost.style.transition = t;
+    D.ghost.style.transform = `translateX(${off + (D.dir > 0 ? W + PAD_GAP : -(W + PAD_GAP))}px)`;
+  }
+}
+function padDragMove(e) {
+  const D = padDrag;
+  if (!D || e.pointerId !== D.id) return;
+  const dx = e.clientX - D.x0;
+  D.pts.push({ t: e.timeStamp, x: e.clientX });
+  while (D.pts.length > 2 && e.timeStamp - D.pts[0].t > 120) D.pts.shift();
+  if (!D.on) {
+    if (Math.abs(dx) < (D.fromPad ? 14 : 4)) return; /* a pad needs a real sideways move first, so playing never drags by accident */
+    D.on = true;
+  }
+  const dir = dx < 0 ? 1 : -1;
+  if (dir !== D.dir) padGhost(D, dir);
+  padDragPaint(D, dx, false);
+}
+function padDragEnd(e) {
+  const D = padDrag;
+  if (!D || e.pointerId !== D.id) return;
+  padDrag = null;
+  if (!D.on) return;
+  const dx = e.clientX - D.x0,
+    W = D.box.getBoundingClientRect().width,
+    p0 = D.pts[0],
+    v = p0 && e.timeStamp > p0.t ? (e.clientX - p0.x) / (e.timeStamp - p0.t) : 0,
+    go = D.nx != null && (Math.abs(dx) > W / 3 || (Math.abs(v) > 0.5 && Math.sign(v) === Math.sign(dx)));
+  const done = () => {
+    if (D.ghost) D.ghost.remove();
+    D.box.querySelectorAll(':scope > .ti-half').forEach((h) => {
+      h.style.transition = 'none';
+      h.style.transform = '';
+    });
+  };
+  if (!go) {
+    padDragPaint(D, 0, true);
+    setTimeout(done, 190);
+    return;
+  }
+  D.box.querySelectorAll(':scope > .ti-half').forEach((h) => {
+    h.style.transition = 'transform 0.18s ease-out';
+    h.style.transform = `translateX(${D.dir > 0 ? -(W + PAD_GAP) : W + PAD_GAP}px)`;
+  });
+  D.ghost.style.transition = 'transform 0.18s ease-out';
+  D.ghost.style.transform = 'translateX(0)';
+  setTimeout(() => {
+    if (tapIn !== D.T) return;
+    padSwipe(D.T, D.dir, true);
+    done();
+  }, 190);
+}
 function tapPadsWire(el) {
   el.querySelectorAll('.ti-pad').forEach((b) => {
-    let tr = null; /* this finger's recent positions, for a swipe that starts on a pad */
     b.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       try {
         b.setPointerCapture(e.pointerId);
       } catch (_) {}
-      tr = [{ t: e.timeStamp, x: e.clientX }];
       tapHit(b, e);
+      padDragStart(tapIn, e, true);
     });
-    b.addEventListener('pointermove', (e) => {
-      if (!tr) return;
-      const w = b.getBoundingClientRect().width || 80;
-      tr.push({ t: e.timeStamp, x: e.clientX });
-      while (tr.length > 2 && e.timeStamp - tr[0].t > 300) tr.shift();
-      const dx = e.clientX - tr[0].x;
-      if (Math.abs(dx) >= 1.5 * w && e.timeStamp - tr[0].t <= 300) {
-        tr = null; /* one octave per swipe */
-        padSwipe(tapIn, dx < 0 ? 1 : -1); /* fast and far: a swipe; the note keeps sounding until the finger lifts */
-      }
-    });
+    b.addEventListener('pointermove', padDragMove);
     const up = (e) => {
-      tr = null;
+      padDragEnd(e);
       dawOff('p' + b.dataset.i, e);
       padLift(+b.dataset.i, e);
     }; /* sliding off a pad no longer ends its note: lifting does (owner, 4 Dec) */
@@ -1312,22 +1418,16 @@ function tapPadsWire(el) {
   });
   const st = el.querySelector('.ti-strip');
   if (st) {
-    let x0 = null;
     st.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       try {
         st.setPointerCapture(e.pointerId);
       } catch (_) {}
-      x0 = e.clientX;
+      padDragStart(tapIn, e, false);
     });
-    st.addEventListener('pointermove', (e) => {
-      if (x0 == null || Math.abs(e.clientX - x0) < 30) return;
-      padSwipe(tapIn, e.clientX < x0 ? 1 : -1);
-      x0 = null; /* one page per swipe, like turning a page */
-    });
-    const end = () => (x0 = null);
-    st.addEventListener('pointerup', end);
-    st.addEventListener('pointercancel', end);
+    st.addEventListener('pointermove', padDragMove);
+    st.addEventListener('pointerup', padDragEnd);
+    st.addEventListener('pointercancel', padDragEnd);
   }
 }
 /* The pad screen's Instrument and Sound (owner, 28 Nov; PADS.md): they do what the track's header menu does, for the whole track; only
@@ -1363,10 +1463,17 @@ function padYv(T) {
   if (T.sound !== 'Your voice' || S.yv) return;
   const ok = yvCapture();
   track('take', 'Your voice on pad ' + (ok ? 'made' : 'no take'), 1);
-  if (!ok) toast('Sing a take first: Your voice is made from it. Until then it plays Choir.');
+  if (!ok) toast('Sing a take first: Your voice is made from your singing. Until then this part plays Choir.');
 }
 async function padSetSound(T, x) {
   if (!x || x === T.sound) return;
+  if (x === 'Your voice' && !S.yv && !yvCapture()) {
+    toast(YV_NEED);
+    track('take', 'Your voice on pad no take', 1);
+    const sel = $('tiSnd');
+    if (sel) sel.value = T.sound; /* stays on the sound you had (owner, 4 Dec) */
+    return;
+  }
   const lane = S.tracks.filter((t) => s2LaneId(t) === T.L.id);
   if (SAMPLED[x] && !smpReady(x)) await Promise.race([loadSampled(x), new Promise((r) => setTimeout(r, 1500))]);
   if (tapIn !== T) return;
@@ -1407,7 +1514,7 @@ async function padSetInst(T, k) {
   track('take', k + ' ' + T.kind + ' instrument', 1);
   await tapOpen(T.kind, T.L.id); /* the pads for the new instrument (its range, its sounds) */
 }
-function padSetSet(T, i, dir) {
+function padSetSet(T, i, dir, still) {
   if (T.state === 'count' || T.state === 'take' || i === (T.set || 0)) return;
   const was = T.set || 0;
   T.set = i;
@@ -1416,7 +1523,7 @@ function padSetSet(T, i, dir) {
   if (box) {
     box.innerHTML = tapPadsHTML(T);
     tapPadsWire(box);
-    padSlide(box, dir || (i > was ? 1 : -1));
+    if (!still) padSlide(box, dir || (i > was ? 1 : -1));
   }
   tapUI();
 }
@@ -1920,6 +2027,7 @@ async function tapOpen(kind, laneId) {
   if (tapIn) tapClose();
   const L = s2Lane(laneId);
   if (!L) return;
+  audioFresh(); /* a quiet moment: fresh audio if it has been running a while (owner, 4 Dec: the sound fell behind again) */
   ensureCtx();
   pvEnd(true);
   flushSave();
@@ -1989,8 +2097,8 @@ async function tapOpen(kind, laneId) {
   $('tiPick').onclick = (e) => {
     const b = e.target.closest('[data-snd]');
     if (!b || b.disabled) return;
-    const xs = INST[T.inst].sounds,
-      i = xs.indexOf(T.sound);
+    const xs = INST[T.inst].sounds.filter((x) => x !== 'Your voice' || S.yv || x === T.sound || yvMoments().length),
+      i = xs.indexOf(T.sound); /* ‹ › skip Your voice until there's singing to make it from */
     padSetSound(T, xs[((((i < 0 ? 0 : i) + +b.dataset.snd) % xs.length) + xs.length) % xs.length]);
   };
   $('tiSets').onclick = (e) => {
@@ -2081,7 +2189,16 @@ function tapSound(c) {
   ensureCtx();
   const T = tapIn,
     now = ctx.currentTime + 0.005;
-  if (T.kind === 'notes') return leadNote(T, c.p, 16); /* held until the finger lifts (padLift), like a MIDI keyboard */
+  if (T.kind === 'notes')
+    return INST[T.inst].kind === 'pitched' && chordsOn(Object.assign({}, T.first, { inst: T.inst }))
+      ? padVoice(
+          T,
+          padChord(T, c.p),
+          0.8,
+          16,
+          padTone(T),
+        ) /* Keys, Pad, Arp: the chord the part will play (owner, 4 Dec: one note live, chords after) */
+      : leadNote(T, c.p, 16); /* held until the finger lifts (padLift), like a MIDI keyboard */
   if (T.kind === 'drums') {
     try {
       drumHit(ctx, padBus(T), c.id, now, c.v, T.sound, padTone(T));
@@ -2181,6 +2298,7 @@ function tapClear() {
 async function tapRec(more) {
   const T = tapIn;
   if (!T || T.state === 'count' || T.state === 'take') return;
+  if (!T.playing) audioFresh();
   ensureCtx();
   try {
     await ctx.resume();
@@ -2512,6 +2630,7 @@ function tapClose() {
   tapClear();
   xyOff(T);
   padLiftAll();
+  padDrag = null;
   dawAllOff();
   padBusClose(T);
   if (DAW.sent) {

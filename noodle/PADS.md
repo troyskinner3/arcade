@@ -58,6 +58,26 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
   with no sung take in the song the pad says "Sing a take first: Your voice is made from it. Until then it plays Choir." (the same
   message as the track's Sound picker). Usage: the `take` event, label `Your voice on pad made` / `no take`. Test: `yvpad_test`.
   Name kept as "Your voice" (owner, 4 Dec: nothing better that's as short).
+- 4 Dec (owner, after the new build), 13 points. Built this round:
+  - **The swipe follows the finger** (owner: "genuinely responsive to the finger movement"): drag the strip, or a pad past 14 px, and
+    both halves move with the finger, the next page showing beside them; let go past a third of the width (or with a quick flick) and it
+    lands on that page, otherwise it springs back. At the last page it gives a little (rubber band). Drum pads too. Code: `padDrag*` in
+    `beats.js`; test `swipe_test` (drag part way and back = same page; drag past a third = next page; a held note keeps sounding).
+  - **Note pads on Keys, Pad and Arp play the chord you'll hear** (owner: live one note, the recording played chords). A note on a
+    chord-playing instrument is played back as a chord, so the pad now sounds that chord live (`tapSound`). Test `notechord_test`.
+  - **Your voice with no sung take can't be picked** (owner chose option A): the pad's and the track's Sound dropdowns say "Sing a take
+    first: Your voice is made from your singing. Record a Vocal or a hummed part, then pick it." and keep the sound you had; the ‹ ›
+    arrows skip it. Usage: `take` / `Your voice on pad no take`, `Your voice no take`. Tests `yvpad_test`, `yv_ui_test`.
+  - **Drum pads: the main drums are always on the first set** (kick, snare, clap, hat, open hat, crash, rim, ride), even after changing
+    the kit; the others follow (`padDrumSets`; test `kitpads_test`).
+  - The ~0.5 s delay (owner points 2.1 to 2.3, 10, 11): `AUDIO.md`.
+- **Open (questions to the owner, 4 Dec):**
+  1. Mono instruments (Bass, some Leads): holding two pads makes the sound flip between the two notes live (the owner likes it), but
+     the part records them as two separate notes, so it plays back differently. Same with two fingers on the Play pad. Proposal: make
+     live match the part (the newest finger wins, the other note stops, as a mono synth does), and offer the flipping as its own effect
+     later (a "trill") that records as the notes it plays.
+  2. Keys, Pad and Arp open Note pads; Chord pads are under Record with → Chord pads. Proposal: a Notes / Chords switch on the pad
+     screen for those instruments.
 - 4 Dec (owner): **Note pads hold like a MIDI keyboard.** "There seems to be a predefined note length. I'd prefer that the note length
   is based on the duration of the tap, like a standard MIDI controller." Before: each tap played a fixed short note (0.45 s) and in the
   part each note lasted until the next tap (at most 2 beats). Now (`padLift`, `tapNoteList` in `beats.js`): the live note sounds until

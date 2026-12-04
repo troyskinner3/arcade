@@ -2229,6 +2229,16 @@ function s2MixSheet(L) {
 }
 function s2TrackSheet(L) {
   if (L.tracks[0].inst === 'mix') return s2MixSheet(L);
+  const sh = $('nxSheet'),
+    keepY =
+      !$('nxScrim').hidden && sh.dataset.lane === String(L.id)
+        ? sh.scrollTop
+        : 0; /* the same sheet redrawn after a change: stay where you were (owner, 4 Dec: Your kit jumped back to the top) */
+  s2TrackSheetDraw(L);
+  sh.dataset.lane = String(L.id);
+  if (keepY) sh.scrollTop = keepY;
+}
+function s2TrackSheetDraw(L) {
   const tr = L.tracks[0],
     all = () => S.tracks.filter((t) => s2LaneId(t) === L.id),
     I = INST[tr.inst],
@@ -2826,6 +2836,11 @@ function s2PickSheet(L, kind) {
     }
     if (!(b = e.target.closest('[data-x]'))) return;
     const x = b.dataset.x;
+    if (x === 'Your voice' && !S.yv && !yvCapture()) {
+      toast(YV_NEED);
+      track('take', 'Your voice no take', 1);
+      return;
+    } /* not picked until there's singing to make it from (owner, 4 Dec: it played Choir instead, which was confusing) */
     all().forEach((t) => {
       t.picked = true;
     }); /* the track's name follows the sound from now on (unless you typed one) */
@@ -2854,7 +2869,6 @@ function s2PickSheet(L, kind) {
       hear();
     }
     warmSounds();
-    if (x === 'Your voice' && !S.yv && !yvCapture()) toast('Sing a take first: Your voice is made from it. Until then it plays Choir.');
     again();
   };
 }

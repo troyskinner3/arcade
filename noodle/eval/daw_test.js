@@ -21,13 +21,13 @@ const {chromium,devices}=require('playwright');
     const keys=add('keys'); await tapOpen('notes',keys.id); await w(200);
     o.row=!!$('tiDaw')&&!$('tiDawOn').checked&&$('tiDawHereL').hidden;
     $('tiDawOn').click(); await w(50); o.on=DAW.on&&localStorage.getItem('noodle.daw')==='1'&&!$('tiDawHereL').hidden;
-    window.__nat.length=0; let sounded=0; const lv=leadNote; window.leadNote=(...a)=>{ sounded++; return lv(...a); };
+    window.__nat.length=0; let sounded=0; const lv=leadNote, pv=padVoice; window.leadNote=(...a)=>{ sounded++; return lv(...a); }; window.padVoice=(...a)=>{ sounded++; return pv(...a); }; // Keys note pads sound the chord (padVoice) since 4 Dec
     const pad=document.querySelector('#tapIn .ti-pad[data-i="0"]'), T=tapIn, want=T.pads[0].p+12*T.oct;
     down(pad); await w(20); up(pad); await w(20);
     const m=N(); o.noteMsgs=m.map(x=>x.b.join(',')).join(' ');
     o.notesOk=m.length===2&&m[0].b[0]===0x90&&m[0].b[1]===want&&m[0].b[2]>0&&m[1].b[0]===0x80&&m[1].b[1]===want&&m[0].sentMs>0&&m[0].lateMs>=0;
     o.quiet=sounded===0;
-    $('tiDawOn').checked&&($('tiDawHere').click()); await w(20); down(pad); await w(20); up(pad); o.phoneSound=sounded===1&&DAW.here; $('tiDawHere').click(); window.leadNote=lv;
+    $('tiDawOn').checked&&($('tiDawHere').click()); await w(20); down(pad); await w(20); up(pad); o.phoneSound=sounded===1&&DAW.here; $('tiDawHere').click(); window.leadNote=lv; window.padVoice=pv;
     tapClose(); await w(50);
     // chord pads: three notes on, three off
     await tapOpen('chords',keys.id); await w(200); window.__nat.length=0; const cp=document.querySelector('#tapIn .ti-pad[data-i="0"]'); down(cp); await w(20); up(cp); await w(20);
