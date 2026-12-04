@@ -30,7 +30,7 @@ Nothing.
    take first), switching apps with the pads open, pad pickers, the kit, song links opening in the app.
 2. Beatbox take with Share my takes on: ~10 each of "ts", "tsss", "k-shhh", a few sung "ding"s (`noodle/KIT.md`).
 3. Before launch: support mail forwarding (`noodle/ADMIN.md` C2).
-4. After the TestFlight build works: make the arcade repo private (`noodle/WEB.md`, last section).
+4. After the TestFlight build works: make the arcade repo private (`noodle/ADMIN.md` C3).
 
 ## Questions for the owner
 None right now (4 Dec: Two Thumbs Up Classic can go away with the GitHub site).
