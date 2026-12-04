@@ -9,6 +9,7 @@ Updated: 2026-12-04 · Last merge: https://github.com/troyskinner3/arcade/pull/7
 Nothing; waiting for owner feedback from the next TestFlight build.
 
 ## Done recently
+- Noodle removed from itspersnickety.dev (owner, 4 Dec; Persnickety-Games/fantasy-lab#3, the studio page).
 - Privacy / terms / support links moved to noodle.tuttii.app (app, Webflow page, App Store docs), 4 Dec.
 - #78: no public web app for now (owner): noodle-web = privacy, terms, support + `/` → tuttii.app/noodle; iPhone website fallback
   removed; GitHub Pages publishes only the games and those pages (live, checked 3 Dec).
@@ -29,6 +30,7 @@ Nothing.
    take first), switching apps with the pads open, pad pickers, the kit, song links opening in the app.
 2. Beatbox take with Share my takes on: ~10 each of "ts", "tsss", "k-shhh", a few sung "ding"s (`noodle/KIT.md`).
 3. Before launch: support mail forwarding (`noodle/ADMIN.md` C2).
+4. After the TestFlight build works: make the arcade repo private (`noodle/WEB.md`, last section).
 
 ## Questions for the owner
-None right now.
+1. OK for Two Thumbs Up Classic to go away when the repo goes private (it is not hosted anywhere else)?
