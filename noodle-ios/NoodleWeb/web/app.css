@@ -3979,10 +3979,73 @@ select.nx-txt {
 }
 .ti-pads {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.ti-half {
+  flex: 1;
   display: grid;
-  grid-template-columns: 1fr 1fr;
   grid-auto-rows: 1fr;
   gap: 10px;
+  min-height: 0;
+}
+/* the swipe strip between the halves: no buttons, so a swipe there plays nothing; dots show the octave or pad set */
+.ti-strip {
+  flex: none;
+  height: 34px;
+  margin: -8px 0; /* looks like a thin gap, easy to land a thumb on */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ti-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--s2-line);
+}
+.ti-dot.on {
+  background: var(--s2-amber);
+}
+.ti-pads.ti-in-l .ti-half {
+  animation: tiInL 0.2s ease-out;
+}
+.ti-pads.ti-in-r .ti-half {
+  animation: tiInR 0.2s ease-out;
+}
+.ti-pads.ti-edge-l .ti-half {
+  animation: tiEdgeL 0.25s ease-out;
+}
+.ti-pads.ti-edge-r .ti-half {
+  animation: tiEdgeR 0.25s ease-out;
+}
+@keyframes tiInL {
+  from {
+    transform: translateX(40%);
+    opacity: 0;
+  }
+}
+@keyframes tiInR {
+  from {
+    transform: translateX(-40%);
+    opacity: 0;
+  }
+}
+@keyframes tiEdgeL {
+  50% {
+    transform: translateX(-12px);
+  }
+}
+@keyframes tiEdgeR {
+  50% {
+    transform: translateX(12px);
+  }
 }
 .s2 .ti-pad {
   border: 1.5px solid var(--s2-line);
@@ -4032,7 +4095,7 @@ select.nx-txt {
 .ti-bar .nx-ghost {
   margin: 0;
 }
-.ti-pads .ti-pad:last-child:nth-child(odd) {
+.ti-half .ti-pad:last-child:nth-child(odd) {
   grid-column: span 2;
 }
 .ti-xy {

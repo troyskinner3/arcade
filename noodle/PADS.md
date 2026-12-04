@@ -85,3 +85,17 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
   (no blip: the note is meant, and it's kept in a take); it needs a long, fast move (about 1.5 pads in under 0.3 s) so a sloppy tap
   never changes octave; sliding sideways no longer ends a note (it ends on lift, like a held key). Multi-finger: held notes keep
   sounding (stopping them would feel like a bug, and holding a low note while moving up an octave is a useful trick).
+- 4 Dec, owner: both swipe ways; held notes keep sounding while another finger swipes; the Drums / Percussion buttons stay. "I don't
+  think you should be able to play multiple chords at once", so for Chord pads the multi-finger question is moot: a new chord ends the
+  last one. **Built** (`tapPadsHTML`, `padPages`, `padSwipe`, `padStripHTML`, `tapPadsWire` in `beats.js`; `.ti-half`, `.ti-strip` in
+  `app.css`):
+  - The pads sit in two halves with a thin strip between (34 px to touch, looks like a gap). Swiping the strip turns one page (30 px is
+    enough) and plays nothing. A swipe that starts on a pad turns one page when the finger moves 1.5 pads within 0.3 s; that note keeps
+    sounding until the finger lifts and is kept in a take. A slow slide never turns a page; sliding off a pad no longer ends its note.
+  - Pages: Note and Chord pads, 2 octaves up and 2 down where the instrument still sounds right (lowest note B0 / MIDI 23, highest
+    E7 / MIDI 100); swipe left = higher. At the end the pads bump. The new pads slide in from the side (0.2 s).
+  - Dots in the strip show the page; note pads are named with their octave (C4 … C5). Chord pads show the dots only (a chord's name
+    with an octave number reads oddly).
+  - The octave is kept with the track (`po` on the lane's parts) and comes back next time (reset if out of range for the key).
+  - Drum pads: the strip switches Drums / Percussion (More), not during a take, like the buttons above.
+  - Usage: the `take` event, labels `notes pad octave +1`, `chords pad octave -1`, `drums pad swipe`. Test: `swipe_test`.

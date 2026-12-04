@@ -1233,3 +1233,11 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
 - Test: `holdnote_test.js` (new): held live note keeps sounding and stops on lift; in a take a 0.75 s hold at 120 BPM = 6 sixteenths,
   a quick tap = 1, a pad held through Stop reaches the end. Chord pads the same (owner): held live, held length kept, a gap after a
   lifted chord, held through Stop = to the end.
+
+## Round 41, swipe the pads for another octave (4 Dec)
+- Owner's design (`PADS.md`): a strip between the pad halves swipes without playing; a fast swipe from a pad keeps its note; 2 octaves
+  up / down; dots and octave names; remembered per track; one chord at a time; Drum pads swipe between sets.
+- First try: one strip swipe moved two octaves (it re-armed every 30 px); now one page per swipe.
+- Test: `swipe_test.js` (new): names C4…C5 and 5 dots; strip swipe plays nothing; the top end bumps; fast pad swipe keeps the note
+  held and changes octave, a slow slide doesn't; remembered after reopening; a note held through a swipe in a take is kept; two chords
+  at once → one; chords move 12; drum sets switch and come back.
