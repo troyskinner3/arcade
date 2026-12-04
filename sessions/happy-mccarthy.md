@@ -6,7 +6,7 @@ Updated: 2026-12-04 · Last merge: this round (pad improvements, 4 Dec)
 (`noodle/PADS.md`, `AUDIO.md`, `KIT.md`, `WEB.md`, `BRAND.md`, `ADMIN.md`, `ROADMAP.md`, `PRO.md`, `eval/`), and `sessions/README.md` and its check.
 
 ## Working on
-Nothing; waiting for owner feedback from the next TestFlight build.
+The owner's 4 Dec pad feedback (not merged until they finish sending it): lit while held, hold + swipe, peeking page plays.
 
 ## Done recently
 - Bluetooth playback error fixed (reverb at the wrong sound rate after fresh audio); beatbox "k-shhh" reads as crash (owner's take), 4 Dec.

@@ -18,6 +18,12 @@ How Noodle keeps its sound immediate and steady on iPhone: the audio session (`N
   at quiet moments before you play: opening a pad, pressing Record (pads and Mic) and pressing Play, only if it has run 20 s since the
   last one, never during playback, a count-in or a take. Usage: `session` / `audio made fresh` (how many times per session). Privacy page
   updated. **Owner:** say if the delay comes back, and what you did just before.
+- 4 Dec (owner, the build with fresh audio, Bluetooth speakers): "Playback hit a problem (null is not an object, chain.input)" and later
+  the Note pads went silent. The phone's crash reports showed why: when the audio was made fresh (pressing Play, coming back to the
+  app) the new audio ran at another sound rate (Bluetooth: 44.1 vs 48 kHz), the reverb kept from before didn't fit ("Buffer sample rate
+  does not match the context's sample rate"), so the main output was never built and everything after it failed. Fix: the reverb is
+  remade for the rate (`makeIR`), and if building the output ever fails it's built again from scratch and a crash report says so.
+  Test `btrate_test`. Fresh audio made this common; before it, only coming back to the app could hit it.
 
 ## Fix (29 Nov, built; owner: fix now, ahead of the batch; the most stable option, no lock-screen playback)
 - Leaving Noodle stops everything (it already stopped playback and paused the audio; now the pads too: a pad take is dropped cleanly,

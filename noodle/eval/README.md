@@ -1290,3 +1290,10 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
   again from scratch (and a crash report is sent). Test `btrate_test.js` (new): play at 48 kHz, fresh audio at 44.1 kHz, play: fails on
   the old code exactly like the phone.
 - Beatbox: a crash needs 0.22 s of ring (was 0.35 s), from the owner's beatbox take (`KIT.md`). Test `kshhh_test.js` (new; fails on 0.35).
+
+## Round 49, pads: lit while held, hold + swipe, the peeking page plays (4 Dec)
+- `PADS.md` (third round). Silent Note pads on the owner's phone: crash reports show the round 48 cause (sound rate), already fixed.
+- Test `pads47_test.js` (new): lit while held; on Lead, hold pad 0 and swipe with a second finger from pad 2 in a take: the page
+  changes, pad 0 still sounds and the take has one note (pad 0's, as long as held); partly drag the strip, press the peeking page's
+  first pad: it sounds an octave up and is held as `g1:0`; let the strip go: back to the same page, and that finger's lift ends it.
+  `swipe_test` / `answers46_test` count only sounding notes. Picture checked (the peeking page with a pad held, lit).

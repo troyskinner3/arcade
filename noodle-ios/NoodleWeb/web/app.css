@@ -3997,6 +3997,9 @@ select.nx-txt {
   gap: 10px;
   pointer-events: none;
 }
+.ti-ghost .ti-pad {
+  pointer-events: auto;
+} /* the page peeking in plays (owner, 4 Dec) */
 .ti-ghost .ti-strip {
   visibility: hidden;
 }
@@ -4093,6 +4096,10 @@ select.nx-txt {
 .s2 .ti-pad.hit {
   animation: tiHit 0.22s ease-out;
 }
+.s2 .ti-pad.held {
+  background: color-mix(in srgb, var(--s2-amber) 38%, var(--s2-raise));
+  border-color: var(--s2-amber);
+} /* stays lit until the finger lifts (owner, 4 Dec) */
 @keyframes tiHit {
   from {
     background: color-mix(in srgb, var(--s2-amber) 38%, var(--s2-raise));
