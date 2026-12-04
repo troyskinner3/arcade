@@ -76,3 +76,14 @@ app). Agreed:
 - 3 Dec: the owner switched the Pages source; the Pages workflow's first run failed in GitHub's deploy step (artifact not found, a
   GitHub hiccup); re-run succeeded. Checked: `/arcade/noodle/` redirects, privacy / terms / support and the games load, app code and
   notes are 404.
+
+## Making the arcade repo private (4 Dec)
+- The owner does it (Settings → General → Danger Zone → Change visibility → Private), **after** the next TestFlight build is installed
+  and working (#76-#78 iPhone changes). On the free GitHub plan this turns off GitHub Pages (`troyskinner3.github.io/arcade/`).
+- What that site still holds: redirects (`climber`, `mouth-machine`, `/noodle/`), Two Thumbs Up (now Climb Guy at climbguy.xyz, its own
+  repo `Persnickety-Games/climb-guy`) and Two Thumbs Up Classic (not hosted anywhere else; 404 at climbguy.xyz/classic/).
+- The owner's other sites, checked up 4 Dec and not served from this repo: crackit.win, climbguy.xyz, fantosee.win, caboosegame.win,
+  itspersnickety.dev (Persnickety Studios page, `studio/` in `Persnickety-Games/fantasy-lab`).
+- 4 Dec, owner: **remove Noodle from itspersnickety.dev.** Done (Persnickety-Games/fantasy-lab#3): the Early access card, footer link,
+  structured data, llms.txt and its icon. Noodle can go back on once it launches, linking to tuttii.app/noodle.
+- Open: **Owner:** is it OK for Two Thumbs Up Classic to go away with the GitHub site?
