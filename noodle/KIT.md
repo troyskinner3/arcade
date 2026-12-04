@@ -96,3 +96,14 @@ octave picks triangle / bell / agogo), "chk", "tok", "pop"; the rest once taught
   the first set (`padDrumSets`). Test `kitpads_test`. **"Your kit*"** (owner, 4 Dec: yes): the Kit row in the track sheet says "Your kit*" once the kit's drums differ from the kit it came
   from (its saved kit preset, or the standard 16); saving it with ••• → Save kit as a preset shows its name instead. Only which drums
   (and from which kit) count, not what was taught. Your kit's ⓘ explains it. Code `kitChanged` (`studio.js`); test `answers46_test`.
+- **The owner's beatbox take arrived** (4 Dec, 09:32 their time, take `20261204-093230-untitled-kit`, 94 BPM, 16 bars; found 4 Dec
+  in the takes service with `GET /v1/admin/list`; I hadn't checked, nothing announces a new take). Four groups (my measurements on the
+  shared copy, which is 16 kHz, so nothing above 8 kHz):
+  | Time | Sounds | Measured | Reader said |
+  |---|---|---|---|
+  | 0:00-0:07 | ~12 | bright hiss (centre ~5.3 kHz, 70% above 5 kHz), quiet, ~0.4 s | open hat |
+  | 0:10-0:18 | 6 | darker hiss (centre ~4 kHz, 30% above 5 kHz), ~12 dB louder, ~0.4 s | closed hat |
+  | 0:21-0:31 | ~10 | very quiet (-50 dB): some short (0.1 s) bright, some long (1 s) dark | hats, a crash, kicks |
+  | 0:33-0:41 | 7 | sung notes, clearly pitched | triangle (right); the last two kick (wrong) |
+  The owner was asked for "ts", "tsss", "k-shhh" and "ding"; which group is which isn't certain (group 2 is darker, like "k-shhh").
+  **Asked the owner** which sound each group is, then the rules (`percRules` in `reader.js`) get tuned on it and a test added.
