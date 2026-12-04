@@ -1,7 +1,7 @@
 // Owner, 4 Dec (third round on the pads): (1) a pad stays lit while held, until the finger lifts; (2) hold a note with one finger and
 // swipe with another (Lead, one note at a time): the swipe works, the held note keeps sounding and stays one note in the take, the
 // swiping finger plays nothing; (3) partly swipe and the page peeking in plays: its pads sound their own octave while visible, and a
-// finger holding one is lifted cleanly even after the page slides away. Prints {..., errs:[]}.
+// finger holding one is lifted cleanly even after the page slides away; (4) Bass goes down to octave 0 and opens an octave lower (A1 in A minor) where the low end is. Prints {..., errs:[]}.
 const {chromium,devices}=require('playwright');
 (async()=>{ const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}); const p=await (await b.newContext({...devices['iPhone 13']})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   await p.addInitScript(()=>{ ['noodle.onboard','noodle.shareAsk','noodle.kitOffer'].forEach(k=>localStorage.setItem(k,'1')); });
@@ -30,10 +30,16 @@ const {chromium,devices}=require('playwright');
     played.length=0; if(gp){ ev(gp,'pointerdown',null,2); await w(100); } o.ghostPitch=played[0]; o.wantPitch=U.pads[0].p+12; o.ghostHeld=[...U.held.keys()].join(',');
     ev(strip(),'pointerup',sx-100,1); await w(300); o.poBack=U.po; o.ghostGone=!document.querySelector('#tapIn .ti-ghost');
     document.body.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:2})); await w(50); o.liftedAfter=U.held.size;
-    window.padVoice=pv; tapClose(); return o; });
+    window.padVoice=pv; tapClose();
+    // (4) Bass goes down to octave 0 (owner, 4 Dec): in A minor its lowest page starts on A0; Lead still stops above it
+    S.key='9'; S.scale='minor'; keyCache=null; scaleCache=null; const bass=mkTrack('bass',{id:S.nextId++}); S.tracks.push(bass); renderTracks();
+    await tapOpen('notes',s2LaneId(bass)); await w(200); const B=tapIn; o.bassStart=B.po+':'+B.pads[0].name; o.bassPages=padPages(B).join(','); B.po=Math.min(...padPages(B)); B.pads=tapNotePads(B.K,B); o.bassLow=B.pads[0].name; tapClose();
+    await tapOpen('notes',s2LaneId(lead)); await w(200); o.leadPages=padPages(tapIn).join(','); tapClose();
+    return o; });
   const want=(c,m)=>{ if(!c) errs.push(m); };
   want(r.litHeld&&r.offAfter,'lit while held '+[r.litHeld,r.offAfter]);
   want(r.swiped&&r.stillSounding&&r.heldN===1,'hold + swipe '+JSON.stringify([r.swiped,r.stillSounding,r.heldN])); want(r.oneNote,'take: '+r.takeNotes.join(' '));
   want(r.ghost&&r.ghostPitch===r.wantPitch&&/^g1:0$/.test(r.ghostHeld),'peeking pad '+JSON.stringify([r.ghost,r.ghostPitch,r.wantPitch,r.ghostHeld]));
   want(r.poBack===0&&r.ghostGone&&r.liftedAfter===0,'after spring back '+JSON.stringify([r.poBack,r.ghostGone,r.liftedAfter]));
+  want(r.bassStart==='-1:A1','bass opens on '+r.bassStart); want(r.bassLow==='A0'&&/^-2,/.test(r.bassPages),'bass low '+r.bassLow+' pages '+r.bassPages);
   console.log(JSON.stringify({...r,errs})); await b.close(); })();

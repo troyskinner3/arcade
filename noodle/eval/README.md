@@ -1297,3 +1297,5 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
   changes, pad 0 still sounds and the take has one note (pad 0's, as long as held); partly drag the strip, press the peeking page's
   first pad: it sounds an octave up and is held as `g1:0`; let the strip go: back to the same page, and that finger's lift ends it.
   `swipe_test` / `answers46_test` count only sounding notes. Picture checked (the peeking page with a pad held, lit).
+- Bass: down to octave 0, opens an octave lower (`PADS.md`); `pads47_test` checks A1 start and A0 lowest page; `tapin_test`'s Bass pad
+  range moved down an octave.

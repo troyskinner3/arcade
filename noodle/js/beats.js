@@ -1247,7 +1247,7 @@ function padPages(T) {
     if (!ps.length) continue;
     const lo = Math.min(...ps) + 12 * T.oct,
       hi = Math.max(...ps) + 12 * T.oct + (T.kind === 'chords' ? 7 : 0);
-    if (po === 0 || (lo >= 23 && hi <= 100)) out.push(po);
+    if (po === 0 || (lo >= (T.inst === 'bass' ? 12 : 23) && hi <= 100)) out.push(po); /* Bass down to octave 0 (owner, 4 Dec) */
   }
   return out;
 }
@@ -2106,7 +2106,12 @@ async function tapOpen(kind, laneId) {
       inst: first.inst,
       sound: first.sound,
       oct: first.oct || 0,
-      po: clamp(Math.round(+first.po || 0), -2, 2) /* the pads' octave, remembered with the track */,
+      po: clamp(
+        Math.round(first.po != null ? +first.po || 0 : first.inst === 'bass' ? -1 : 0),
+        -2,
+        2,
+      ) /* Bass starts an octave down, where the
+        low end is (owner, 4 Dec) */ /* the pads' octave, remembered with the track */,
       state: 'ready',
       taps: [],
       tr: null,

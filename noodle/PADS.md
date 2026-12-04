@@ -162,3 +162,7 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
     page slides away (`padLiftPid`, every held pad remembers its finger); if the page lands, the pad stays lit in its new place.
   - The Note pads went silent on the owner's phone: the same cause as the Bluetooth playback error (`AUDIO.md`), fixed.
   Test `pads47_test`; `swipe_test` and `answers46_test` count only sounding notes (a note taken over is kept, silent, until its finger lifts).
+  - **Bass down to octave 0, and it opens an octave lower** (owner, 4 Dec: "default should be in a lower octave where you can actually
+    hear the sub"). The lowest page may now start at MIDI 12 for Bass (was 23 for every instrument): in A minor the pages run A0 to
+    A4. A Bass track with no octave chosen opens on the page an octave down (A1 in A minor, C1 in C major); a track keeps the octave
+    you swiped to. Other instruments unchanged. Tests `pads47_test`, `tapin_test` (Bass pads now C1-C2 in C major).
