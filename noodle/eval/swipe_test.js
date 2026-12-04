@@ -39,7 +39,7 @@ const {chromium,devices}=require('playwright');
     o.takeNotes=(T.tr&&T.tr.notes||[]).map(n=>({s:n.s,l:n.l,p:n.p})); o.p0=p0; window.leadNote=lv; tapClose(); await w(150);
     // Chord pads: one at a time; swipe changes octave
     const keys=mkTrack('keys',{id:S.nextId++}); S.tracks.push(keys); renderTracks(); await tapOpen('chords',s2LaneId(keys)); await w(300); const C=tapIn;
-    ev(pad(0),'pointerdown',10,1); await w(100); ev(pad(1),'pointerdown',20,2); await w(100); o.oneChord=C.held.size; ev(pad(1),'pointerup',20,2); ev(pad(0),'pointerup',10,1);
+    ev(pad(0),'pointerdown',10,1); await w(100); ev(pad(1),'pointerdown',20,2); await w(100); o.oneChord=[...C.held.values()].filter(h=>!h.ducked).length; ev(pad(1),'pointerup',20,2); ev(pad(0),'pointerup',10,1);
     const r0=C.pads[0].root; (await swipe(strip(),-80,120))(); await w(300); o.chordUp=C.pads[0].root-r0; tapClose(); await w(150);
     // Drum pads: swipe = the other set; not during a take
     const kit=S.tracks.find(t=>t.inst==='kit')||(()=>{ const t=mkTrack('kit',{id:S.nextId++}); S.tracks.push(t); renderTracks(); return t; })();

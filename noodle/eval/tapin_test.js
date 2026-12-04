@@ -1,6 +1,7 @@
 // Recording with pads (round 26-29): Record on an instrument track asks once how to record (Mic or the pads that fit it), remembers it,
 // 4 Dec: Chord pads are the key's 7 chords plus one from outside it (B♭ in C), top row first in the page (G Am Bdim B♭ over C Dm Em F).
 // 4 Dec (owner): Keys, Pad and Arp list Mic and Pads (Chords | Notes switch on the pad screen), so the ask is Mic|Pads.
+// 4 Dec (owner): Bass pads open an octave lower (from C1 in C major), where the low end is.
 // and Record with in the track's sheet changes it; vocals never ask. The pad screen records into that track from the playhead's bar until
 // Stop (up to 16 bars): chords on the nearest 8th held until the next, drum hits on 16ths with Add more, note pads and the Play pad in the
 // track's range (a bass is low), (Tap a rhythm removed 29 Nov: a track set to it asks again). Keep adds one part to the track
@@ -64,6 +65,6 @@ const {chromium,devices}=require('playwright');
     xy:'1:0:4:0:hi 4:4:2:lo', noTapItIn:true};
   for(const [k,v] of Object.entries(want)) if(r[k]!==v) errs.push(k+': '+JSON.stringify(r[k]));
   if(!/^[^:]+:true:/.test(r.chordPart)||!r.chordPart.startsWith('3:')) errs.push('chordPart: '+r.chordPart);
-  if(!(r.bassPads&&r.bassPads.length===8&&r.bassPads.every(q=>q>=28&&q<=55))) errs.push('bassPads: '+JSON.stringify(r.bassPads));
+  if(!(r.bassPads&&r.bassPads.length===8&&r.bassPads.every(q=>q>=21&&q<=43))) errs.push('bassPads: '+JSON.stringify(r.bassPads));
   if(!(r.model.onsets===1&&r.model.inKey===1&&r.model.range===1&&r.model.strongChord>=0.6)) errs.push('model: '+JSON.stringify(r.model));
   console.log(JSON.stringify({...r,errs})); await b.close(); })();

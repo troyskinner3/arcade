@@ -13,7 +13,7 @@ const {chromium,devices}=require('playwright');
     // (1) Bass note pads: one at a time
     const bass=mkTrack('bass',{id:S.nextId++}); S.tracks.push(bass); renderTracks();
     await tapOpen('notes',s2LaneId(bass)); await w(300); let T=tapIn; const pad=i=>document.querySelector(`#tapIn .ti-pad[data-i="${i}"]`);
-    ev(pad(0),'pointerdown',1); await w(100); ev(pad(2),'pointerdown',2); await w(100); o.monoHeld=T.held.size; ev(pad(0),'pointerup',1); ev(pad(2),'pointerup',2);
+    ev(pad(0),'pointerdown',1); await w(100); ev(pad(2),'pointerdown',2); await w(100); o.monoHeld=[...T.held.values()].filter(h=>!h.ducked).length; ev(pad(0),'pointerup',1); ev(pad(2),'pointerup',2);
     o.monoList=tapNoteList([{st:0,p:40,en:6},{st:2,p:43,en:8},{st:8.2,p:45,en:10},{st:8.4,p:47,en:12}],16,true).map(n=>n.s+'+'+n.l+':'+n.p).join(' ');
     o.polyList=tapNoteList([{st:0,p:40,en:6},{st:0.2,p:43,en:6}],16,false).length;
     tapClose();

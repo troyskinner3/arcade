@@ -248,7 +248,15 @@ window.noodleForeground = () => {
 function ctxMake() {
   const AC = window.AudioContext || window.webkitAudioContext;
   ctx = new AC({ latencyHint: 'interactive' });
-  chain = buildChain(ctx, true);
+  try {
+    chain = buildChain(ctx, true);
+  } catch (e) {
+    irBuf = null; /* never leave the app without its main output: build it again with nothing cached */
+    chain = buildChain(ctx, true);
+    try {
+      crashReport('main output rebuilt: ' + (e && e.message), (e && e.stack) || '');
+    } catch (_) {}
+  }
   applyMaster();
   fxWorklet(ctx);
   audioWatch();
@@ -335,7 +343,10 @@ function roomIR(sr, size, c) {
 const REV_RET = 0.8; /* the reverb's return: the room impulse comes out about 1 dB hotter than the old noise one after the convolver normalizes it (mm/reverb_test.js) */
 function makeIR(c) {
   const size = S.master.rev / 100;
-  if (irBuf && irSize === size) return irBuf;
+  if (irBuf && irSize === size && irBuf.sampleRate === c.sampleRate) return irBuf;
+  /* the sound's rate too: a reverb made at another rate can't be used (owner, 4 Dec: "Playback hit a problem (null is not an object,
+     chain.input)" on Bluetooth speakers, which can run at 44.1 kHz while the phone's speaker runs at 48 kHz: the fresh audio came at the
+     other rate, the old reverb didn't fit and the main output was never built) */
   irBuf = roomIR(c.sampleRate, size, c);
   irSize = size;
   return irBuf;

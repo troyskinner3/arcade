@@ -105,5 +105,11 @@ octave picks triangle / bell / agogo), "chk", "tok", "pop"; the rest once taught
   | 0:10-0:18 | 6 | darker hiss (centre ~4 kHz, 30% above 5 kHz), ~12 dB louder, ~0.4 s | closed hat |
   | 0:21-0:31 | ~10 | very quiet (-50 dB): some short (0.1 s) bright, some long (1 s) dark | hats, a crash, kicks |
   | 0:33-0:41 | 7 | sung notes, clearly pitched | triangle (right); the last two kick (wrong) |
-  The owner was asked for "ts", "tsss", "k-shhh" and "ding"; which group is which isn't certain (group 2 is darker, like "k-shhh").
-  **Asked the owner** which sound each group is, then the rules (`percRules` in `reader.js`) get tuned on it and a test added.
+  **Owner (4 Dec): group 1 "tsss", group 2 "k-shhh", group 3 "ts", group 4 "ding".** On the phone: "tsss" → open hat (right), "ts" →
+  mostly hat (right), dings → triangle (5 of 7; the last two weren't clearly pitched to the reader), **"k-shhh" → hat (wrong)**: it
+  rang 0.16-0.32 s (most 0.26-0.32), the crash needed 0.35 s. **Changed: a crash needs 0.22 s** (`CRASH_TAIL`, `reader.js`); the
+  open hat still wins for a bright "tsss" (hiss above 5 kHz), so the two stay apart (k-shhh 15-30 % above 5 kHz, tsss 75-93 %).
+  Checked on all 16 of the owner's earlier drum takes (shared copies): one changes, 25 Nov (9 sounds snare → crash); its sounds are one
+  "k-shhh"-like hiss per beat measuring like today's, recorded the day the owner reported "a long k-shhh should be a crash" (round 21),
+  so read as crash is likely right. The shared copies are 16 kHz (the phone reads 48 kHz): **Owner:** check a "k-shhh" on the next
+  build. Test `kshhh_test` (the reader's measurements from the owner's take).

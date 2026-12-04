@@ -488,9 +488,10 @@ function percRules(ons) {
       o.cls = oh.id; /* "s" is centred around 6-8 kHz, "sh" around 2.5-4.5 kHz */
   }
 }
-/* A crash: a bright, noisy hit that rings on (a long “k-shhh”, 0.35 s or more), where a snare or hi-hat stops. Only when the kit has a crash
+/* A crash: a bright, noisy hit that rings on (a “k-shhh”, 0.22 s or more; was 0.35 s until the owner's beatbox take of 4 Dec, whose
+   "k-shhh"s rang 0.26-0.32 s: KIT.md), where a snare or hi-hat stops. Only when the kit has a crash
    slot that wasn't taught (a taught one is found by its examples). */
-const CRASH_TAIL = 0.35,
+const CRASH_TAIL = 0.22,
   CRASH_CEN = 2200;
 function crashRule(ons) {
   const sl = S.kit.slots.find((x) => x.sound === 'crash');

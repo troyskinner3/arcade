@@ -150,3 +150,19 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
   yellow mark. Cause: the pad's canvas was resized only when its width changed; after a take Keep / Retake make the area below taller,
   the pad gets shorter, and the old drawing was squashed and only partly cleared. Fixed (`xyMount`): the canvas follows the height too
   and is redrawn when the pad changes size (ResizeObserver). Test: `xyresize_test`.
+- 4 Dec (owner, third round, built; not merged yet: the owner is still sending feedback):
+  - **A pad stays lit while held**, until its finger lifts (it only flashed). Class `held`.
+  - **Hold a note with one finger, swipe with another** stopped working with the finger-following swipe: the first finger owned the
+    swipe even standing still, and on Lead / Bass the second finger's pad took the note over. Now the newest finger can swipe unless
+    another is already dragging; when it turns into a swipe while another finger holds a pad, its own note is cancelled (live and in
+    the take) and the note it took over comes back (it was only silenced: `rel.duck`) and stays one note in the take. A swipe from a
+    pad with no other finger down still keeps its note (as agreed earlier).
+  - **The page peeking in plays** (owner: "any time the buttons are visible, they should be playable"): while you drag part way, the
+    next octave's pads beside them sound their own notes and record. A finger holding one is lifted wherever it ends, even after the
+    page slides away (`padLiftPid`, every held pad remembers its finger); if the page lands, the pad stays lit in its new place.
+  - The Note pads went silent on the owner's phone: the same cause as the Bluetooth playback error (`AUDIO.md`), fixed.
+  Test `pads47_test`; `swipe_test` and `answers46_test` count only sounding notes (a note taken over is kept, silent, until its finger lifts).
+  - **Bass down to octave 0, and it opens an octave lower** (owner, 4 Dec: "default should be in a lower octave where you can actually
+    hear the sub"). The lowest page may now start at MIDI 12 for Bass (was 23 for every instrument): in A minor the pages run A0 to
+    A4. A Bass track with no octave chosen opens on the page an octave down (A1 in A minor, C1 in C major); a track keeps the octave
+    you swiped to. Other instruments unchanged. Tests `pads47_test`, `tapin_test` (Bass pads now C1-C2 in C major).

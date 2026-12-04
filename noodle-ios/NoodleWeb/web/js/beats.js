@@ -1247,7 +1247,7 @@ function padPages(T) {
     if (!ps.length) continue;
     const lo = Math.min(...ps) + 12 * T.oct,
       hi = Math.max(...ps) + 12 * T.oct + (T.kind === 'chords' ? 7 : 0);
-    if (po === 0 || (lo >= 23 && hi <= 100)) out.push(po);
+    if (po === 0 || (lo >= (T.inst === 'bass' ? 12 : 23) && hi <= 100)) out.push(po); /* Bass down to octave 0 (owner, 4 Dec) */
   }
   return out;
 }
@@ -1309,8 +1309,10 @@ function padSlide(box, dir) {
    last page the pads only give a little. One drag at a time. */
 let padDrag = null;
 const PAD_GAP = 16;
-function padDragStart(T, e, fromPad) {
-  if (padDrag || !T || T.kind === 'xy') return;
+function padDragStart(T, e, fromPad, pad = null) {
+  if (!T || T.kind === 'xy') return;
+  if (padDrag && (padDrag.on || padDrag.id === e.pointerId)) return; /* a finger already dragging keeps the drag; a finger only
+    holding a note doesn't: the newest finger can swipe (owner, 4 Dec: hold a note with one finger, swipe with another) */
   const box = document.querySelector('#tapIn .ti-pads');
   if (!box || !box.querySelector('.ti-strip')) return;
   padDrag = {
@@ -1319,6 +1321,7 @@ function padDragStart(T, e, fromPad) {
     id: e.pointerId,
     x0: e.clientX,
     fromPad,
+    pad,
     on: false,
     dir: 0,
     nx: null,
@@ -1340,8 +1343,16 @@ function padGhost(D, dir) {
   else if (T.kind === 'chords') F.pads = padChords(T.K, F);
   const g = document.createElement('div');
   g.className = 'ti-ghost';
-  g.setAttribute('aria-hidden', 'true');
   g.innerHTML = tapPadsHTML(F);
+  g._pads = F.pads;
+  g.querySelectorAll('.ti-pad').forEach((b) => {
+    b.dataset.k = 'g' + D.nx + ':' + b.dataset.i;
+    b.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      tapHit(b, e);
+    }); /* the page peeking in plays while it shows (owner, 4 Dec: "any time the buttons are visible, they should be playable");
+       its finger is lifted by padLiftPid wherever it ends */
+  });
   D.box.appendChild(g);
   D.ghost = g;
 }
@@ -1367,6 +1378,11 @@ function padDragMove(e) {
   if (!D.on) {
     if (Math.abs(dx) < (D.fromPad ? 14 : 4)) return; /* a pad needs a real sideways move first, so playing never drags by accident */
     D.on = true;
+    if (D.fromPad && D.pad != null && D.T.held && [...D.T.held.keys()].some((k) => k !== D.pad))
+      padUnhit(
+        D.T,
+        D.pad,
+      ); /* another finger is holding a note: this one was swiping, not playing (alone, a swipe from a pad keeps its note) */
   }
   const dir = dx < 0 ? 1 : -1;
   if (dir !== D.dir) padGhost(D, dir);
@@ -1403,6 +1419,16 @@ function padDragEnd(e) {
   setTimeout(() => {
     if (tapIn !== D.T) return;
     padSwipe(D.T, D.dir, true);
+    if (D.T.held)
+      D.T.held.forEach((h, k) => {
+        const m = String(k).match(/^g(-?\d+):(\d+)$/);
+        if (!m || +m[1] !== D.nx) return;
+        const rb = D.box.querySelector(`:scope > .ti-half .ti-pad[data-i="${m[2]}"]`);
+        if (rb) {
+          h.el2 = rb;
+          rb.classList.add('held');
+        }
+      }); /* a pad held on the page that slid in stays lit where it now is */
     done();
   }, 190);
 }
@@ -1414,13 +1440,13 @@ function tapPadsWire(el) {
         b.setPointerCapture(e.pointerId);
       } catch (_) {}
       tapHit(b, e);
-      padDragStart(tapIn, e, true);
+      padDragStart(tapIn, e, true, padKey(b));
     });
     b.addEventListener('pointermove', padDragMove);
     const up = (e) => {
       padDragEnd(e);
-      dawOff('p' + b.dataset.i, e);
-      padLift(+b.dataset.i, e);
+      dawOff('p' + padKey(b), e);
+      padLift(padKey(b), e);
     }; /* sliding off a pad no longer ends its note: lifting does (owner, 4 Dec) */
     b.addEventListener('pointerup', up);
     b.addEventListener('pointercancel', up);
@@ -1705,7 +1731,7 @@ function padVoice(T, ps, v, dur, tone, from = null) {
     VOICE_INST = null;
   }
   const r = (T.first.adsr || envDefault(T.sound)).r || 0.1;
-  return () => {
+  const rel = () => {
     const t = ctx.currentTime;
     out.gain.cancelScheduledValues(t);
     out.gain.setValueAtTime(out.gain.value, t);
@@ -1719,6 +1745,13 @@ function padVoice(T, ps, v, dur, tone, from = null) {
       (r * 1.5 + 0.5) * 1000,
     );
   };
+  rel.duck = (on) => {
+    const t = ctx.currentTime;
+    out.gain.cancelScheduledValues(t);
+    out.gain.setValueAtTime(out.gain.value, t);
+    out.gain.setTargetAtTime(on ? 0 : 1, t, on ? 0.012 : 0.008);
+  }; /* silenced, not ended: a note taken over by a second finger comes back if that finger turns out to be a swipe */
+  return rel;
 }
 const padTone = (T) => (T.first.tone ?? 50) / 100;
 const padChord = (T, root, cq) =>
@@ -2073,7 +2106,12 @@ async function tapOpen(kind, laneId) {
       inst: first.inst,
       sound: first.sound,
       oct: first.oct || 0,
-      po: clamp(Math.round(+first.po || 0), -2, 2) /* the pads' octave, remembered with the track */,
+      po: clamp(
+        Math.round(first.po != null ? +first.po || 0 : first.inst === 'bass' ? -1 : 0),
+        -2,
+        2,
+      ) /* Bass starts an octave down, where the
+        low end is (owner, 4 Dec) */ /* the pads' octave, remembered with the track */,
       state: 'ready',
       taps: [],
       tr: null,
@@ -2259,16 +2297,36 @@ function tapHit(b, e) {
   b.classList.remove('hit');
   void b.offsetWidth;
   b.classList.add('hit');
-  const c = T.kind === 'rhythm' ? null : T.pads[+b.dataset.i];
-  padLift(+b.dataset.i, e); /* a pad pressed again without a lift seen: end the last press first */
+  const gh = b.closest('.ti-ghost'),
+    k = padKey(b),
+    c = T.kind === 'rhythm' ? null : ((gh && gh._pads) || T.pads)[+b.dataset.i]; /* a pad of the page peeking in plays too (owner, 4 Dec) */
+  padLift(k, e); /* a pad pressed again without a lift seen: end the last press first */
+  const stole = [];
   if ((T.kind === 'chords' || (T.kind === 'notes' && TAP_MONO.has(T.inst))) && T.held)
-    [...T.held.keys()].forEach((k) =>
-      padLift(k, e),
-    ); /* one chord at a time; Lead and Bass one note at a time, the newest pad wins (owner, 4 Dec) */
+    T.held.forEach((h, j) => {
+      if (h.ducked) return;
+      h.ducked = true; /* one chord at a time; Lead and Bass one note at a time, the newest pad wins (owner, 4 Dec): the older one goes
+        quiet (its recorded note ends) while its finger is still down; if the new finger turns out to be a swipe, it comes back (padUnhit) */
+      if (h.rel && h.rel.duck) h.rel.duck(true);
+      else if (h.rel) {
+        h.rel();
+        h.rel = null;
+      }
+      padTapEnd(T, h, e);
+      stole.push(j);
+    });
   const rel = !dawQuiet() ? tapSound(c) : null;
-  if (T.kind === 'notes' || T.kind === 'chords')
-    (T.held || (T.held = new Map())).set(+b.dataset.i, { rel: typeof rel === 'function' ? rel : null, tap: null });
-  dawPad(T, c, +b.dataset.i, e);
+  if (T.kind === 'notes' || T.kind === 'chords') {
+    (T.held || (T.held = new Map())).set(k, {
+      rel: typeof rel === 'function' ? rel : null,
+      tap: null,
+      stole,
+      pid: e && e.pointerId,
+      el: b,
+    });
+    b.classList.add('held'); /* lit while held (owner, 4 Dec) */
+  }
+  dawPad(T, c, k, e);
   if ((T.state !== 'take' && T.state !== 'count') || !T.start) return;
   const late = Math.min(
     0.1,
@@ -2285,16 +2343,60 @@ function tapHit(b, e) {
     p: c ? c.p : null,
   };
   T.taps.push(tap);
-  const h = T.held && T.held.get(+b.dataset.i);
+  const h = T.held && T.held.get(k);
   if (h) h.tap = tap;
 }
 /* Note pads: a lifted finger ends the note, live and in the take (owner, 4 Dec: "like a standard MIDI controller") */
+const padKey = (b) => b.dataset.k || b.dataset.i; /* a pad's key while held: its number, or "g<page>:<number>" on a page peeking in */
 function padLift(i, e) {
   const T = tapIn,
     h = T && T.held && T.held.get(i);
   if (!h) return;
   T.held.delete(i);
+  [h.el, h.el2].forEach((x) => x && x.classList.remove('held'));
   if (h.rel) h.rel();
+  if (!h.ducked) padTapEnd(T, h, e); /* a note taken over ended when it was */
+}
+/* a finger lifted anywhere ends what it held (its pad may have slid away with a page) */
+function padLiftPid(e) {
+  const T = tapIn;
+  if (!T || !T.held) return;
+  [...T.held.entries()]
+    .filter(([, h]) => h.pid === e.pointerId)
+    .forEach(([k]) => {
+      try {
+        dawOff('p' + k, e);
+      } catch (_) {}
+      padLift(k, e);
+    });
+}
+document.addEventListener('pointerup', padLiftPid, true);
+document.addEventListener('pointercancel', padLiftPid, true);
+/* a finger that landed on a pad turned into a swipe (owner, 4 Dec: hold a note with one finger, swipe with another): its note never
+   happened (quiet at once, taken out of the take), and a note it took over sounds again and carries on as one note */
+function padUnhit(T, k) {
+  const h = T && T.held && T.held.get(k);
+  if (!h) return;
+  T.held.delete(k);
+  [h.el, h.el2].forEach((x) => x && x.classList.remove('held', 'hit'));
+  if (h.rel && h.rel.duck) h.rel.duck(true);
+  if (h.rel) setTimeout(h.rel, 60);
+  if (h.tap) {
+    const j = T.taps.indexOf(h.tap);
+    if (j >= 0) T.taps.splice(j, 1);
+  }
+  try {
+    dawOff('p' + k);
+  } catch (_) {}
+  (h.stole || []).forEach((j) => {
+    const g = T.held.get(j);
+    if (!g || !g.ducked) return;
+    g.ducked = false;
+    if (g.rel && g.rel.duck) g.rel.duck(false);
+    if (g.tap) delete g.tap.en;
+  });
+}
+function padTapEnd(T, h, e) {
   if (h.tap && T.start && (T.state === 'take' || T.state === 'count')) {
     const late = Math.min(0.1, Math.max(0, (performance.now() - ((e && e.timeStamp) || performance.now())) / 1000)),
       at = ctx.currentTime - late - T.lat;
