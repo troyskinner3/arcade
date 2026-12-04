@@ -17,9 +17,17 @@ const {chromium,devices}=require('playwright');
     ev(pad(0),'pointerdown'); await w(750); ev(pad(0),'pointerup'); await w(250); ev(pad(2),'pointerdown'); await w(40); ev(pad(2),'pointerup'); await w(300);
     ev(pad(4),'pointerdown'); await w(400); tapStopTake(); await w(400); ev(pad(4),'pointerup'); await w(100);
     window.leadNote=lv; const tr=T.tr, ns=(tr&&tr.notes||[]).slice().sort((a,b)=>a.s-b.s); o.notes=ns.map(n=>({s:n.s,l:n.l,p:n.p})); o.len=tr&&tr.len;
-    o.pads=[0,2,4].map(i=>T.pads[i].p); tapClose(); return o; });
+    o.pads=[0,2,4].map(i=>T.pads[i].p); tapClose(); await w(200);
+    // Chord pads the same (owner, 4 Dec): hold chord 0 for 0.5 s (4 sixteenths), then hold chord 1 through Stop
+    const keys=mkTrack('keys',{id:S.nextId++}); S.tracks.push(keys); renderTracks(); await tapOpen('chords',s2LaneId(keys)); await w(300); const C=tapIn;
+    ev(pad(0),'pointerdown'); await w(300); o.chordHeldLive=C.held&&C.held.size===1; ev(pad(0),'pointerup'); await w(50); o.chordLifted=C.held.size===0;
+    tapRec(); for(let i=0;i<600&&!(C.state==='take'&&ctx.currentTime>C.start+0.1);i++) await w(10);
+    ev(pad(0),'pointerdown'); await w(500); ev(pad(0),'pointerup'); await w(450); ev(pad(1),'pointerdown'); await w(300); tapStopTake(); await w(400); ev(pad(1),'pointerup'); await w(100);
+    o.chords=(C.tr&&C.tr.notes||[]).slice().sort((a,b)=>a.s-b.s).map(n=>({s:n.s,l:n.l})); o.clen=C.tr&&C.tr.len; tapClose(); return o; });
   if(!r.heldLive) errs.push('live note did not keep sounding while held'); if(!r.liftedLive) errs.push('live note not released on lift');
   const n=r.notes; if(n.length!==3) errs.push('expected 3 notes, got '+JSON.stringify(n));
   else { if(n[0].l<5||n[0].l>7) errs.push('held note length '+n[0].l+' (want about 6)'); if(n[1].l!==1) errs.push('quick tap length '+n[1].l+' (want 1)');
     if(n[2].s+n[2].l!==r.len*16) errs.push('held through Stop should reach the end: '+JSON.stringify(n[2])+' len '+r.len); }
+  if(!r.chordHeldLive||!r.chordLifted) errs.push('chord pad not held live'); const c=r.chords;
+  if(c.length!==2) errs.push('expected 2 chords, got '+JSON.stringify(c)); else { if(c[0].l<3||c[0].l>5) errs.push('held chord length '+c[0].l+' (want about 4)'); if(c[0].s+c[0].l>=c[1].s) errs.push('no gap after a lifted chord'); if(c[1].s+c[1].l!==r.clen*16) errs.push('chord held through Stop should reach the end'); }
   console.log(JSON.stringify({...r,errs})); await b.close(); })();

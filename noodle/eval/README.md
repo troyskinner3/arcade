@@ -1231,4 +1231,5 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
 - Owner: note pads had a fixed length. Now a note sounds while its pad is held and the part keeps that length (nearest 16th, at least
   one; held through Stop = to the end). `padLift`, `tapNoteList` (`beats.js`; `PADS.md`).
 - Test: `holdnote_test.js` (new): held live note keeps sounding and stops on lift; in a take a 0.75 s hold at 120 BPM = 6 sixteenths,
-  a quick tap = 1, a pad held through Stop reaches the end.
+  a quick tap = 1, a pad held through Stop reaches the end. Chord pads the same (owner): held live, held length kept, a gap after a
+  lifted chord, held through Stop = to the end.

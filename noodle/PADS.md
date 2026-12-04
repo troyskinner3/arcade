@@ -63,7 +63,8 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
   part each note lasted until the next tap (at most 2 beats). Now (`padLift`, `tapNoteList` in `beats.js`): the live note sounds until
   the finger lifts (or slides off the pad), ringing out by the sound's own release; in a take each note is as long as its pad was held,
   to the nearest 16th (at least one); a pad still held when the take stops lasts to the end. Test: `holdnote_test`.
-  Open: should Chord pads work the same way (today a chord lasts until the next chord)? Asked the owner.
+  Chord pads the same (owner, 4 Dec: "all of the note pads should have the same tap and hold behavior"): a chord sounds while held;
+  in a take it lasts as long as it was held (start on the nearest 8th as before, length to the nearest 16th), cut by the next chord.
 - 4 Dec (owner): **Swipe the note pads left / right for another octave** ("the pads would move off screen and a new pad would come in
   with the same exact note placement, but each transposed up an octave"; "if that swipe will cause issues with the tap and hold
   mechanics then we can find a different way"). Not built yet; proposal sent to the owner:

@@ -1931,10 +1931,7 @@ function tapSound(c) {
     } catch (e) {}
     return;
   }
-  if (T.kind === 'chords') {
-    padVoice(T, padChord(T, c.root), 0.74, T.state === 'take' ? Math.min(2, (4 * 60) / S.bpm) : 0.7, padTone(T));
-    return;
-  }
+  if (T.kind === 'chords') return padVoice(T, padChord(T, c.root), 0.74, 16, padTone(T)); /* held until the finger lifts, like note pads */
   const o = ctx.createOscillator(),
     g = ctx.createGain();
   o.frequency.value = 1800;
@@ -1955,7 +1952,8 @@ function tapHit(b, e) {
   const c = T.kind === 'rhythm' ? null : T.pads[+b.dataset.i];
   padLift(+b.dataset.i, e); /* a pad pressed again without a lift seen: end the last press first */
   const rel = !dawQuiet() ? tapSound(c) : null;
-  if (T.kind === 'notes') (T.held || (T.held = new Map())).set(+b.dataset.i, { rel: typeof rel === 'function' ? rel : null, tap: null });
+  if (T.kind === 'notes' || T.kind === 'chords')
+    (T.held || (T.held = new Map())).set(+b.dataset.i, { rel: typeof rel === 'function' ? rel : null, tap: null });
   dawPad(T, c, +b.dataset.i, e);
   if ((T.state !== 'take' && T.state !== 'count') || !T.start) return;
   const late = Math.min(
@@ -2167,10 +2165,16 @@ async function tapFinish() {
     const by = new Map();
     T.taps.forEach((x) => {
       const s = Math.min(span - 2, Math.round(x.st / 2) * 2);
-      by.set(s, x.root);
+      by.set(s, { root: x.root, en: x.en });
     }); /* the nearest 8th; two taps there: the later one */
     const ss = [...by.keys()].sort((a, b) => a - b);
-    notes = ss.map((s, i) => ({ s, l: (i < ss.length - 1 ? ss[i + 1] : span) - s, p: by.get(s), v: 0.74, x: true }));
+    /* each chord as long as its pad was held (nearest 16th, at least one; owner, 4 Dec), cut by the next chord; held through Stop = to the end */
+    notes = ss.map((s, i) => {
+      const nx = i < ss.length - 1 ? ss[i + 1] : span,
+        en = by.get(s).en,
+        l = en != null ? Math.max(1, Math.round(en) - s) : nx - s;
+      return { s, l: Math.max(1, Math.min(l, nx - s)), p: by.get(s).root, v: 0.74, x: true };
+    });
   } else {
     const ons = [...new Set(T.taps.map((x) => Math.min(span - 1, Math.round(x.st))))].sort((a, b) => a - b);
     T.ons = ons;
