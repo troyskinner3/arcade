@@ -4060,6 +4060,21 @@ select.nx-txt {
   -webkit-touch-callout: none;
   min-height: 64px;
 }
+.s2 .ti-k-chords .ti-pad {
+  font-size: 24px; /* four across: room for F♯dim */
+}
+/* Chord pads: the one chord from outside the key, very subtly different (owner, 4 Dec: not attention-grabbing) */
+.s2 .ti-pad.ti-out {
+  background: color-mix(in srgb, var(--s2-amber) 7%, var(--s2-raise));
+}
+.s2 .ti-pad.ti-out.v-glow {
+  background: var(--s2-raise);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--s2-amber) 30%, transparent);
+}
+.s2 .ti-pad.ti-out.v-text {
+  background: var(--s2-raise);
+  color: color-mix(in srgb, var(--s2-amber) 55%, var(--s2-ink));
+}
 .s2 .ti-pad.ti-one {
   flex: 1;
   border: 2px solid var(--s2-amber);

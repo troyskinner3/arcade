@@ -613,7 +613,7 @@ function enforceMono(tr) {
   return ns.length !== n0 || ns.map((x) => x.l).join() !== ln;
 }
 /* stacked scale steps from the root: triad = root, 3rd, 5th; 7th and 9th keep stacking; power = root, 5th, octave */
-function chordTones(root, type) {
+function chordTones(root, type, cq) {
   if (type === 'off') return [root];
   if (type === 'power') return [root, root + 7, root + 12];
   const degs = {
@@ -635,6 +635,10 @@ function chordTones(root, type) {
     sus2: [0, 2, 7],
     sus4: [0, 5, 7],
   }[type] || [0, 4, 7];
+  if (cq)
+    return plain.map(
+      (x) => root + (cq === 'm' && x === 4 ? 3 : x),
+    ); /* a chord from outside the key: major or minor as named (Chord pads) */
   const K = currentKey();
   if (K.none) return plain.map((x) => root + x);
   const sc = SCALES[PARENT[K.scale] || 'major'],
@@ -648,7 +652,7 @@ function chordTones(root, type) {
   });
 }
 const triad = (root) => chordTones(root, 'triad');
-const notePitches = (tr, nt) => chordTones(pitchOf(nt), chordType(tr));
+const notePitches = (tr, nt) => chordTones(pitchOf(nt), chordType(tr), nt.cq);
 /* Arpeggiator: each note's chord is played one tone at a time for as long as the note lasts */
 const ARP_DEF = { pat: 'up', rate: 1, oct: 1, gate: 0.6 };
 const arpOf = (tr) => Object.assign({}, ARP_DEF, tr.arp || {});

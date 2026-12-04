@@ -1152,15 +1152,41 @@ function padChords(K, T) {
   const sc = SCALES[PARENT[K.scale] || K.scale] || SCALES.major,
     out = [],
     zone = (CHORD_ZONE[T.inst] || 60) - 12 * T.oct + 12 * (T.po || 0);
-  for (let d = 0; d < 7 && out.length < 6; d++) {
-    const pc = (K.tonic + sc[d]) % 12;
-    let root = zone - 6 + ((((pc - (zone - 6)) % 12) + 12) % 12);
-    const ps = chordTones(root, 'triad'),
-      third = (((ps[1] - ps[0]) % 12) + 12) % 12,
-      fifth = (((ps[2] - ps[0]) % 12) + 12) % 12;
-    if (fifth === 6) continue; /* the diminished chord is left off */
-    out.push({ root, name: NOTE_NAMES[pc] + (third === 3 ? 'm' : '') });
+  const near = (pc) => zone - 6 + ((((pc - (zone - 6)) % 12) + 12) % 12),
+    qual = (ps) => [(((ps[1] - ps[0]) % 12) + 12) % 12, (((ps[2] - ps[0]) % 12) + 12) % 12];
+  for (let d = 0; d < 7; d++) {
+    const pc = (K.tonic + sc[d]) % 12,
+      root = near(pc),
+      [third, fifth] = qual(chordTones(root, 'triad'));
+    out.push({ root, pc, m: third === 3, name: NOTE_NAMES[pc] + (fifth === 6 ? 'dim' : third === 3 ? 'm' : '') });
+  } /* the key's seven chords (owner, 4 Dec: the diminished one too) */
+  /* and one common chord from outside the key (owner, 4 Dec), subtly marked: in a major key the major chord a whole step below the key
+     chord ("flat seven", B♭ in C), else the one a fourth up minor (iv) or the flat six; in a minor key the fifth as a major chord (E in
+     A minor), else the fourth major or the flat seven */
+  const tonicMinor = out[0].m,
+    cands = tonicMinor
+      ? [
+          [7, 'M'],
+          [5, 'M'],
+          [10, 'M'],
+        ]
+      : [
+          [10, 'M'],
+          [5, 'm'],
+          [8, 'M'],
+        ];
+  for (const [iv, cq] of cands) {
+    const pc = (K.tonic + iv) % 12;
+    if (out.some((c) => c.pc === pc && c.m === (cq === 'm'))) continue; /* already one of the key's chords */
+    out.push({ root: near(pc), pc, cq, out: true, name: NOTE_NAMES[pc] + (cq === 'm' ? 'm' : '') });
+    break;
   }
+  const cols = Math.ceil(out.length / 2);
+  out.forEach((c, i) => {
+    c.row = i < cols ? 2 : 1;
+    c.col = i < cols ? i + 1 : i - cols + 1;
+  }); /* like the note pads: 4 across, the first four on the bottom row */
+  out.cols = cols;
   return out;
 }
 /* Drum pads: one per drum in your kit, 8 at a time (owner, 29 Nov: two sets of 8, Drums and Percussion, so the pads stay big; a third
@@ -1176,15 +1202,16 @@ function tapDrumPads(set = 0) {
    octave (Note and Chord pads) or the next set (Drum pads); the strip shows where you are as dots */
 function tapPadsHTML(T) {
   const btn = (c, i) =>
-      `<button class="ti-pad" data-i="${i}"${c.col ? ` style="grid-column:${c.col}"` : ''} aria-label="${nxEsc(c.name)}${T.kind === 'chords' ? ' chord' : ''}">${nxEsc(c.name)}</button>`,
+      `<button class="ti-pad${c.out ? ' ti-out' : ''}" data-i="${i}"${c.col ? ` style="grid-column:${c.col}"` : ''} aria-label="${nxEsc(c.name)}${T.kind === 'chords' ? ' chord' : ''}">${nxEsc(c.name)}</button>`,
     all = T.pads.map((c, i) => [c, i]),
-    cols = T.kind === 'notes' ? T.pads.cols : 2,
+    rowed = T.pads.cols != null /* Note and Chord pads: two rows, low on the bottom */,
+    cols = rowed ? T.pads.cols : 2,
     rows = Math.ceil(T.pads.length / 2),
-    top = T.kind === 'notes' ? all.filter(([c]) => c.row === 1) : all.slice(0, 2 * Math.ceil(rows / 2)),
-    bot = T.kind === 'notes' ? all.filter(([c]) => c.row === 2) : all.slice(2 * Math.ceil(rows / 2)),
+    top = rowed ? all.filter(([c]) => c.row === 1) : all.slice(0, 2 * Math.ceil(rows / 2)),
+    bot = rowed ? all.filter(([c]) => c.row === 2) : all.slice(2 * Math.ceil(rows / 2)),
     half = (ps) =>
       ps.length
-        ? `<div class="ti-half" style="grid-template-columns:repeat(${cols},1fr);flex:${T.kind === 'notes' ? 1 : Math.ceil(ps.length / 2)}">${ps.map(([c, i]) => btn(c, i)).join('')}</div>`
+        ? `<div class="ti-half" style="grid-template-columns:repeat(${cols},1fr);flex:${rowed ? 1 : Math.ceil(ps.length / 2)}">${ps.map(([c, i]) => btn(c, i)).join('')}</div>`
         : '';
   return half(top) + padStripHTML(T) + half(bot);
 }
@@ -1558,7 +1585,15 @@ function padVoice(T, ps, v, dur, tone, from = null) {
   };
 }
 const padTone = (T) => (T.first.tone ?? 50) / 100;
-const padChord = (T, root) => notePitches(Object.assign({}, T.first, { inst: T.inst, sound: T.sound }), { p: root, s: 0, l: 8, v: 0.74 });
+const padChord = (T, root, cq) =>
+  notePitches(Object.assign({}, T.first, { inst: T.inst, sound: T.sound }), {
+    p: root,
+    s: 0,
+    l: 8,
+    v: 0.74,
+    x: true,
+    ...(cq ? { cq } : {}),
+  });
 function leadNote(T, p, dur, tone = padTone(T), from = null) {
   return padVoice(T, [p], 0.8, dur, tone, from);
 }
@@ -1775,7 +1810,7 @@ function dawPad(T, c, i, e) {
   else if (T.kind === 'chords')
     dawOn(
       'p' + i,
-      padChord(T, c.root).map((m) => m + 12 * T.oct),
+      padChord(T, c.root, c.cq).map((m) => m + 12 * T.oct),
       92,
       e,
     );
@@ -1935,7 +1970,7 @@ async function tapOpen(kind, laneId) {
   el.innerHTML = `<div class="s2-top s2-g"><button class="s2-ib" id="tiBack" aria-label="Back to the timeline"><svg class="nx-ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="s2-edt"><b>${nxEsc(s2Name(L))}</b><small>${TAP_NAMES[kind]} · ${kind === 'drums' ? S.bpm + ' BPM' : tapKeyName(T.K)} · from bar ${T.P + 1}</small></div>
     <button class="s2-ib" id="tiPlay" aria-label="Play the take" hidden></button><div class="ti-pick" id="tiPick"></div></div>
-    <div class="ti-sets s2-g" id="tiSets" role="group" aria-label="Pad set"></div><div class="ti-body">${kind === 'xy' ? '<div class="ti-xy" id="tiXY" role="application" aria-label="Play pad: across for notes, up for a brighter sound"><canvas></canvas></div>' : kind !== 'rhythm' ? `<div class="ti-pads">${tapPadsHTML(T)}</div>` : '<button class="ti-pad ti-one" id="tiOne" aria-label="Tap pad">Tap</button>'}</div>
+    <div class="ti-sets s2-g" id="tiSets" role="group" aria-label="Pad set"></div><div class="ti-body">${kind === 'xy' ? '<div class="ti-xy" id="tiXY" role="application" aria-label="Play pad: across for notes, up for a brighter sound"><canvas></canvas></div>' : kind !== 'rhythm' ? `<div class="ti-pads ti-k-${kind}">${tapPadsHTML(T)}</div>` : '<button class="ti-pad ti-one" id="tiOne" aria-label="Tap pad">Tap</button>'}</div>
     ${dawOk() && kind !== 'rhythm' ? dawRowHTML() : ''}<div class="s2-edh s2-g" id="tiHint"></div><div class="ti-bar s2-g" id="tiBar"></div>`;
   el.hidden = false;
   tapPadsWire(el);
@@ -2045,7 +2080,8 @@ function tapSound(c) {
     } catch (e) {}
     return;
   }
-  if (T.kind === 'chords') return padVoice(T, padChord(T, c.root), 0.74, 16, padTone(T)); /* held until the finger lifts, like note pads */
+  if (T.kind === 'chords')
+    return padVoice(T, padChord(T, c.root, c.cq), 0.74, 16, padTone(T)); /* held until the finger lifts, like note pads */
   const o = ctx.createOscillator(),
     g = ctx.createGain();
   o.frequency.value = 1800;
@@ -2080,6 +2116,7 @@ function tapHit(b, e) {
   const tap = {
     st: Math.max(0, (at - T.start) / stepDur()),
     root: c ? c.root : null,
+    cq: c ? c.cq : null,
     d: c ? c.id : null,
     v: c ? c.v : null,
     p: c ? c.p : null,
@@ -2280,7 +2317,7 @@ async function tapFinish() {
     const by = new Map();
     T.taps.forEach((x) => {
       const s = Math.min(span - 2, Math.round(x.st / 2) * 2);
-      by.set(s, { root: x.root, en: x.en });
+      by.set(s, { root: x.root, cq: x.cq, en: x.en });
     }); /* the nearest 8th; two taps there: the later one */
     const ss = [...by.keys()].sort((a, b) => a - b);
     /* each chord as long as its pad was held (nearest 16th, at least one; owner, 4 Dec), cut by the next chord; held through Stop = to the end */
@@ -2288,7 +2325,7 @@ async function tapFinish() {
       const nx = i < ss.length - 1 ? ss[i + 1] : span,
         en = by.get(s).en,
         l = en != null ? Math.max(1, Math.round(en) - s) : nx - s;
-      return { s, l: Math.max(1, Math.min(l, nx - s)), p: by.get(s).root, v: 0.74, x: true };
+      return { s, l: Math.max(1, Math.min(l, nx - s)), p: by.get(s).root, v: 0.74, x: true, ...(by.get(s).cq ? { cq: by.get(s).cq } : {}) };
     });
   } else {
     const ons = [...new Set(T.taps.map((x) => Math.min(span - 1, Math.round(x.st))))].sort((a, b) => a - b);
