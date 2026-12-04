@@ -1,5 +1,6 @@
 // Recording with pads (round 26-29): Record on an instrument track asks once how to record (Mic or the pads that fit it), remembers it,
 // 4 Dec: Chord pads are the key's 7 chords plus one from outside it (B♭ in C), top row first in the page (G Am Bdim B♭ over C Dm Em F).
+// 4 Dec (owner): Keys, Pad and Arp list Mic and Pads (Chords | Notes switch on the pad screen), so the ask is Mic|Pads.
 // and Record with in the track's sheet changes it; vocals never ask. The pad screen records into that track from the playhead's bar until
 // Stop (up to 16 bars): chords on the nearest 8th held until the next, drum hits on 16ths with Add more, note pads and the Play pad in the
 // track's range (a bass is low), (Tap a rhythm removed 29 Nov: a track set to it asks again). Keep adds one part to the track
@@ -57,8 +58,8 @@ const {chromium,devices}=require('playwright');
     out.model={onsets:onOk/40, inKey:keyOk/40, range:rangeOk/40, strongChord:+(strong/Math.max(1,strongN)).toFixed(2)};
     out.noTapItIn=(await s2AddSheet(false), await w(150), !/Tap it in|Drum pads/.test($('nxSheet').textContent)); nxClose();
     return out; });
-  const want={ask:'Mic|Chord pads|Note pads', voxWays:1, kitWays:'mic,drums', bassWays:'mic,notes,xy', remembered:'chords', padsOpen:true, padsC:'G Am Bdim B♭ C Dm Em F',
-    chordNotes:'0:8:A 8:8:F 16:20:C 36:12:G', reviewBtns:'Keep|Retake', notSavedYet:true, kept:true, undone:true, straight:true, stopped:true, recWith:'Chord pads', switched:'mic', voxRow:true,
+  const want={ask:'Mic|Pads', voxWays:1, kitWays:'mic,drums', bassWays:'mic,notes,xy', remembered:'chords', padsOpen:true, padsC:'G Am Bdim B♭ C Dm Em F',
+    chordNotes:'0:8:A 8:8:F 16:20:C 36:12:G', reviewBtns:'Keep|Retake', notSavedYet:true, kept:true, undone:true, straight:true, stopped:true, recWith:'Pads', switched:'mic', voxRow:true,
     drumPads:'Kick Snare Clap Hat Open hat Crash Rim Ride', drum1:'1:0k 4s 8k 12s', drumBtns:'Keep|Retake|Add more', drum2:'0k 2h 4s 6h 8k 12s', drumKept:true, rhythmGone:true,
     xy:'1:0:4:0:hi 4:4:2:lo', noTapItIn:true};
   for(const [k,v] of Object.entries(want)) if(r[k]!==v) errs.push(k+': '+JSON.stringify(r[k]));

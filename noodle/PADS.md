@@ -71,13 +71,21 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
   - **Drum pads: the main drums are always on the first set** (kick, snare, clap, hat, open hat, crash, rim, ride), even after changing
     the kit; the others follow (`padDrumSets`; test `kitpads_test`).
   - The ~0.5 s delay (owner points 2.1 to 2.3, 10, 11): `AUDIO.md`.
-- **Open (questions to the owner, 4 Dec):**
-  1. Mono instruments (Bass, some Leads): holding two pads makes the sound flip between the two notes live (the owner likes it), but
-     the part records them as two separate notes, so it plays back differently. Same with two fingers on the Play pad. Proposal: make
-     live match the part (the newest finger wins, the other note stops, as a mono synth does), and offer the flipping as its own effect
-     later (a "trill") that records as the notes it plays.
-  2. Keys, Pad and Arp open Note pads; Chord pads are under Record with → Chord pads. Proposal: a Notes / Chords switch on the pad
-     screen for those instruments.
+- **Owner's answers (4 Dec), built:**
+  1. **Lead and Bass: one note at a time** (owner: "sounds good"). Holding two Note pads made the sound flip between the two notes live
+     (two notes a step apart, low down), but the part kept them as two separate notes. Now a second pad stops the first, live and in
+     the part (the newest wins; lifting it doesn't go back to the older pad: press that again). Two pads at the same moment keep the
+     newer one. The Play pad: the newest finger plays, another finger is ignored until it lifts and lands again. Keys, Pad and Arp still
+     play two pads at once. A "trill" effect that records the flipping as notes may come later (ROADMAP idea). Code: `tapHit`,
+     `tapNoteList(…, mono)`, `xyMount` (`T.xy.pid`).
+  2. **Keys, Pad and Arp: a Chords | Notes switch on the pad screen** (owner: yes, "make sure the UI isn't getting too busy; defaults
+     should be chords"). "How do you want to record?" and Record with now list Mic and **Pads** (ⓘ "The key's chords as big pads. Switch
+     to its notes on the pad screen."); Pads opens on Chords. The switch (the same look as Drums / Percussion) sits under the
+     Instrument / Sound row, remembered for the track, locked during a take and while a take waits for Keep. The subtitle drops "Chord
+     pads" / "Note pads" (the switch says it). Picking Pads again keeps Notes if that was last. Usage: `take` / `<inst> pads chords|notes`.
+     Code: `padBoth`, `recChoices`, `recName`, `padSetWay`.
+  3. "Your kit*": `KIT.md`.
+  Test: `answers46_test`.
 - 4 Dec (owner): **Note pads hold like a MIDI keyboard.** "There seems to be a predefined note length. I'd prefer that the note length
   is based on the duration of the tap, like a standard MIDI controller." Before: each tap played a fixed short note (0.45 s) and in the
   part each note lasted until the next tap (at most 2 beats). Now (`padLift`, `tapNoteList` in `beats.js`): the live note sounds until

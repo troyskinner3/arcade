@@ -265,3 +265,4 @@ Draft copy is in `noodle-ios/APP_STORE_LISTING.md`.
 
 ## After launch (not blocking)
 Ideas in `noodle/IDEAS.md` (beat pads, strumming, face tracking and more).
+- [ ] Idea (owner liked the sound, 4 Dec): a "trill" effect on the pads that flips between two held notes and records it as the notes heard (`PADS.md`).

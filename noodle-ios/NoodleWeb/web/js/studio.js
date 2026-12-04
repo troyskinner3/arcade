@@ -926,6 +926,17 @@ function kitAddHTML() {
   const full = S.kit.slots.length >= MAX_SLOTS;
   return `<div class="s2-fld"><label for="kdAdd">Add a drum${s2Inf(full ? 'Your kit is full (' + MAX_SLOTS + ' drums). Remove one first.' : 'Each drum gets a row in the drum editor and a pad (8 to a set). ✦ needs Noodle Pro: try it here first.')}</label><select class="nx-txt" id="kdAdd"${full ? ' disabled' : ''}><option value="">Choose a drum</option>${can.map((d) => `<option value="${d}">${nxEsc(SOUNDS[d].label)}${PRO_DRUMS.has(d) && !isPro() ? ' ✦' : ''}</option>`).join('')}</select></div>`;
 }
+/* "Your kit*" in the Kit row once the kit differs from the kit it came from (the saved kit preset, or the standard 16 drums); saving it
+   as a preset (•••) gives it its own name and the * goes (owner, 4 Dec). Which drums and from which kit count, not what was taught. */
+function kitChanged(tr) {
+  const sig = (sl) =>
+    (sl || [])
+      .map((x) => x.sound + '/' + (x.kit || ''))
+      .sort()
+      .join(',');
+  const pre = tr && tr.kp && presetsAll().kit.find((y) => y.id === tr.kp);
+  return sig(S.kit.slots) !== sig(pre ? pre.slots : KIT16.map((d) => ({ sound: d })));
+}
 function kitAdd(d, part) {
   if (!SOUNDS[d] || S.kit.slots.length >= MAX_SLOTS || S.kit.slots.some((x) => x.sound === d)) return;
   if (PRO_DRUMS.has(d) && !isPro()) {
@@ -2254,6 +2265,7 @@ function s2TrackSheetDraw(L) {
       x = id && presetsAll()[k].find((y) => y.id === id);
     return x ? x.name : null;
   };
+  const kitName = () => (kitChanged(tr) ? 'Your kit*' : preName('kit') || tr.sound);
   const menu = [
     (pit && !CHORD_ZONE[tr.inst]) || tr.inst === 'vox' ? ['chords', 'Add chords to this melody'] : null,
     tr.inst === 'vox' ? ['save:vox', 'Save vocals as a preset'] : null,
@@ -2264,7 +2276,7 @@ function s2TrackSheetDraw(L) {
   nxSheet(`<div class="s2-hd"><input class="s2-tn" id="s2Tn" maxlength="32" value="${nxEsc(tr.name || '')}" placeholder="${nxEsc(s2Auto(L))}" aria-label="Track name (tap to rename)"><button class="s2-trash" data-a="del" aria-label="Delete track"><svg class="nx-ico" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><button class="s2-dots" data-a="menu" aria-label="More actions" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
     <div class="s2-menu" id="s2Menu" hidden>${menu.map(([a, l]) => `<button data-a="${a}" class="${a === 'del' ? 'danger' : ''}">${l}</button>`).join('')}</div>
     ${fam.length > 1 ? `<button class="s2-row" data-pick="inst"><span>Instrument</span><b>${dot(tr.inst)}${nxEsc(I.label)}</b><svg class="nx-ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>` : ''}
-    ${I.sounds && I.sounds.length ? `<button class="s2-row" data-pick="sound"><span>${tr.inst === 'kit' ? 'Kit' : tr.inst === 'vox' ? 'Style' : 'Sound'}</span><b>${nxEsc(((tr.inst === 'vox' || tr.inst === 'kit') && preName(tr.inst)) || tr.sound)}${proLocked(tr.sound) ? PRO_LOCK : ''}</b><svg class="nx-ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>` : ''}${recWays(tr.inst).length > 1 ? `<button class="s2-row" data-pick="rin"><span>Record with</span><b>${TAP_NAMES[recWays(tr.inst).includes(tr.rin) ? tr.rin : 'mic']}</b><svg class="nx-ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>` : ''}${tr._pvOrig && 'sound' in tr._pvOrig ? pvLine('Previewing ' + tr.sound) : ''}${tr.sound === 'Your voice' && S.yv && S.yv.of > 1 ? `<button class="nx-ghost" data-a="yvnext" style="width:100%;margin-top:10px">Try another moment · ${S.yv.rank + 1} of ${S.yv.of}</button>` : ''}
+    ${I.sounds && I.sounds.length ? `<button class="s2-row" data-pick="sound"><span>${tr.inst === 'kit' ? 'Kit' : tr.inst === 'vox' ? 'Style' : 'Sound'}</span><b>${nxEsc(tr.inst === 'kit' ? kitName() : (tr.inst === 'vox' && preName('vox')) || tr.sound)}${proLocked(tr.sound) ? PRO_LOCK : ''}</b><svg class="nx-ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>` : ''}${recWays(tr.inst).length > 1 ? `<button class="s2-row" data-pick="rin"><span>Record with</span><b>${recName(tr.inst, recWays(tr.inst).includes(tr.rin) ? tr.rin : 'mic')}</b><svg class="nx-ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>` : ''}${tr._pvOrig && 'sound' in tr._pvOrig ? pvLine('Previewing ' + tr.sound) : ''}${tr.sound === 'Your voice' && S.yv && S.yv.of > 1 ? `<button class="nx-ghost" data-a="yvnext" style="width:100%;margin-top:10px">Try another moment · ${S.yv.rank + 1} of ${S.yv.of}</button>` : ''}
     ${
       tr.inst === 'vox'
         ? (() => {
@@ -2334,7 +2346,7 @@ function s2TrackSheetDraw(L) {
               const n = S.kit.slots.filter((sl) => sl.kit).length;
               return n ? n + (n > 1 ? ' drums' : ' drum') + ' from other kits' : 'All from ' + tr.sound;
             })(),
-            s2Inf('Take each drum from any kit. Save the result as a preset under •••.'),
+            s2Inf('Take each drum from any kit. Once changed, the Kit shows “Your kit*” until you save it as a preset under •••.'),
             `${S.kit.slots
               .map(
                 (sl) =>
@@ -2735,8 +2747,8 @@ function s2PickSheet(L, kind) {
     `<button class="pk-row" ${attr} aria-pressed="${on}"><span>${label}</span>${extra}${on ? tick : ''}</button>`;
   let body = '';
   if (kind === 'rin') {
-    body = `<div class="pk-list">${recWays(tr.inst)
-      .map((w) => row(`data-rin="${w}"`, TAP_NAMES[w], w === (tr.rin || 'mic')))
+    body = `<div class="pk-list">${recChoices(tr.inst)
+      .map((w) => row(`data-rin="${w}"`, recName(tr.inst, w), recOn(tr.inst, w, tr.rin || 'mic')))
       .join('')}</div>`;
   } else if (kind === 'chord') {
     body = `<div class="pk-list">${Object.entries(CHORD_TYPES)
@@ -2792,7 +2804,7 @@ function s2PickSheet(L, kind) {
     if ((b = e.target.closest('[data-rin]'))) {
       flushSave();
       all().forEach((t) => {
-        t.rin = b.dataset.rin;
+        t.rin = recPick(t.inst, b.dataset.rin, t.rin);
       });
       save();
       again();

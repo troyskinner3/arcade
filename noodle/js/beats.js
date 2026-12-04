@@ -1137,11 +1137,20 @@ const REC_WAYS = {
   bass: ['mic', 'notes', 'xy'],
 }; /* Tap a rhythm removed (owner, 29 Nov: no good use; a different way to come later); a track set to it asks again */
 const recWays = (inst) => REC_WAYS[inst] || ['mic'];
+/* Keys, Pad and Arp: one "Pads" choice in the lists, opening on Chords; a Chords | Notes switch on the pad screen flips between them
+   (owner, 4 Dec: "make sure the UI isn't getting too busy; defaults should be chords"). tr.rin still says which, remembered per track. */
+const padBoth = (inst) => recWays(inst).includes('chords') && recWays(inst).includes('notes');
+const recChoices = (inst) => recWays(inst).filter((w) => !(w === 'notes' && padBoth(inst)));
+const recName = (inst, w) => (padBoth(inst) && (w === 'chords' || w === 'notes') ? 'Pads' : TAP_NAMES[w]);
+const recOn = (inst, w, cur) => w === cur || (padBoth(inst) && w === 'chords' && cur === 'notes');
+const recPick = (inst, w, cur) =>
+  padBoth(inst) && w === 'chords' && cur === 'notes' ? 'notes' : w; /* Pads again keeps Notes if that was last */
 const TAP_NAMES = { mic: 'Mic', drums: 'Drum pads', chords: 'Chord pads', notes: 'Note pads', rhythm: 'Tap a rhythm', xy: 'Play pad' };
 const TAP_INFO = {
   mic: 'Hum, sing, whistle or beatbox.',
   drums: 'A big pad for each drum in your kit.',
   chords: 'The key’s chords as big pads.',
+  pads: 'The key’s chords as big pads. Switch to its notes on the pad screen.',
   notes: 'A pad for each note in the key.',
   rhythm: 'Tap any rhythm. Noodle picks the notes, in the key.',
   xy: 'Slide across for notes, up for a brighter sound.',
@@ -1447,7 +1456,27 @@ function tapPickHTML(T) {
     `<div class="ti-arr"><button class="nx-ghost" data-snd="-1" aria-label="Previous sound"${off(live)}>‹</button><button class="nx-ghost" data-snd="1" aria-label="Next sound"${off(live)}>›</button></div></div>`
   );
 }
+/* the Chords | Notes switch: remembered for the track (Record with), the pads open again the other way */
+function padSetWay(T, way) {
+  if (T.state !== 'ready' || !padBoth(T.inst)) return;
+  flushSave();
+  T.L.tracks.forEach((t) => {
+    t.rin = way;
+  });
+  save();
+  track('take', `${T.inst} pads ${way}`, 1);
+  tapOpen(way, T.L.id);
+}
 function tapSetsHTML(T) {
+  if ((T.kind === 'chords' || T.kind === 'notes') && padBoth(T.inst)) {
+    const off = T.state !== 'ready' ? ' disabled' : ''; /* not during a take or with one waiting for Keep */
+    return ['chords', 'notes']
+      .map(
+        (w) =>
+          `<button class="nx-ghost ti-set" data-way="${w}" aria-pressed="${w === T.kind}"${off}>${w === 'chords' ? 'Chords' : 'Notes'}</button>`,
+      )
+      .join('');
+  }
   if (T.kind !== 'drums' || padSetCount() < 2) return '';
   const live = T.state === 'count' || T.state === 'take';
   return PAD_SETS.slice(0, padSetCount())
@@ -1704,12 +1733,14 @@ const padChord = (T, root, cq) =>
 function leadNote(T, p, dur, tone = padTone(T), from = null) {
   return padVoice(T, [p], 0.8, dur, tone, from);
 }
-/* taps into notes: the nearest 16th, each as long as its pad was held (owner, 4 Dec); two pads at once make a chord */
-function tapNoteList(taps, span) {
+/* taps into notes: the nearest 16th, each as long as its pad was held (owner, 4 Dec); two pads at once make a chord, except on Lead and
+   Bass (mono): one note at a time, the newest wins, as heard live */
+function tapNoteList(taps, span, mono = false) {
   const by = new Map();
   taps.forEach((x) => {
     const s = Math.min(span - 1, Math.round(x.st));
-    by.set(s + ':' + x.p, { s, p: x.p, en: x.en });
+    if (mono) by.delete(s);
+    by.set(mono ? s : s + ':' + x.p, { s, p: x.p, en: x.en });
   });
   const ns = [...by.values()].sort((a, b) => a.s - b.s || a.p - b.p),
     starts = [...new Set(ns.map((n) => n.s))];
@@ -1719,7 +1750,7 @@ function tapNoteList(taps, span) {
         n.en != null
           ? Math.max(1, Math.min(span, Math.round(n.en)) - n.s) /* as long as the pad was held, to the nearest 16th (at least one) */
           : Math.max(1, (nx ?? span) - n.s); /* still held when the take ended: to the end */
-    return { s: n.s, l: Math.min(l, span - n.s), p: n.p, v: n.s % 4 === 0 ? 0.85 : 0.75, x: true };
+    return { s: n.s, l: Math.min(l, span - n.s, mono && nx != null ? nx - n.s : span), p: n.p, v: n.s % 4 === 0 ? 0.85 : 0.75, x: true };
   });
 }
 /* Play pad: across = the key's notes over two octaves (snapped), up = brighter. While a finger is down the note sounds; in a take, each note
@@ -1815,14 +1846,16 @@ function xyMount(T) {
       box.setPointerCapture(e.pointerId);
     } catch (_) {}
     T.xy.down = true;
+    T.xy.pid =
+      e.pointerId; /* the newest finger plays; another finger already down is ignored until it lifts and lands again (owner, 4 Dec) */
     play(at(e), e, true);
   });
   box.addEventListener('pointermove', (e) => {
-    if (!T.xy.down) return;
+    if (!T.xy.down || e.pointerId !== T.xy.pid) return;
     play(at(e), e);
   });
   const up = (e) => {
-    if (!T.xy.down) return;
+    if (!T.xy.down || e.pointerId !== T.xy.pid) return;
     T.xy.down = false;
     xyOff(T, e);
     draw();
@@ -2083,7 +2116,7 @@ async function tapOpen(kind, laneId) {
     $('s2Ed').insertAdjacentElement('afterend', el);
   }
   el.innerHTML = `<div class="s2-top s2-g"><button class="s2-ib" id="tiBack" aria-label="Back to the timeline"><svg class="nx-ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="s2-edt"><b>${nxEsc(s2Name(L))}</b><small>${TAP_NAMES[kind]} · ${kind === 'drums' ? S.bpm + ' BPM' : tapKeyName(T.K)} · from bar ${T.P + 1}</small></div>
+    <div class="s2-edt"><b>${nxEsc(s2Name(L))}</b><small>${(kind === 'chords' || kind === 'notes') && padBoth(first.inst) ? '' : TAP_NAMES[kind] + ' · '}${kind === 'drums' ? S.bpm + ' BPM' : tapKeyName(T.K)} · from bar ${T.P + 1}</small></div>
     <button class="s2-ib" id="tiPlay" aria-label="Play the take" hidden></button></div>
     <div class="ti-pick s2-g" id="tiPick"></div>
     <div class="ti-sets s2-g" id="tiSets" role="group" aria-label="Pad set"></div><div class="ti-body">${kind === 'xy' ? '<div class="ti-xy" id="tiXY" role="application" aria-label="Play pad: across for notes, up for a brighter sound"><canvas></canvas></div>' : kind !== 'rhythm' ? `<div class="ti-pads ti-k-${kind}">${tapPadsHTML(T)}</div>` : '<button class="ti-pad ti-one" id="tiOne" aria-label="Tap pad">Tap</button>'}</div>
@@ -2102,6 +2135,8 @@ async function tapOpen(kind, laneId) {
     padSetSound(T, xs[((((i < 0 ? 0 : i) + +b.dataset.snd) % xs.length) + xs.length) % xs.length]);
   };
   $('tiSets').onclick = (e) => {
+    const w = e.target.closest('[data-way]');
+    if (w && !w.disabled && w.dataset.way !== T.kind) return padSetWay(T, w.dataset.way);
     const b = e.target.closest('[data-set]');
     if (b && !b.disabled) padSetSet(T, +b.dataset.set);
   };
@@ -2226,7 +2261,10 @@ function tapHit(b, e) {
   b.classList.add('hit');
   const c = T.kind === 'rhythm' ? null : T.pads[+b.dataset.i];
   padLift(+b.dataset.i, e); /* a pad pressed again without a lift seen: end the last press first */
-  if (T.kind === 'chords' && T.held) [...T.held.keys()].forEach((k) => padLift(k, e)); /* one chord at a time (owner, 4 Dec) */
+  if ((T.kind === 'chords' || (T.kind === 'notes' && TAP_MONO.has(T.inst))) && T.held)
+    [...T.held.keys()].forEach((k) =>
+      padLift(k, e),
+    ); /* one chord at a time; Lead and Bass one note at a time, the newest pad wins (owner, 4 Dec) */
   const rel = !dawQuiet() ? tapSound(c) : null;
   if (T.kind === 'notes' || T.kind === 'chords')
     (T.held || (T.held = new Map())).set(+b.dataset.i, { rel: typeof rel === 'function' ? rel : null, tap: null });
@@ -2393,7 +2431,7 @@ async function tapFinish() {
   let notes;
   T.taps = T.taps.filter((x) => x.st < span);
   if (T.kind === 'notes' || T.kind === 'xy') {
-    const nw = T.kind === 'xy' ? xyNotes(T, span) : tapNoteList(T.taps, span);
+    const nw = T.kind === 'xy' ? xyNotes(T, span) : tapNoteList(T.taps, span, TAP_MONO.has(T.inst));
     if (T.more && T.tr) {
       T.more = false;
       if (!nw.length) {
@@ -2666,7 +2704,12 @@ function recWaySheet(L, then) {
   const ws = recWays(L.tracks[0].inst),
     cur = L.tracks[0].rin;
   nxSheet(
-    `<h2>How do you want to record?</h2><div class="sh-list">${ws.map((w) => `<div class="sh-row"><button class="nx-act sh-a" data-rin="${w}" aria-pressed="${w === cur}"><span>${TAP_NAMES[w]}</span>${w === cur ? '<svg class="nx-ico pk-ok" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>' : ''}</button>${s2Inf(TAP_INFO[w])}</div>`).join('')}</div>`,
+    `<h2>How do you want to record?</h2><div class="sh-list">${recChoices(L.tracks[0].inst)
+      .map((w) => {
+        const on = recOn(L.tracks[0].inst, w, cur);
+        return `<div class="sh-row"><button class="nx-act sh-a" data-rin="${w}" aria-pressed="${on}"><span>${recName(L.tracks[0].inst, w)}</span>${on ? '<svg class="nx-ico pk-ok" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>' : ''}</button>${s2Inf(TAP_INFO[recName(L.tracks[0].inst, w) === 'Pads' ? 'pads' : w])}</div>`;
+      })
+      .join('')}</div>`,
   );
   $('nxSheet').onclick = (e) => {
     const ib = e.target.closest('[data-info]');
@@ -2679,7 +2722,7 @@ function recWaySheet(L, then) {
     if (!b) return;
     flushSave();
     L.tracks.forEach((t) => {
-      t.rin = b.dataset.rin;
+      t.rin = recPick(t.inst, b.dataset.rin, t.rin);
     });
     save();
     nxClose();
