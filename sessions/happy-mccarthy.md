@@ -36,3 +36,4 @@ Nothing.
 
 ## Questions for the owner
 1. Chord pads too: a chord as long as it is held (today it lasts until the next chord)?
+2. Note pads octave swipe: questions in the chat, 4 Dec (`PADS.md`).

@@ -64,3 +64,12 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
   the finger lifts (or slides off the pad), ringing out by the sound's own release; in a take each note is as long as its pad was held,
   to the nearest 16th (at least one); a pad still held when the take stops lasts to the end. Test: `holdnote_test`.
   Open: should Chord pads work the same way (today a chord lasts until the next chord)? Asked the owner.
+- 4 Dec (owner): **Swipe the note pads left / right for another octave** ("the pads would move off screen and a new pad would come in
+  with the same exact note placement, but each transposed up an octave"; "if that swipe will cause issues with the tap and hold
+  mechanics then we can find a different way"). Not built yet; proposal sent to the owner:
+  - A swipe and a tap both start with a finger on a pad, and the note must sound the moment it lands (waiting to see whether it's a
+    swipe would make every note late). So a swipe is recognised from a quick sideways move (about a third of a pad within a quarter of
+    a second); its note is cut at once and left out of the take. The cost: a very short blip of that note as the swipe starts.
+  - A slow slide stays a held note (as today). Other fingers' held notes keep sounding; new presses use the new octave.
+  - Open questions (numbered in the chat): the blip OK; range; how the octave is shown; during takes; remembered per track or not;
+    Chord pads and Drum pads (swipe = the Drums / Percussion switch) too.
