@@ -9,7 +9,7 @@ Updated: 2026-12-05 · Last merge: this round (pad improvements, 4 Dec)
 Owner's 5 Dec feedback: waiting for answers on Finish song variety, drum pad timing and fills.
 
 ## Done recently
-- Finish song overlap bug fixed (short parts on a row); Lead plays several notes at once on the pads (owner, 5 Dec). Not merged yet.
+- Finish song overlap bug fixed (short parts on a row); Lead and Arp play several notes at once on the pads, Bass, Keys and Pad one at a time (owner, 5 Dec). Not merged yet.
 - Record works with a track's menu open and records that track (owner, 5 Dec; `noodle/STUDIO.md`). Not merged yet: owner still sending feedback.
 - Finish song turns one short loop into a verse that builds into a fuller chorus (owner's answers, 4 Dec; `FINISH_SONG.md`).
 - A held pad's highlight no longer shows on the next octave's page (owner's video, 4 Dec).

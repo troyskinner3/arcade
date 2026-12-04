@@ -2549,7 +2549,7 @@ function tapHit(b, e) {
   if ((T.kind === 'chords' || (T.kind === 'notes' && PAD_MONO.has(T.inst))) && T.held)
     T.held.forEach((h, j) => {
       if (h.ducked) return;
-      h.ducked = true; /* one chord at a time; Bass one note at a time, the newest pad wins (owner, 4 Dec; Lead plays several again, 5 Dec): the older one goes
+      h.ducked = true; /* one chord at a time; Bass, Keys and Pad one note (chord) at a time, the newest pad wins (owner, 4-5 Dec; Lead and Arp play several): the older one goes
         quiet (its recorded note ends) while its finger is still down; if the new finger turns out to be a swipe, it comes back (padUnhit) */
       if (h.rel && h.rel.duck) h.rel.duck(true);
       else if (h.rel) {

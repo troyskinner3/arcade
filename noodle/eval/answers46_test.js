@@ -1,4 +1,4 @@
-// Owner's answers, 4 Dec: (1) Lead and Bass play one note at a time on Note pads: a second pad stops the first, live and in the part
+// Owner's answers, 4 Dec (changed 5 Dec: Bass, Keys and Pad one at a time; Lead and Arp several at once): (1) Lead and Bass play one note at a time on Note pads: a second pad stops the first, live and in the part
 // (no more flipping between two notes live that the part didn't keep); on the Play pad the newest finger plays and another finger is
 // ignored. (2) Keys, Pad and Arp: "How do you want to record?" lists Mic and Pads (opening on Chords); a Chords | Notes switch on the pad
 // screen flips between them, remembered for the track, locked during a take. (3) The Kit row says "Your kit*" once the kit is changed,
@@ -19,7 +19,9 @@ const {chromium,devices}=require('playwright');
     tapClose();
     // keys note pads still make chords from two pads
     const keys=mkTrack('keys',{id:S.nextId++}); S.tracks.push(keys); renderTracks();
-    await tapOpen('notes',s2LaneId(keys)); await w(300); T=tapIn; ev(pad(0),'pointerdown',1); await w(50); ev(pad(2),'pointerdown',2); await w(50); o.keysHeld=T.held.size; ev(pad(0),'pointerup',1); ev(pad(2),'pointerup',2); tapClose();
+    await tapOpen('notes',s2LaneId(keys)); await w(300); T=tapIn; ev(pad(0),'pointerdown',1); await w(50); ev(pad(2),'pointerdown',2); await w(50); o.keysHeld=[...T.held.values()].filter(h=>!h.ducked).length; ev(pad(0),'pointerup',1); ev(pad(2),'pointerup',2); tapClose();
+    // owner, 5 Dec: Keys and Pad one chord at a time (above); Lead and Arp play several notes at once
+    o.polyHeld={}; for(const inst of ['lead','arp','pad']){ const t=mkTrack(inst,{id:S.nextId++}); S.tracks.push(t); renderTracks(); await tapOpen('notes',s2LaneId(t)); await w(300); T=tapIn; if(T.kind!=='notes'){ padSetWay&&padSetWay(T,'notes'); await w(200); T=tapIn; } ev(pad(0),'pointerdown',1); await w(50); ev(pad(2),'pointerdown',2); await w(50); o.polyHeld[inst]=T.kind+':'+[...T.held.values()].filter(h=>!h.ducked).length; ev(pad(0),'pointerup',1); ev(pad(2),'pointerup',2); tapClose(); }
     // Play pad: the newest finger plays
     const lead=mkTrack('lead',{id:S.nextId++}); S.tracks.push(lead); renderTracks();
     await tapOpen('xy',s2LaneId(lead)); await w(300); T=tapIn; const box=$('tiXY');
@@ -46,7 +48,7 @@ const {chromium,devices}=require('playwright');
     return o; });
   const want=(c,m)=>{ if(!c) errs.push(m); };
   want(r.monoHeld===1,'bass held two notes'); want(r.monoList==='0+2:40 2+6:43 8+4:47','mono list '+r.monoList); want(r.polyList===2,'poly chord lost');
-  want(r.keysHeld===2,'keys should still hold two'); want(r.xyNewest&&r.xyStill&&r.xyOff,'play pad fingers '+JSON.stringify([r.xyNewest,r.xyStill,r.xyOff]));
+  want(r.keysHeld===1,'keys: one chord at a time'); want(r.polyHeld.lead==='notes:2'&&r.polyHeld.arp==='notes:2'&&r.polyHeld.pad==='notes:1','lead/arp several, pad one: '+JSON.stringify(r.polyHeld)); want(r.xyNewest&&r.xyStill&&r.xyOff,'play pad fingers '+JSON.stringify([r.xyNewest,r.xyStill,r.xyOff]));
   want(r.ask==='Mic|Pads','ask: '+r.ask); want(r.rinAfterPads==='chords','Pads opens chords'); want(r.ways==='Chords*|Notes','ways '+r.ways);
   want(r.switched&&r.notesWays==='Chords|Notes*','switch '+r.notesWays); want(r.lockedLive,'switch not locked in a take'); want(r.padsKeepsNotes&&r.rinKept==='notes','Pads again should keep Notes');
   want(!r.bassSwitch,'bass shows a switch');

@@ -264,8 +264,9 @@ async function readerSplit(an, x, sr) {
 /* Both readings of a take's taps are kept while the take is open, so the test switch's editor button can flip one take between them:
    an.notes is the one in use, an.altNotes the other, an.tapNew which rules an.notes follows. */
 const TAP_MONO = new Set(['lead', 'bass']);
-/* note pads: only Bass plays one note at a time (owner, 5 Dec: Lead keeps its chords on the pads; earlier, 4 Dec, both were one at a time) */
-const PAD_MONO = new Set(['bass']);
+/* note pads, one at a time (the newest pad wins): Bass, and Keys and Pad, whose note pads sound a whole chord (owner, 5 Dec: never two
+   chords at once). Lead and Arp play several notes at once (owner, 5 Dec; Arp to be tried). Earlier (4 Dec) Lead was one at a time too. */
+const PAD_MONO = new Set(['bass', 'keys', 'pad']);
 const tapNotesOn = () => {
   if (!window.NOODLE_DEV) return false;
   try {

@@ -72,7 +72,7 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
     the kit; the others follow (`padDrumSets`; test `kitpads_test`).
   - The ~0.5 s delay (owner points 2.1 to 2.3, 10, 11): `AUDIO.md`.
 - **Owner's answers (4 Dec), built:**
-  1. **Lead and Bass: one note at a time** (owner: "sounds good"; changed 5 Dec: only Bass, Lead plays several at once again). Holding two Note pads made the sound flip between the two notes live
+  1. **Lead and Bass: one note at a time** (owner: "sounds good"; changed 5 Dec: Bass, Keys and Pad one at a time; Lead and Arp several at once). Holding two Note pads made the sound flip between the two notes live
      (two notes a step apart, low down), but the part kept them as two separate notes. Now a second pad stops the first, live and in
      the part (the newest wins; lifting it doesn't go back to the older pad: press that again). Two pads at the same moment keep the
      newer one. The Play pad: the newest finger plays, another finger is ignored until it lifts and lands again. Keys, Pad and Arp still
@@ -172,8 +172,11 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
   back while still holding, and shows on the peeking page while it slides in. Only a new tap that starts a sound lights a pad.
   Test `pads47_test` (check 5).
 - 5 Dec (owner, new build): **Lead should play several notes at once on the Note pads** ("hold a note with one finger then play more
-  notes with my other fingers and have them all make sounds"), just not Bass. Pads now use `PAD_MONO` (Bass only) for "newest pad wins";
-  Lead, Keys, Pad and Arp note pads all play every held note. `TAP_MONO` (Lead and Bass) still decides how a sung take is read and joined
+  notes with my other fingers and have them all make sounds"), just not Bass. Pads now use `PAD_MONO` for "newest pad wins".
+  Correction the same day (owner: "we explicitly agreed we do NOT want multiple chords playing simultaneously"; "polyphony" was the
+  wrong word): Keys and Pad note pads sound a whole chord, so they work like Bass, a new pad ends the one before. `PAD_MONO` = Bass,
+  Keys, Pad. Lead and Arp play several at once (Arp for the owner to try; may change). `answers46_test` checks Keys and Pad hold one,
+  Lead and Arp two. `TAP_MONO` (Lead and Bass) still decides how a sung take is read and joined
   notes; unchanged. Tests `answers46_test`, `swipe_test`, `pads47_test`, `holdnote_test`, `tapin_test` pass.
 - 5 Dec (owner): **drum pad hits land one step early** "if I'm even slightly off". How it works now: a drum pad hit goes to the
   **nearest 16th** (whatever Snap says), so up to half a 16th early or late is forgiven (at 116 BPM, about 65 ms). The time of a hit is

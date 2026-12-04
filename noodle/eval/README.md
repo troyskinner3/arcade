@@ -1326,3 +1326,5 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
   a 4-bar lead: 8 drum parts of 1 bar, no overlaps) and a loop followed by another part (6 parts, no overlaps). `finish_test` passes.
 - Note pads: Lead plays several notes at once again; Bass stays one at a time (`PAD_MONO`). Pad tests pass.
 - Asked (not built): Finish song variety (`FINISH_SONG.md`), drum pad timing (`PADS.md`), fills placed in the drum editor (`STUDIO.md`).
+- Correction (owner, 5 Dec): Keys and Pad note pads one chord at a time, like Bass; Lead and Arp several at once. `answers46_test`
+  checks Keys 1, Pad 1, Lead 2, Arp 2 (it used to expect Keys to hold two). Pad tests and `daw_test` pass.
