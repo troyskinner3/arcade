@@ -9,7 +9,7 @@ Updated: 2026-12-05 · Last merge: this round (pad improvements, 4 Dec)
 Nothing; waiting for the owner's next feedback.
 
 ## Done recently
-- Record works with a track's menu open (owner, 5 Dec; `noodle/STUDIO.md`). Not merged yet: owner still sending feedback.
+- Record works with a track's menu open and records that track (owner, 5 Dec; `noodle/STUDIO.md`). Not merged yet: owner still sending feedback.
 - Finish song turns one short loop into a verse that builds into a fuller chorus (owner's answers, 4 Dec; `FINISH_SONG.md`).
 - A held pad's highlight no longer shows on the next octave's page (owner's video, 4 Dec).
 - Bluetooth playback error fixed (reverb at the wrong sound rate after fresh audio); beatbox "k-shhh" reads as crash (owner's take), 4 Dec.
@@ -50,4 +50,4 @@ Nothing.
 3. After the TestFlight build works: make the arcade repo private (`noodle/ADMIN.md` C3).
 
 ## Questions for the owner
-1 in `noodle/STUDIO.md` (Record with a track's menu open: armed track or that track?).
+None open.

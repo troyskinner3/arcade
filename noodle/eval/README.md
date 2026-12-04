@@ -1318,3 +1318,4 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
 - `STUDIO.md` (new): Record was dimmed and ignored under an open sheet; now it closes the sheet and records, like Play keeps working.
 - `round2_test`: the record button is live under the sheet; arm the track, open its menu, tap Record: the menu closes and recording
   starts (here the Mic or Pads question). The test now fails on this (it only printed before).
+- Owner's answer: the track whose menu is open records. `round2_test` arms a Bass, opens the Lead's menu, taps Record: Lead is armed.

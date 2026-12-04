@@ -26,8 +26,8 @@ const {chromium,devices}=require('playwright');
   await p.tap('#nxSheet [data-x]').catch(()=>{}); const snd=await p.evaluate(()=>{ const b=[...document.querySelectorAll('#s2Snd button')].find(x=>x.getAttribute('aria-pressed')!=='true'); if(b) b.click(); return b?b.dataset.x:null; }); await p.waitForTimeout(700);
   out.playUnderSheet={...geo, ...pl, soundChangedTo:snd, stillPlaying:await p.evaluate(()=>playing), sound:await p.evaluate(()=>S.tracks[0].sound)}; await p.screenshot({path:'results/sheet_play.png'});
   await p.tap('#s2Play'); await p.waitForTimeout(200); out.playUnderSheet.paused=await p.evaluate(()=>!playing); await p.tap('#nxX'); out.playUnderSheet.recBack=await p.evaluate(()=>getComputedStyle($('s2RecB')).pointerEvents!=='none');
-  // Record with a track's menu open (owner, 5 Dec): the menu closes and recording starts (or asks Mic or Pads first)
-  await p.evaluate(()=>{ s2.armId=s2LaneId(S.tracks[0]); s2Render(); }); await p.tap('.s2-nm'); await p.waitForTimeout(250); await p.tap('#s2RecB'); await p.waitForTimeout(400);
-  out.recUnderSheet=await p.evaluate(()=>({trackMenuGone:!document.querySelector('#nxSheet #s2Snd')||$('nxScrim').hidden, started:!!recState||!!document.querySelector('#nxSheet [data-rin]')||!!($('tapIn')&&!$('tapIn').hidden)}));
-  if(!(out.playUnderSheet.recLive&&out.recUnderSheet.trackMenuGone&&out.recUnderSheet.started)) errs.push('record under sheet: '+JSON.stringify({p:out.playUnderSheet,r:out.recUnderSheet}));
+  // Record with a track's menu open (owner, 5 Dec): the menu closes and that track records (armed instead of the Bass), or asks Mic or Pads first
+  await p.evaluate(()=>{ const o=mkTrack('bass',{id:S.nextId++,off:0,len:2,rep:false,lenSet:true,notes:[{s:0,l:4,p:40,v:.8}]}); S.tracks.push(o); save(); renderTracks(); s2.armId=s2LaneId(o); s2Render(); }); await p.tap('.s2-nm'); await p.waitForTimeout(250); await p.tap('#s2RecB'); await p.waitForTimeout(400);
+  out.recUnderSheet=await p.evaluate(()=>({armedOpen:String(s2.armId)===String(s2LaneId(S.tracks[0])), trackMenuGone:!document.querySelector('#nxSheet #s2Snd')||$('nxScrim').hidden, started:!!recState||!!document.querySelector('#nxSheet [data-rin]')||!!($('tapIn')&&!$('tapIn').hidden)}));
+  if(!(out.playUnderSheet.recLive&&out.recUnderSheet.trackMenuGone&&out.recUnderSheet.started&&out.recUnderSheet.armedOpen)) errs.push('record under sheet: '+JSON.stringify({p:out.playUnderSheet,r:out.recUnderSheet}));
   console.log(JSON.stringify(out,null,1),errs); await b.close(); })();
