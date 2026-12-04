@@ -99,3 +99,10 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
   - The octave is kept with the track (`po` on the lane's parts) and comes back next time (reset if out of range for the key).
   - Drum pads: the strip switches Drums / Percussion (More), not during a take, like the buttons above.
   - Usage: the `take` event, labels `notes pad octave +1`, `chords pad octave -1`, `drums pad swipe`. Test: `swipe_test`.
+- 4 Dec (owner): **why only 6 chords?** When Chord pads were built the key's diminished chord (B dim in C major, also in A minor) was
+  left off (`padChords`: tense on its own, rare in pop, kept the pads big); never written down before. Options discussed: keep 6; all
+  7; 2 borrowed chords (8 pads); 7 + borrowed. Owner's idea: the 7 plus the key chord an octave up (like the note pads), or a blend:
+  the 7 plus one common chord from outside the key in place of that octave, very subtly marked. Proposed (sent to the owner): the
+  blend: 7 + one borrowed chord. In a major key the chord a step below the key chord (B♭ in C: "flat seven", the most used borrowed
+  chord in pop and rock); in a minor key the major chord on the fifth (E in A minor: pulls strongly back home). Marked by a dashed
+  outline instead of a solid one. Not built: waiting on the owner's answers.
