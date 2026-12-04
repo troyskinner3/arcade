@@ -86,4 +86,4 @@ app). Agreed:
   itspersnickety.dev (Persnickety Studios page, `studio/` in `Persnickety-Games/fantasy-lab`).
 - 4 Dec, owner: **remove Noodle from itspersnickety.dev.** Done (Persnickety-Games/fantasy-lab#3): the Early access card, footer link,
   structured data, llms.txt and its icon. Noodle can go back on once it launches, linking to tuttii.app/noodle.
-- Open: **Owner:** is it OK for Two Thumbs Up Classic to go away with the GitHub site?
+- 4 Dec, owner: Two Thumbs Up Classic can go away with the GitHub site (no move needed).
