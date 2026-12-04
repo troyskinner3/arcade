@@ -24,8 +24,8 @@ Offer codes: reference name "Invite reward - Noodle Pro", one-time use codes.
 - Promotional text (170): Hum a melody and Noodle writes the chords. Try every Pro sound and effect on your own song before you buy. Free, no account, no ads. [132]
 - Category: Music (primary), Entertainment (secondary)
 - Copyright: © 2026 Tuttii Inc.
-- Privacy Policy URL: https://troyskinner3.github.io/arcade/noodle/privacy/
-- Support URL: https://troyskinner3.github.io/arcade/noodle/support/ (contact: info+noodle@tuttii.io)
+- Privacy Policy URL: https://noodle.tuttii.app/privacy/
+- Support URL: https://noodle.tuttii.app/support/ (contact: info+noodle@tuttii.io)
 - Age rating: User-Generated Content = Yes (song links); Unrestricted Web Access = No. Expect 12+/13+.
 
 ### Description (4000)

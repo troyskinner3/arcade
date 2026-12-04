@@ -1744,8 +1744,8 @@ async function nxMenu(id) {
   };
 }
 /* ---- Sharing takes and email news (both optional), in More and in the first-launch screens ---- */
-const NX_PRIV = 'https://troyskinner3.github.io/arcade/noodle/privacy/';
-const NX_TERMS = 'https://troyskinner3.github.io/arcade/noodle/terms/';
+const NX_PRIV = 'https://noodle.tuttii.app/privacy/';
+const NX_TERMS = 'https://noodle.tuttii.app/terms/';
 /* asked once, right after the first take someone keeps: by then they know what a take is and what Noodle does with it */
 function shareAsk() {
   if (nxSharing() || nxLegacy()) return false;
