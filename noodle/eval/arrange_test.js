@@ -1,7 +1,8 @@
 // Finish song on one short loop (owner, 4 Dec: "the snippet is a seed"): a verse that builds into a fuller chorus. The example song:
 // Verse 0-4 / Chorus 4-8; the loop as made plays in the chorus; the verse has lighter drums (quarter-note hats), the hook (Bell) only in
 // its second half, a fill in bar 4, the Low pass slightly closed; the chorus gets a pad layer, a crash, a riser and an impact; the verse is
-// darker (less high end) than the chorus; one Undo. A loop with nothing missing still offers Finish song; a 3-bar loop becomes 12 bars. Prints {..., errs:[]}.
+// darker (less high end) than the chorus; one Undo. A loop with nothing missing still offers Finish song; a 3-bar loop becomes 12 bars; the owner's
+// seed (four 1-bar drum parts, 5 Dec) and a looping part followed by another part: no parts overlap. Prints {..., errs:[]}.
 const {chromium,devices}=require('playwright');
 (async()=>{ const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}); const p=await (await b.newContext({...devices['iPhone 13']})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   await p.addInitScript(()=>{ ['noodle.onboard','noodle.shareAsk','noodle.kitOffer'].forEach(k=>localStorage.setItem(k,'1')); });
@@ -37,9 +38,22 @@ const {chromium,devices}=require('playwright');
     // a 3-bar loop: 12 bars, 6 + 6
     await projNew(); await w(100); S.bars=3; S.tracks.push(mkTrack('kit',{id:S.nextId++,off:0,len:3,rep:false,lenSet:true,hits:[0,16,32].flatMap(s=>[{s,d:'kick',v:1},{s:s+4,d:'snare',v:.9},{s:s+2,d:'hat',v:.6},{s:s+8,d:'openhat',v:.5}])})); save(); flushSave();
     await finishSong(); await w(300); flushSave(); out.three={bars:S.bars, secs:(S.secs||[]).map(x=>x.name+':'+x.a+'-'+x.b).join(' ')};
+    // the owner's seed (5 Dec): four separate 1-bar drum parts and a 4-bar lead; and a looping part followed by another part on its row
+    const overlaps=()=>{ const by={}; S.tracks.filter(t=>hasContent(t)&&t.inst!=='mix'&&t.inst!=='fx').forEach(t=>(by[s2LaneId(t)]=by[s2LaneId(t)]||[]).push(t)); let n=0; Object.values(by).forEach(a=>{ a.sort((x,y)=>(x.off||0)-(y.off||0)); for(let i=1;i<a.length;i++) if((a[i-1].off||0)+pBars(a[i-1])*pLoops(a[i-1])*16>(a[i].off||0)+1e-6) n++; }); return n; };
+    await projNew(); await w(100); S.bpm=116; S.bars=4; S.key='9'; S.scale='minor'; keyCache=null; scaleCache=null;
+    const kit0=mkTrack('kit',{id:S.nextId++,off:0,len:1,rep:false,lenSet:true,hits:[{s:0,d:'kick',v:1},{s:4,d:'snare',v:.9},{s:8,d:'kick',v:1},{s:12,d:'snare',v:.9},{s:2,d:'hat',v:.6},{s:6,d:'hat',v:.6}]}); S.tracks.push(kit0);
+    for(let k=1;k<4;k++){ const c=JSON.parse(JSON.stringify(kit0)); c.id=S.nextId++; c.lane=kit0.id; c.off=k*16; c.copyOf=kit0.id; S.tracks.push(c); }
+    S.tracks.push(mkTrack('lead',{id:S.nextId++,off:0,len:4,rep:false,lenSet:true,notes:[[0,4,69],[8,4,72],[16,8,76],[32,4,74],[40,8,72],[48,8,69]].map(([s2,l,pp])=>({s:s2,l,p:pp,v:.8}))}));
+    save(); flushSave(); await finishSong(); await w(300); flushSave();
+    out.seed={bars:S.bars, overlaps:overlaps(), kitParts:S.tracks.filter(t=>t.inst==='kit').length, kitLen:[...new Set(S.tracks.filter(t=>t.inst==='kit').map(t=>t.len))].join(',')};
+    await projNew(); await w(100); S.bars=4; const lp=mkTrack('kit',{id:S.nextId++,off:0,len:1,hits:[{s:0,d:'kick',v:1},{s:8,d:'snare',v:.9}]}); S.tracks.push(lp);
+    S.tracks.push(mkTrack('kit',{id:S.nextId++,lane:lp.id,off:32,len:2,rep:false,lenSet:true,hits:[{s:0,d:'kick',v:1},{s:4,d:'clap',v:.9}]})); save(); flushSave();
+    await finishSong(); await w(300); flushSave(); out.loopThen={bars:S.bars, overlaps:overlaps(), kitParts:S.tracks.filter(t=>t.inst==='kit').length};
     return out; });
   const X=r.ex; if(!(X.ok&&X.bars===8&&X.secs==='Verse:0-4 Chorus:4-8'&&X.origInChorus&&X.verseHatsQuarter&&X.chorusHatsFull&&X.hookLater&&X.fill&&X.crash&&X.pad&&X.darkVerse&&X.lift&&X.verseFxOnlyLift&&X.oneUndo&&!X.button)) errs.push('example: '+JSON.stringify(X));
   if(!(r.loud.verseBright<r.loud.chorusBright-2)) errs.push('verse not darker: '+JSON.stringify(r.loud)); if(!r.undone) errs.push('undo');
   const F=r.full; if(!(F.missing===''&&F.button&&F.secs==='Verse,Chorus'&&F.bars===8&&!F.after)) errs.push('nothing missing: '+JSON.stringify(F));
   if(!(r.three.bars===12&&r.three.secs==='Verse:0-6 Chorus:6-12')) errs.push('3 bars: '+JSON.stringify(r.three));
+  if(!(r.seed.bars===8&&r.seed.overlaps===0&&r.seed.kitParts===8&&r.seed.kitLen==='1')) errs.push('owner seed: '+JSON.stringify(r.seed));
+  if(!(r.loopThen.bars===8&&r.loopThen.overlaps===0&&r.loopThen.kitParts===6)) errs.push('loop then part: '+JSON.stringify(r.loopThen));
   console.log(JSON.stringify({...r,errs})); await b.close(); })();

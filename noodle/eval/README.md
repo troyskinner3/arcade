@@ -1319,3 +1319,10 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
 - `round2_test`: the record button is live under the sheet; arm the track, open its menu, tap Record: the menu closes and recording
   starts (here the Mic or Pads question). The test now fails on this (it only printed before).
 - Owner's answer: the track whose menu is open records. `round2_test` arms a Bass, opens the Lead's menu, taps Record: Lead is armed.
+
+## Round 53, owner's notes on the build: Finish song overlap bug, Lead polyphony (5 Dec)
+- Finish song: copies were as long as the loop, not the part, so several short parts on a row overlapped (owner's screenshots). Fixed;
+  looping parts are written out only up to the next part on their row. `arrange_test` adds the owner's seed (four 1-bar drum parts and
+  a 4-bar lead: 8 drum parts of 1 bar, no overlaps) and a loop followed by another part (6 parts, no overlaps). `finish_test` passes.
+- Note pads: Lead plays several notes at once again; Bass stays one at a time (`PAD_MONO`). Pad tests pass.
+- Asked (not built): Finish song variety (`FINISH_SONG.md`), drum pad timing (`PADS.md`), fills placed in the drum editor (`STUDIO.md`).

@@ -72,7 +72,7 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
     the kit; the others follow (`padDrumSets`; test `kitpads_test`).
   - The ~0.5 s delay (owner points 2.1 to 2.3, 10, 11): `AUDIO.md`.
 - **Owner's answers (4 Dec), built:**
-  1. **Lead and Bass: one note at a time** (owner: "sounds good"). Holding two Note pads made the sound flip between the two notes live
+  1. **Lead and Bass: one note at a time** (owner: "sounds good"; changed 5 Dec: only Bass, Lead plays several at once again). Holding two Note pads made the sound flip between the two notes live
      (two notes a step apart, low down), but the part kept them as two separate notes. Now a second pad stops the first, live and in
      the part (the newest wins; lifting it doesn't go back to the older pad: press that again). Two pads at the same moment keep the
      newer one. The Play pad: the newest finger plays, another finger is ignored until it lifts and lands again. Keys, Pad and Arp still
@@ -171,3 +171,15 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
   highlight belongs to the note's page and button (`padLitSync` in `beats.js`): it goes when you swipe away, comes back when you swipe
   back while still holding, and shows on the peeking page while it slides in. Only a new tap that starts a sound lights a pad.
   Test `pads47_test` (check 5).
+- 5 Dec (owner, new build): **Lead should play several notes at once on the Note pads** ("hold a note with one finger then play more
+  notes with my other fingers and have them all make sounds"), just not Bass. Pads now use `PAD_MONO` (Bass only) for "newest pad wins";
+  Lead, Keys, Pad and Arp note pads all play every held note. `TAP_MONO` (Lead and Bass) still decides how a sung take is read and joined
+  notes; unchanged. Tests `answers46_test`, `swipe_test`, `pads47_test`, `holdnote_test`, `tapin_test` pass.
+- 5 Dec (owner): **drum pad hits land one step early** "if I'm even slightly off". How it works now: a drum pad hit goes to the
+  **nearest 16th** (whatever Snap says), so up to half a 16th early or late is forgiven (at 116 BPM, about 65 ms). The time of a hit is
+  where your finger landed minus how late the phone's sound comes out (headphones and Bluetooth add more), because you tap to what you
+  hear. If that delay is overestimated (common with Bluetooth), every hit lands early. Proposal and questions below (asked 5 Dec).
+  Proposal: lean toward the later step (a hit up to about two thirds of a 16th early counts as the next step; most people play a little
+  early), and record each take's average offset in the error-free usage counts so a consistent early lean on a device can be corrected.
+  Questions: (a) were you on Bluetooth / AirPods or the phone speaker? (b) OK to lean toward the later step? (c) should drum pads follow
+  the Snap setting (Snap 1/8 puts hits on 8ths) or always the nearest 16th?

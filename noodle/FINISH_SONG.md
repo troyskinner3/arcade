@@ -60,6 +60,31 @@ A song that is one short loop (under 8 bars, no sections marked) is arranged; Fi
   Low pass, riser and impact; the verse about 9 dB less high end than the chorus; one Undo; a loop with nothing missing; a 3-bar loop).
   Picture: `eval/results/arrange.png`.
 
+## Owner's notes on the build (5 Dec)
+- Example song: "really nice", the build into the chorus (filter, drum fill, crash, hi-hats in the chorus) is "great, classic pop
+  music stuff (in a good way)". A few too many pitch rises for the owner's taste (the example's own whooshes repeat every 2 bars, plus the
+  riser into the chorus).
+- **Bug, fixed 5 Dec**: the owner's seed (a drum row of four separate 1-bar parts, a 4-bar lead) came out with chorus drums stacked on
+  top of each other. Cause: each copy of a part was as long as the whole loop (4 bars), not the part (1 bar). This was already there
+  before round 51 for any song with short parts. Now each copy is as long as the part it copies, and a looping part is written out only
+  up to the next part on its row. `arrange_test` now covers the owner's seed and a loop followed by another part (no overlaps).
+- **It's always the same**: Finish song gives the same result every time on the same loop, and every song follows the same formula. The
+  owner wants variety, "more custom", "iterate through more options".
+
+## Proposal: variety (5 Dec, asked)
+1. **Song shapes**, one picked each time: (a) Build-up (today's: lighter verse into a fuller chorus); (b) Intro first (a 2-4 bar
+   intro, filtered, sparse drums, then verse and chorus); (c) Hook first (chorus, verse, chorus); (d) Breakdown and drop (chorus, a
+   breakdown with no drums and the filter closing, a riser, the chorus again as the drop); (e) Half-time verse (verse drums half-time).
+2. **Different choices inside each shape**: the chorus layer (pad, the hook an octave up, a counter-melody, an arp of the chords, claps
+   on 2 and 4), how the hook is held back (half the verse, the whole verse, or only its last notes), the transition (riser, reverse
+   cymbal, only a drum fill), the filter (on or off). Your loop stays recognisable in every one.
+3. **Another version**: after Finish song, a button "Another version" (where Finish song was) undoes it and makes the next shape /
+   choices, like the note editor's Another version; Undo still takes it all out.
+4. **Fewer rises**: at most one riser per section change, and in an arranged song the loop's own whooshes play once per section, not
+   every repeat.
+Questions (asked 5 Dec): which shapes; random + Another version or a small picker first ("Build up", "Intro first", "Hook first",
+"Drop", "Surprise me"); also a 16-bar length; OK to trim the loop's own whooshes.
+
 ## Next
 - The same rules for longer songs with their own sections (Intro, Verse, Pre-chorus, Chorus, Bridge, Outro by energy).
 - The owner's listening notes on the build.

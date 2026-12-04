@@ -13,6 +13,12 @@ Feedback on the timeline, its track menus and the transport (Play, rewind, Loop,
   track's menu, taps Record: the menu closes and recording starts). Analytics: no new event; takes started this way are counted by the
   existing recording events.
 
+- 5 Dec (owner): **fills where I choose.** The drum editor's Fills setting (the last beat of every 4 or 8 bars) is too rigid; the owner
+  wants to place a fill in the sequencer. Proposal (asked 5 Dec): a "Fill" row at the bottom of the drum editor; tap a step in it and a
+  fill plays from that step to the end of the bar (snare roll), with a crash on the next downbeat; drag or tap again to move or remove it.
+  Questions: (a) the fill as one marker that plays a ready-made fill (simple; pick a style), or written into the part as real hits you
+  can then edit note by note? (b) the crash after it always, or a choice? (c) keep the every 4 / 8 bars setting as well, or replace it?
+
 ## Owner's answers
 - 5 Dec: with a track's menu open and a different track armed, Record records the track whose menu is open ("the one I have open is
   the most intuitive to a user"). Built the same day.

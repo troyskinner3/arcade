@@ -6,9 +6,10 @@ Updated: 2026-12-05 · Last merge: this round (pad improvements, 4 Dec)
 (`noodle/PADS.md`, `AUDIO.md`, `KIT.md`, `WEB.md`, `BRAND.md`, `ADMIN.md`, `ROADMAP.md`, `PRO.md`, `eval/`), and `sessions/README.md` and its check.
 
 ## Working on
-Nothing; waiting for the owner's next feedback.
+Owner's 5 Dec feedback: waiting for answers on Finish song variety, drum pad timing and fills.
 
 ## Done recently
+- Finish song overlap bug fixed (short parts on a row); Lead plays several notes at once on the pads (owner, 5 Dec). Not merged yet.
 - Record works with a track's menu open and records that track (owner, 5 Dec; `noodle/STUDIO.md`). Not merged yet: owner still sending feedback.
 - Finish song turns one short loop into a verse that builds into a fuller chorus (owner's answers, 4 Dec; `FINISH_SONG.md`).
 - A held pad's highlight no longer shows on the next octave's page (owner's video, 4 Dec).
@@ -50,4 +51,4 @@ Nothing.
 3. After the TestFlight build works: make the arcade repo private (`noodle/ADMIN.md` C3).
 
 ## Questions for the owner
-None open.
+1-4 in `noodle/FINISH_SONG.md` (variety); drum timing (`noodle/PADS.md`, 5 Dec); fills in the drum editor (`noodle/STUDIO.md`).

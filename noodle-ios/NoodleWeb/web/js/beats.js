@@ -960,40 +960,55 @@ async function finishSong() {
         ? 8
         : E; /* arranged: a verse and a chorus of whole loops (8 bars; 12 for a 3-bar loop) */
   /* a short song grows: your parts repeat to fill 8 bars (copies, so each can be changed on its own); looping parts simply keep looping,
-     except when the loop is arranged into a verse and a chorus: then they are copied too */
+     except when the loop is arranged into a verse and a chorus: then they are written out too */
   if (grown) {
-    for (const t of own.filter((t) => t.inst !== 'mix' && (arrange || !pRep(t)))) {
-      const per = pRep(t) ? pBars(t) : E;
-      if (pRep(t)) {
+    const copyAt = (t, off, len) => {
+      const c = JSON.parse(JSON.stringify(t, (kk, v) => (kk[0] === '_' ? undefined : v)));
+      c.id = S.nextId++;
+      c.lane = s2LaneId(t);
+      c.off = off;
+      c.len = len;
+      c.lenSet = true;
+      c.rep = false;
+      delete c.sid;
+      delete c.sidAt;
+      delete c.sidHeard;
+      delete c.ed;
+      c.copyOf = t.id;
+      c._dirty = true;
+      if (t._raw) {
+        c._raw = t._raw;
+        try {
+          storeVox(c);
+        } catch (e) {}
+      }
+      S.tracks.push(c);
+      return c;
+    };
+    const base = own.filter((t) => t.inst !== 'mix' && (arrange || !pRep(t))),
+      unrolled = [];
+    /* arranged: a looping part is written out as copies, up to the next part on its row (or the loop's end) */
+    if (arrange)
+      for (const t of base.filter((t) => pRep(t))) {
+        const o = t.off || 0,
+          per = pBars(t) * 16,
+          end = Math.min(
+            E * 16,
+            ...S.tracks.filter((x) => x !== t && s2LaneId(x) === s2LaneId(t) && hasContent(x) && (x.off || 0) > o).map((x) => x.off || 0),
+          );
         t.rep = false;
-        t.len = per;
+        t.len = Math.min(per, end - o) / 16;
         t.lenSet = true;
+        for (let s = o + per; s < end; s += per) unrolled.push(copyAt(t, s, Math.min(per, end - s) / 16));
       }
-      for (let k = 1; (t.off || 0) / 16 + k * per < N; k++) {
-        const off = (t.off || 0) + k * per * 16;
+    /* then your loop repeats as a whole every E bars; each copy as long as the part it copies (round 51 bug: copies were E bars long, so
+       several short parts on one row overlapped; owner's screenshots, 5 Dec) */
+    for (const t of base.concat(unrolled))
+      for (let k = 1; ; k++) {
+        const off = (t.off || 0) + k * E * 16;
         if (off >= N * 16) break;
-        const c = JSON.parse(JSON.stringify(t, (kk, v) => (kk[0] === '_' ? undefined : v)));
-        c.id = S.nextId++;
-        c.lane = s2LaneId(t);
-        c.off = off;
-        c.len = Math.min(per, N - off / 16);
-        c.lenSet = true;
-        c.rep = false;
-        delete c.sid;
-        delete c.sidAt;
-        delete c.sidHeard;
-        delete c.ed;
-        c.copyOf = t.id;
-        c._dirty = true;
-        if (t._raw) {
-          c._raw = t._raw;
-          try {
-            storeVox(c);
-          } catch (e) {}
-        }
-        S.tracks.push(c);
+        copyAt(t, off, Math.min(pBars(t), N - off / 16));
       }
-    }
   }
   if (S.bars < N) S.bars = N;
   const free = BEATS.filter((b) => !b.pro),
@@ -2531,10 +2546,10 @@ function tapHit(b, e) {
     c = T.kind === 'rhythm' ? null : ((gh && gh._pads) || T.pads)[+b.dataset.i]; /* a pad of the page peeking in plays too (owner, 4 Dec) */
   padLift(k, e); /* a pad pressed again without a lift seen: end the last press first */
   const stole = [];
-  if ((T.kind === 'chords' || (T.kind === 'notes' && TAP_MONO.has(T.inst))) && T.held)
+  if ((T.kind === 'chords' || (T.kind === 'notes' && PAD_MONO.has(T.inst))) && T.held)
     T.held.forEach((h, j) => {
       if (h.ducked) return;
-      h.ducked = true; /* one chord at a time; Lead and Bass one note at a time, the newest pad wins (owner, 4 Dec): the older one goes
+      h.ducked = true; /* one chord at a time; Bass one note at a time, the newest pad wins (owner, 4 Dec; Lead plays several again, 5 Dec): the older one goes
         quiet (its recorded note ends) while its finger is still down; if the new finger turns out to be a swipe, it comes back (padUnhit) */
       if (h.rel && h.rel.duck) h.rel.duck(true);
       else if (h.rel) {
@@ -2774,7 +2789,7 @@ async function tapFinish() {
   let notes;
   T.taps = T.taps.filter((x) => x.st < span);
   if (T.kind === 'notes' || T.kind === 'xy') {
-    const nw = T.kind === 'xy' ? xyNotes(T, span) : tapNoteList(T.taps, span, TAP_MONO.has(T.inst));
+    const nw = T.kind === 'xy' ? xyNotes(T, span) : tapNoteList(T.taps, span, PAD_MONO.has(T.inst));
     if (T.more && T.tr) {
       T.more = false;
       if (!nw.length) {
