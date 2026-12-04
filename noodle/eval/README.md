@@ -1313,3 +1313,8 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
   from bar 3, a snare fill in bar 4, the crash, the Warm pad, the Low pass on the verse, a riser and an impact; the verse's high end
   (first-difference energy) -32.7 dB vs -23.8 in the chorus (overall level about the same: the master evens it out); one Undo; a loop
   with nothing missing gets the button and is arranged; a 3-bar loop becomes 12 bars (6 + 6). `finish_test` passes unchanged.
+
+## Round 52, Record works with a track's menu open (5 Dec)
+- `STUDIO.md` (new): Record was dimmed and ignored under an open sheet; now it closes the sheet and records, like Play keeps working.
+- `round2_test`: the record button is live under the sheet; arm the track, open its menu, tap Record: the menu closes and recording
+  starts (here the Mic or Pads question). The test now fails on this (it only printed before).

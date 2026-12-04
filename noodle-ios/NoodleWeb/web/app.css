@@ -1397,10 +1397,6 @@ input[type='range']::-moz-range-thumb {
 .nx-sheet h2 {
   padding-right: 44px;
 }
-.s2-sheet .s2-recb {
-  opacity: 0.35;
-  pointer-events: none;
-}
 .s2-sheet .nx-sheet {
   padding-bottom: 14px;
 }

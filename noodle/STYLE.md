@@ -110,3 +110,5 @@ The owner's rules, gathered from reviews. Read this before any UI or copy change
 ## Process
 - Before and after screenshots of every changed screen.
 - Run the text check: no sentences under controls, no "project", no uppercase labels, buttons look like buttons.
+- **The transport always works** (owner, 5 Dec): Play, rewind, Loop, the metronome and Record stay usable while a track's menu or another
+  sheet is open in the timeline. Record closes the sheet and starts, as it would with the sheet closed.

@@ -1054,6 +1054,8 @@ const S2_MAX = 16; /* longest single take, in bars */
 function s2Record() {
   ensureCtx();
   s2.selId = null;
+  if (!$('nxScrim').hidden && document.body.classList.contains('s2-sheet'))
+    nxClose(); /* Record works with a track's menu open, like Play (owner, 5 Dec): the menu closes and recording starts */
   if (recState) {
     const r = recState;
     if (ctx.currentTime < r.start + 0.4) cancelRecord();

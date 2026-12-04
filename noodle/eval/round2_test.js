@@ -1,4 +1,4 @@
-// Review round 2. Play under an open sheet: the transport stays usable and changes are heard. "Another version" in the note editor: an info sheet explains it; tapping cycles versions; Mine puts back your notes exactly, edits included; editing on a version makes that the new Mine
+// Review round 2. Play and Record under an open sheet (Record closes it and starts): the transport stays usable and changes are heard. "Another version" in the note editor: an info sheet explains it; tapping cycles versions; Mine puts back your notes exactly, edits included; editing on a version makes that the new Mine
 const {chromium,devices}=require('playwright');
 (async()=>{ const b=await chromium.launch(); const c=await b.newContext({...devices['iPhone 13'],colorScheme:'dark'}); const p=await c.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   await p.goto('http://localhost:8800/noodle-s2.html?studio'); await p.waitForTimeout(1000); const out={};
@@ -21,9 +21,13 @@ const {chromium,devices}=require('playwright');
   if(await p.evaluate(()=>playing)) await p.tap('#s2EdPlay');
   // play while a track sheet is open
   await p.tap('#s2EdBack'); await p.waitForTimeout(300); if(await p.evaluate(()=>playing)) await p.tap('#s2Play');
-  await p.tap('.s2-nm'); await p.waitForTimeout(250); const geo=await p.evaluate(()=>{ const sh=$('nxSheet').getBoundingClientRect(), tr=document.querySelector('.s2-tr').getBoundingClientRect(); return {sheetBottom:Math.round(sh.bottom), transportTop:Math.round(tr.top), recDimmed:getComputedStyle($('s2RecB')).pointerEvents==='none'}; });
+  await p.tap('.s2-nm'); await p.waitForTimeout(250); const geo=await p.evaluate(()=>{ const sh=$('nxSheet').getBoundingClientRect(), tr=document.querySelector('.s2-tr').getBoundingClientRect(); return {sheetBottom:Math.round(sh.bottom), transportTop:Math.round(tr.top), recLive:getComputedStyle($('s2RecB')).pointerEvents!=='none'}; });
   await p.tap('#s2Play'); await p.waitForTimeout(500); const pl=await p.evaluate(()=>({playing, sheetOpen:!$('nxScrim').hidden}));
   await p.tap('#nxSheet [data-x]').catch(()=>{}); const snd=await p.evaluate(()=>{ const b=[...document.querySelectorAll('#s2Snd button')].find(x=>x.getAttribute('aria-pressed')!=='true'); if(b) b.click(); return b?b.dataset.x:null; }); await p.waitForTimeout(700);
   out.playUnderSheet={...geo, ...pl, soundChangedTo:snd, stillPlaying:await p.evaluate(()=>playing), sound:await p.evaluate(()=>S.tracks[0].sound)}; await p.screenshot({path:'results/sheet_play.png'});
   await p.tap('#s2Play'); await p.waitForTimeout(200); out.playUnderSheet.paused=await p.evaluate(()=>!playing); await p.tap('#nxX'); out.playUnderSheet.recBack=await p.evaluate(()=>getComputedStyle($('s2RecB')).pointerEvents!=='none');
+  // Record with a track's menu open (owner, 5 Dec): the menu closes and recording starts (or asks Mic or Pads first)
+  await p.evaluate(()=>{ s2.armId=s2LaneId(S.tracks[0]); s2Render(); }); await p.tap('.s2-nm'); await p.waitForTimeout(250); await p.tap('#s2RecB'); await p.waitForTimeout(400);
+  out.recUnderSheet=await p.evaluate(()=>({trackMenuGone:!document.querySelector('#nxSheet #s2Snd')||$('nxScrim').hidden, started:!!recState||!!document.querySelector('#nxSheet [data-rin]')||!!($('tapIn')&&!$('tapIn').hidden)}));
+  if(!(out.playUnderSheet.recLive&&out.recUnderSheet.trackMenuGone&&out.recUnderSheet.started)) errs.push('record under sheet: '+JSON.stringify({p:out.playUnderSheet,r:out.recUnderSheet}));
   console.log(JSON.stringify(out,null,1),errs); await b.close(); })();
