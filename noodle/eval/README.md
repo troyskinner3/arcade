@@ -1281,3 +1281,12 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
 - Lead and Bass one note at a time on Note pads (newest wins, live and in the part); the Play pad's newest finger plays; Keys, Pad and
   Arp: Mic / Pads in the lists and a Chords | Notes switch on the pad screen; "Your kit*" for a changed kit. `PADS.md`, `KIT.md`.
 - Test: `answers46_test.js` (new). Switch checked in a picture (Keys, A minor: Chords | Notes under Instrument / Sound).
+
+## Round 48, Bluetooth playback error, beatbox crash (4 Dec)
+- Owner (new build, Bluetooth speakers, old song + Finish song, Play): "Playback hit a problem here (TypeError: null is not an object
+  (evaluating 'chain.input'))". The reverb (`makeIR`) was kept between audio contexts; Bluetooth can run at another sound rate (44.1
+  vs 48 kHz); when the audio was made fresh (`audioFresh`, new this week) at the other rate, the old reverb couldn't be used, building
+  the main output threw and it was left empty. Now the reverb is remade for the rate, and if building the output ever fails it's built
+  again from scratch (and a crash report is sent). Test `btrate_test.js` (new): play at 48 kHz, fresh audio at 44.1 kHz, play: fails on
+  the old code exactly like the phone.
+- Beatbox: a crash needs 0.22 s of ring (was 0.35 s), from the owner's beatbox take (`KIT.md`). Test `kshhh_test.js` (new; fails on 0.35).

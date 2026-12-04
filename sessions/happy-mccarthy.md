@@ -9,6 +9,7 @@ Updated: 2026-12-04 · Last merge: this round (pad improvements, 4 Dec)
 Nothing; waiting for owner feedback from the next TestFlight build.
 
 ## Done recently
+- Bluetooth playback error fixed (reverb at the wrong sound rate after fresh audio); beatbox "k-shhh" reads as crash (owner's take), 4 Dec.
 - Owner's answers (4 Dec): Lead/Bass one note at a time, Play pad newest finger; Chords | Notes switch (Mic / Pads in the lists); "Your kit*".
 - Opening a remix link lands on the timeline with nothing open; "Remix of Untitled" for an untitled song (owner, 4 Dec; `SONG_LINKS.md`).
 - Owner's 13 points (4 Dec): the swipe follows the finger (pads and drums); Note pads on Keys/Pad/Arp sound the chord they record;
@@ -46,4 +47,4 @@ Nothing.
 3. After the TestFlight build works: make the arcade repo private (`noodle/ADMIN.md` C3).
 
 ## Questions for the owner
-1. The beatbox take (4 Dec): which sound is each of the four groups? (`KIT.md`)
+None right now.
