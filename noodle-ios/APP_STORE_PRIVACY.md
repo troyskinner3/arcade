@@ -18,5 +18,5 @@ If what Noodle sends ever changes, update all three together.
 
 Not collected: name, contacts, location, photos, browsing history, purchases, health, advertising ID, IP addresses (not stored).
 
-**Privacy policy URL:** https://troyskinner3.github.io/arcade/noodle/privacy/
+**Privacy policy URL:** https://noodle.tuttii.app/privacy/
 (still marked as a draft on the page: have it reviewed, set the effective date, and remove the draft notice before submitting).

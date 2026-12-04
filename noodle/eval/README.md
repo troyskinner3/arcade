@@ -1215,3 +1215,8 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
   add `applinks:noodle.tuttii.app` (workers.dev kept), and `isNoodleURL` accepts the new address. Checked live: CORS for the website
   and the iPhone app's page (`noodle://app`) with `X-Owner`, the apple-app-site-association, `GET /v1/invites/mine`.
 - Hosting: option B agreed (`noodle/WEB.md`); `liveURL` and the github.io links move once `noodle-web` serves the app's files.
+
+## Round 38, privacy / terms / support links move (4 Dec)
+- noodle-web is live (Noodle security review): `noodle.tuttii.app` serves the privacy, terms and support pages. The app's links
+  (`NX_PRIV`, `NX_TERMS` in `core.js`, the Help links in `index.html`), the App Store docs and the tuttii.app/noodle Webflow page
+  (published; checked live) now point there instead of github.io.

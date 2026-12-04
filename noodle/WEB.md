@@ -33,7 +33,7 @@
 - 3 Dec: **tuttii.app/noodle is live** (Webflow page "Noodle", made from the contact page's layout: site nav and footer, the site's
   th- classes plus `noodle-steps`, `noodle-links`, `noodle-soon`). Copy follows `BRAND.md`: "Make the song in your head.", three steps
   (Get it out, Shape it, Share it), "Coming soon to iPhone", Contact (info+noodle@tuttii.io), links to Noodle's support, privacy and
-  terms (still on github.io: switch to noodle.tuttii.app when the app moves). Search and sharing description: the owner's standard line.
+  terms (on noodle.tuttii.app since 4 Dec). Search and sharing description: the owner's standard line.
 - Privacy policy, terms and support stay in the repo (`noodle/privacy/`, `terms/`, `support/`), served with the app, not copied into
   Webflow: one copy that always matches what the app sends (the privacy rule).
 - 3 Dec: **noodle.tuttii.app live** (Noodle security review): the takes service, song and invite links, apple-app-site-association.
@@ -55,7 +55,8 @@ Plan, in order:
    noodle-takes, `ASSETS`; 648 files, 54 MB). Not deployed until the owner adds `CLOUDFLARE_API_TOKEN`.
 2. Security review: service binding and domain move; check links, the API and the association file still answer.
 3. App session: `liveURL` in `NoodleWebApp.swift`, the privacy / terms / support links (app, Webflow page, App Store docs) and `og:url`
-   move from github.io to `noodle.tuttii.app`, in a TestFlight build.
+   move from github.io to `noodle.tuttii.app`, in a TestFlight build. Done 4 Dec (`liveURL` removed instead, #78; links in
+   `core.js`, `index.html`, the Webflow page (published, checked live) and the App Store docs).
 4. Then the repo can go private (GitHub Pages stops).
 
 ## Owner's decision, 3 Dec (later the same day): no public web app for now
