@@ -111,5 +111,5 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
   in `key.js`; `.ti-out` in `app.css`): 8 Chord pads, the key's 7 (low four on the bottom row) and the outside chord top right. Major
   key: the flat seven, major (B♭ in C); if already in the key, the four minor, then the flat six. Minor key: the five, major (E in A
   minor); else the four major, then the flat seven. The outside chord's notes carry `cq` ('M' / 'm') so it plays, records, renders and
-  exports as that chord with any chord shape (E7 with Seventh). Chord names are 24 px (four across). Marked by default with a faint amber
-  tint (7%); the glow and the text-colour versions were shown to the owner as pictures to choose from. Test: `chords8_test`.
+  exports as that chord with any chord shape (E7 with Seventh). Chord names are 24 px (four across). Marked with a faint amber tint (7%) and
+  gold text (owner chose this from pictures of tint, glow, text and their mixes, 4 Dec; checked in light and dark). Test: `chords8_test`.

@@ -37,4 +37,4 @@ Nothing.
 4. After the TestFlight build works: make the arcade repo private (`noodle/ADMIN.md` C3).
 
 ## Questions for the owner
-1. The outside chord pad: faint tint, glow or text colour (pictures in the chat, 4 Dec)?
+None right now.
