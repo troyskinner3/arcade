@@ -74,3 +74,14 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
   - A slow slide stays a held note (as today). Other fingers' held notes keep sounding; new presses use the new octave.
   - Open questions (numbered in the chat): the blip OK; range; how the octave is shown; during takes; remembered per track or not;
     Chord pads and Drum pads (swipe = the Drums / Percussion switch) too.
+- 4 Dec, owner's answers on the octave swipe: no blip (rethink); range 2 octaves up and 2 down (limits per instrument) agreed; show only
+  dots and the octave number; the key note shown twice (bottom left and top right) stays, so the same note appears on both octave pages
+  (expected); swiping during takes if the mechanic allows; the octave is remembered per track; Chord pads swipe octaves and Drum pads
+  swipe between Drums and Percussion.
+  Owner's idea: a thin strip between the two rows of pads with no buttons in it (the pads are a bit tall anyway): a swipe there plays
+  nothing. A swipe that starts on a pad plays that note the whole time it is held, even while the finger moves sideways. Multi-finger:
+  a note held by one finger while another swipes either keeps sounding or stops.
+  Proposed (sent to the owner): both ways. The strip holds the dots and the octave number. A swipe from a pad keeps its note
+  (no blip: the note is meant, and it's kept in a take); it needs a long, fast move (about 1.5 pads in under 0.3 s) so a sloppy tap
+  never changes octave; sliding sideways no longer ends a note (it ends on lift, like a held key). Multi-finger: held notes keep
+  sounding (stopping them would feel like a bug, and holding a low note while moving up an octave is a useful trick).
