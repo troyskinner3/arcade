@@ -9,6 +9,7 @@ Updated: 2026-12-04 · Last merge: https://github.com/troyskinner3/arcade/pull/7
 Nothing; waiting for owner feedback from the next TestFlight build.
 
 ## Done recently
+- Note pads hold like a MIDI keyboard: length = how long the pad is held (owner, 4 Dec; `PADS.md`). Not merged yet (owner batching).
 - Your voice on the pad: made right away, or "Sing a take first" with no sung take (owner, 4 Dec; `PADS.md`).
 - Noodle removed from itspersnickety.dev (owner, 4 Dec; Persnickety-Games/fantasy-lab#3, the studio page).
 - Privacy / terms / support links moved to noodle.tuttii.app (app, Webflow page, App Store docs), 4 Dec.
@@ -34,4 +35,4 @@ Nothing.
 4. After the TestFlight build works: make the arcade repo private (`noodle/ADMIN.md` C3).
 
 ## Questions for the owner
-None right now (4 Dec: Two Thumbs Up Classic can go away with the GitHub site).
+1. Chord pads too: a chord as long as it is held (today it lasts until the next chord)?

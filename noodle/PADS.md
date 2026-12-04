@@ -58,3 +58,9 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
   with no sung take in the song the pad says "Sing a take first: Your voice is made from it. Until then it plays Choir." (the same
   message as the track's Sound picker). Usage: the `take` event, label `Your voice on pad made` / `no take`. Test: `yvpad_test`.
   Name kept as "Your voice" (owner, 4 Dec: nothing better that's as short).
+- 4 Dec (owner): **Note pads hold like a MIDI keyboard.** "There seems to be a predefined note length. I'd prefer that the note length
+  is based on the duration of the tap, like a standard MIDI controller." Before: each tap played a fixed short note (0.45 s) and in the
+  part each note lasted until the next tap (at most 2 beats). Now (`padLift`, `tapNoteList` in `beats.js`): the live note sounds until
+  the finger lifts (or slides off the pad), ringing out by the sound's own release; in a take each note is as long as its pad was held,
+  to the nearest 16th (at least one); a pad still held when the take stops lasts to the end. Test: `holdnote_test`.
+  Open: should Chord pads work the same way (today a chord lasts until the next chord)? Asked the owner.

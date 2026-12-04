@@ -68,7 +68,7 @@ Status: **confirmed** (owner agreed) or **proposed** (waiting on the owner).
 | Draw notes: draw a line in the note editor and it becomes notes, on the beat and in the key. Suggest Free | proposed |
 | Drum pads (Record on a drum track → How do you want to record?): a pad per kit sound, tapped along with the song into a drum part; Add more layers another pass. Suggest Free | proposed |
 | Chord pads (Record on a keys, pad or arp track): six pads with the key's chords, tapped along with the song into a chord part. Suggest Free | proposed |
-| Note pads (Record on an instrument track): a pad per note of the key, tapped along with the song into a melody; Add more for a second line. Suggest Free | proposed |
+| Note pads (Record on an instrument track): a pad per note of the key, tapped along with the song into a melody; each note as long as its pad is held (4 Dec); Add more for a second line. Suggest Free | proposed |
 | Play pad (Record on a lead or bass track): the default pad (two octaves, snapped to the key, up = brighter), recorded with each note's brightness. Free | confirmed (owner, 25 Nov) |
 | Play pad sweep (up and down while holding a note changes Brightness; recorded and played back as played, in MIDI export as CC 74). Part of the default pad, so free | confirmed free (owner, 28 Nov) |
 | Editing pad curves (automation) directly in the timeline or note editor: draw and change the brightness sweep and later pad settings. Not built yet | confirmed Pro (owner, 28 Nov) |

@@ -1185,7 +1185,10 @@ function tapPadsWire(el) {
       e.preventDefault();
       tapHit(b, e);
     });
-    const up = (e) => dawOff('p' + b.dataset.i, e);
+    const up = (e) => {
+      dawOff('p' + b.dataset.i, e);
+      padLift(+b.dataset.i, e);
+    };
     b.addEventListener('pointerup', up);
     b.addEventListener('pointercancel', up);
     b.addEventListener('pointerleave', up);
@@ -1447,18 +1450,22 @@ const padChord = (T, root) => notePitches(Object.assign({}, T.first, { inst: T.i
 function leadNote(T, p, dur, tone = padTone(T), from = null) {
   return padVoice(T, [p], 0.8, dur, tone, from);
 }
-/* taps into notes: the nearest 16th, each lasting until the next tap (at most 2 beats); two pads at once make a chord */
+/* taps into notes: the nearest 16th, each as long as its pad was held (owner, 4 Dec); two pads at once make a chord */
 function tapNoteList(taps, span) {
   const by = new Map();
   taps.forEach((x) => {
     const s = Math.min(span - 1, Math.round(x.st));
-    by.set(s + ':' + x.p, { s, p: x.p });
+    by.set(s + ':' + x.p, { s, p: x.p, en: x.en });
   });
   const ns = [...by.values()].sort((a, b) => a.s - b.s || a.p - b.p),
     starts = [...new Set(ns.map((n) => n.s))];
   return ns.map((n) => {
-    const nx = starts.find((s) => s > n.s);
-    return { s: n.s, l: Math.max(1, Math.min(8, (nx ?? span) - n.s)), p: n.p, v: n.s % 4 === 0 ? 0.85 : 0.75, x: true };
+    const nx = starts.find((s) => s > n.s),
+      l =
+        n.en != null
+          ? Math.max(1, Math.min(span, Math.round(n.en)) - n.s) /* as long as the pad was held, to the nearest 16th (at least one) */
+          : Math.max(1, (nx ?? span) - n.s); /* still held when the take ended: to the end */
+    return { s: n.s, l: Math.min(l, span - n.s), p: n.p, v: n.s % 4 === 0 ? 0.85 : 0.75, x: true };
   });
 }
 /* Play pad: across = the key's notes over two octaves (snapped), up = brighter. While a finger is down the note sounds; in a take, each note
@@ -1917,10 +1924,7 @@ function tapSound(c) {
   ensureCtx();
   const T = tapIn,
     now = ctx.currentTime + 0.005;
-  if (T.kind === 'notes') {
-    leadNote(T, c.p, 0.45);
-    return;
-  }
+  if (T.kind === 'notes') return leadNote(T, c.p, 16); /* held until the finger lifts (padLift), like a MIDI keyboard */
   if (T.kind === 'drums') {
     try {
       drumHit(ctx, padBus(T), c.id, now, c.v, T.sound, padTone(T));
@@ -1949,7 +1953,9 @@ function tapHit(b, e) {
   void b.offsetWidth;
   b.classList.add('hit');
   const c = T.kind === 'rhythm' ? null : T.pads[+b.dataset.i];
-  if (!dawQuiet()) tapSound(c);
+  padLift(+b.dataset.i, e); /* a pad pressed again without a lift seen: end the last press first */
+  const rel = !dawQuiet() ? tapSound(c) : null;
+  if (T.kind === 'notes') (T.held || (T.held = new Map())).set(+b.dataset.i, { rel: typeof rel === 'function' ? rel : null, tap: null });
   dawPad(T, c, +b.dataset.i, e);
   if ((T.state !== 'take' && T.state !== 'count') || !T.start) return;
   const late = Math.min(
@@ -1958,13 +1964,33 @@ function tapHit(b, e) {
   ); /* how long ago the finger landed */
   const at = ctx.currentTime - late - T.lat;
   if (at < T.start - 0.15 || at >= T.end) return;
-  T.taps.push({
+  const tap = {
     st: Math.max(0, (at - T.start) / stepDur()),
     root: c ? c.root : null,
     d: c ? c.id : null,
     v: c ? c.v : null,
     p: c ? c.p : null,
-  });
+  };
+  T.taps.push(tap);
+  const h = T.held && T.held.get(+b.dataset.i);
+  if (h) h.tap = tap;
+}
+/* Note pads: a lifted finger ends the note, live and in the take (owner, 4 Dec: "like a standard MIDI controller") */
+function padLift(i, e) {
+  const T = tapIn,
+    h = T && T.held && T.held.get(i);
+  if (!h) return;
+  T.held.delete(i);
+  if (h.rel) h.rel();
+  if (h.tap && T.start && (T.state === 'take' || T.state === 'count')) {
+    const late = Math.min(0.1, Math.max(0, (performance.now() - ((e && e.timeStamp) || performance.now())) / 1000)),
+      at = ctx.currentTime - late - T.lat;
+    h.tap.en = Math.max(h.tap.st, (Math.min(at, T.end) - T.start) / stepDur());
+  }
+}
+function padLiftAll() {
+  const T = tapIn;
+  if (T && T.held) [...T.held.keys()].forEach((i) => padLift(i));
 }
 function tapClick(when, first) {
   const o = ctx.createOscillator(),
@@ -2321,6 +2347,7 @@ function tapClose() {
   if (!T) return;
   tapClear();
   xyOff(T);
+  padLiftAll();
   dawAllOff();
   padBusClose(T);
   if (DAW.sent) {

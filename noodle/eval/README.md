@@ -1226,3 +1226,9 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
   as it opens or Your voice is picked there, and with no sung take says "Sing a take first" (`padYv`, `beats.js`; `PADS.md`).
 - Test: `yvpad_test.js` (new; a made-up sung "aah"): opening the pad makes it, picking it on the pad makes it, no take gives the
   message. Fails on the old code (opening, message).
+
+## Round 40, note pads hold (4 Dec)
+- Owner: note pads had a fixed length. Now a note sounds while its pad is held and the part keeps that length (nearest 16th, at least
+  one; held through Stop = to the end). `padLift`, `tapNoteList` (`beats.js`; `PADS.md`).
+- Test: `holdnote_test.js` (new): held live note keeps sounding and stops on lift; in a take a 0.75 s hold at 120 BPM = 6 sixteenths,
+  a quick tap = 1, a pad held through Stop reaches the end.
