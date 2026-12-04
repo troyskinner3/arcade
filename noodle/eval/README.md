@@ -1220,3 +1220,41 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
 - noodle-web is live (Noodle security review): `noodle.tuttii.app` serves the privacy, terms and support pages. The app's links
   (`NX_PRIV`, `NX_TERMS` in `core.js`, the Help links in `index.html`), the App Store docs and the tuttii.app/noodle Webflow page
   (published; checked live) now point there instead of github.io.
+
+## Round 39, Your voice on the pad (4 Dec)
+- Owner: picked Your voice on a Play pad Lead with no sung take and heard Choir. The pad now makes Your voice from a sung take as soon
+  as it opens or Your voice is picked there, and with no sung take says "Sing a take first" (`padYv`, `beats.js`; `PADS.md`).
+- Test: `yvpad_test.js` (new; a made-up sung "aah"): opening the pad makes it, picking it on the pad makes it, no take gives the
+  message. Fails on the old code (opening, message).
+
+## Round 40, note pads hold (4 Dec)
+- Owner: note pads had a fixed length. Now a note sounds while its pad is held and the part keeps that length (nearest 16th, at least
+  one; held through Stop = to the end). `padLift`, `tapNoteList` (`beats.js`; `PADS.md`).
+- Test: `holdnote_test.js` (new): held live note keeps sounding and stops on lift; in a take a 0.75 s hold at 120 BPM = 6 sixteenths,
+  a quick tap = 1, a pad held through Stop reaches the end. Chord pads the same (owner): held live, held length kept, a gap after a
+  lifted chord, held through Stop = to the end.
+
+## Round 41, swipe the pads for another octave (4 Dec)
+- Owner's design (`PADS.md`): a strip between the pad halves swipes without playing; a fast swipe from a pad keeps its note; 2 octaves
+  up / down; dots and octave names; remembered per track; one chord at a time; Drum pads swipe between sets.
+- First try: one strip swipe moved two octaves (it re-armed every 30 px); now one page per swipe.
+- Test: `swipe_test.js` (new): names C4…C5 and 5 dots; strip swipe plays nothing; the top end bumps; fast pad swipe keeps the note
+  held and changes octave, a slow slide doesn't; remembered after reopening; a note held through a swipe in a take is kept; two chords
+  at once → one; chords move 12; drum sets switch and come back.
+
+## Round 42, eight chord pads (4 Dec)
+- Owner: why only 6 chords? Now the key's 7 (the diminished one, "Bdim") plus one common chord from outside the key, faintly tinted, 4
+  across (`PADS.md`). Chords outside the key keep their quality (`cq` on the note; `chordTones` third 3 or 4).
+- Test: `chords8_test.js` (new): names in C major and A minor, B♭ = B♭ D F, E = E G♯ B, Bdim = B D F, only the outside one tinted,
+  4 per row with C Dm Em F on the bottom, a recorded E keeps its quality and becomes E7 with the Seventh shape. `tapin_test`'s
+  expected pad list updated (8 chords, top row first).
+
+## Round 43, pad screen header (4 Dec)
+- Owner: the title was squeezed by the dropdowns. Instrument, Sound and ‹ › now share one row under the title (`PADS.md`). Checked in
+  pictures (Note pads, Play pad while playing, Drum pads); the pad tests pass unchanged.
+
+## Round 44, Play pad glitch after a take (4 Dec)
+- Owner's screenshots: two rows of note names and a smear on the Play pad after a take. The canvas only resized on a width change; the
+  pad gets shorter after a take. Now width or height, and a redraw on resize (`PADS.md`).
+- Test: `xyresize_test.js` (new): shrinks the pad as Keep / Retake do; the canvas matches it and nothing is left mid-pad. Fails on
+  the old code.

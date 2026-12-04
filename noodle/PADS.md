@@ -52,3 +52,73 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
   the pad was closed: the audio's delay check now runs on every screen and while playing (see `eval/README.md`, round 31).
 - 28 Nov: the pads made no sound the first time a track was armed with the Play pad (fixed 27 Nov with the silent-after-Pause fix,
   `liveIn`; `padsound_test`). The live sound and the timeline differed (fixed 28 Nov, above).
+- 4 Dec (owner): **Your voice on the pad.** The owner played the Play pad on a Lead set to Your voice with no sung take in the song and
+  heard Choir (its stand-in, a synth "aah"). Now (`padYv` in `beats.js`): opening a pad on a part set to Your voice, or picking it in
+  the pad's Sound dropdown, makes the sound from a sung take right away (before, the pad played Choir until the part was first played);
+  with no sung take in the song the pad says "Sing a take first: Your voice is made from it. Until then it plays Choir." (the same
+  message as the track's Sound picker). Usage: the `take` event, label `Your voice on pad made` / `no take`. Test: `yvpad_test`.
+  Name kept as "Your voice" (owner, 4 Dec: nothing better that's as short).
+- 4 Dec (owner): **Note pads hold like a MIDI keyboard.** "There seems to be a predefined note length. I'd prefer that the note length
+  is based on the duration of the tap, like a standard MIDI controller." Before: each tap played a fixed short note (0.45 s) and in the
+  part each note lasted until the next tap (at most 2 beats). Now (`padLift`, `tapNoteList` in `beats.js`): the live note sounds until
+  the finger lifts (or slides off the pad), ringing out by the sound's own release; in a take each note is as long as its pad was held,
+  to the nearest 16th (at least one); a pad still held when the take stops lasts to the end. Test: `holdnote_test`.
+  Chord pads the same (owner, 4 Dec: "all of the note pads should have the same tap and hold behavior"): a chord sounds while held;
+  in a take it lasts as long as it was held (start on the nearest 8th as before, length to the nearest 16th), cut by the next chord.
+- 4 Dec (owner): **Swipe the note pads left / right for another octave** ("the pads would move off screen and a new pad would come in
+  with the same exact note placement, but each transposed up an octave"; "if that swipe will cause issues with the tap and hold
+  mechanics then we can find a different way"). Not built yet; proposal sent to the owner:
+  - A swipe and a tap both start with a finger on a pad, and the note must sound the moment it lands (waiting to see whether it's a
+    swipe would make every note late). So a swipe is recognised from a quick sideways move (about a third of a pad within a quarter of
+    a second); its note is cut at once and left out of the take. The cost: a very short blip of that note as the swipe starts.
+  - A slow slide stays a held note (as today). Other fingers' held notes keep sounding; new presses use the new octave.
+  - Open questions (numbered in the chat): the blip OK; range; how the octave is shown; during takes; remembered per track or not;
+    Chord pads and Drum pads (swipe = the Drums / Percussion switch) too.
+- 4 Dec, owner's answers on the octave swipe: no blip (rethink); range 2 octaves up and 2 down (limits per instrument) agreed; show only
+  dots and the octave number; the key note shown twice (bottom left and top right) stays, so the same note appears on both octave pages
+  (expected); swiping during takes if the mechanic allows; the octave is remembered per track; Chord pads swipe octaves and Drum pads
+  swipe between Drums and Percussion.
+  Owner's idea: a thin strip between the two rows of pads with no buttons in it (the pads are a bit tall anyway): a swipe there plays
+  nothing. A swipe that starts on a pad plays that note the whole time it is held, even while the finger moves sideways. Multi-finger:
+  a note held by one finger while another swipes either keeps sounding or stops.
+  Proposed (sent to the owner): both ways. The strip holds the dots and the octave number. A swipe from a pad keeps its note
+  (no blip: the note is meant, and it's kept in a take); it needs a long, fast move (about 1.5 pads in under 0.3 s) so a sloppy tap
+  never changes octave; sliding sideways no longer ends a note (it ends on lift, like a held key). Multi-finger: held notes keep
+  sounding (stopping them would feel like a bug, and holding a low note while moving up an octave is a useful trick).
+- 4 Dec, owner: both swipe ways; held notes keep sounding while another finger swipes; the Drums / Percussion buttons stay. "I don't
+  think you should be able to play multiple chords at once", so for Chord pads the multi-finger question is moot: a new chord ends the
+  last one. **Built** (`tapPadsHTML`, `padPages`, `padSwipe`, `padStripHTML`, `tapPadsWire` in `beats.js`; `.ti-half`, `.ti-strip` in
+  `app.css`):
+  - The pads sit in two halves with a thin strip between (34 px to touch, looks like a gap). Swiping the strip turns one page (30 px is
+    enough) and plays nothing. A swipe that starts on a pad turns one page when the finger moves 1.5 pads within 0.3 s; that note keeps
+    sounding until the finger lifts and is kept in a take. A slow slide never turns a page; sliding off a pad no longer ends its note.
+  - Pages: Note and Chord pads, 2 octaves up and 2 down where the instrument still sounds right (lowest note B0 / MIDI 23, highest
+    E7 / MIDI 100); swipe left = higher. At the end the pads bump. The new pads slide in from the side (0.2 s).
+  - Dots in the strip show the page; note pads are named with their octave (C4 … C5). Chord pads show the dots only (a chord's name
+    with an octave number reads oddly).
+  - The octave is kept with the track (`po` on the lane's parts) and comes back next time (reset if out of range for the key).
+  - Drum pads: the strip switches Drums / Percussion (More), not during a take, like the buttons above.
+  - Usage: the `take` event, labels `notes pad octave +1`, `chords pad octave -1`, `drums pad swipe`. Test: `swipe_test`.
+- 4 Dec (owner): **why only 6 chords?** When Chord pads were built the key's diminished chord (B dim in C major, also in A minor) was
+  left off (`padChords`: tense on its own, rare in pop, kept the pads big); never written down before. Options discussed: keep 6; all
+  7; 2 borrowed chords (8 pads); 7 + borrowed. Owner's idea: the 7 plus the key chord an octave up (like the note pads), or a blend:
+  the 7 plus one common chord from outside the key in place of that octave, very subtly marked. Proposed (sent to the owner): the
+  blend: 7 + one borrowed chord. In a major key the chord a step below the key chord (B♭ in C: "flat seven", the most used borrowed
+  chord in pop and rock); in a minor key the major chord on the fifth (E in A minor: pulls strongly back home). Marked by a dashed
+  outline instead of a solid one. Not built: waiting on the owner's answers.
+- 4 Dec, owner: the blend (yes); not a dashed outline ("won't look very nice": a slightly different colour, a slight glow or a
+  different text colour instead); "Bdim"; 4 across like the note pads. **Built** (`padChords` in `beats.js`; `chordTones(root, type, cq)`
+  in `key.js`; `.ti-out` in `app.css`): 8 Chord pads, the key's 7 (low four on the bottom row) and the outside chord top right. Major
+  key: the flat seven, major (B♭ in C); if already in the key, the four minor, then the flat six. Minor key: the five, major (E in A
+  minor); else the four major, then the flat seven. The outside chord's notes carry `cq` ('M' / 'm') so it plays, records, renders and
+  exports as that chord with any chord shape (E7 with Seventh). Chord names are 24 px (four across). Marked with a faint amber tint (7%) and
+  gold text (owner chose this from pictures of tint, glow, text and their mixes, 4 Dec; checked in light and dark). Test: `chords8_test`.
+- 4 Dec (owner, screenshots): **the pad screen's title was squeezed** into a narrow column by the Instrument and Sound dropdowns beside
+  it ("S…", "Play / pad · / A / minor…"). Now the title and its line ("Note pads · A minor · from bar 1") have the whole top row (with
+  ‹ back and ▶/❚❚), and Instrument, Sound and ‹ › sit in one row under it: Instrument about a third, Sound the rest (sound names are
+  longer). About the same height as before (the ‹ › used to take their own row). `#tiPick` moved out of `.s2-top` (`beats.js`), `.ti-pick`
+  in `app.css`.
+- 4 Dec (owner, screenshots): **Play pad drawing glitch after a take**: a second row of note names across the middle and a smeared
+  yellow mark. Cause: the pad's canvas was resized only when its width changed; after a take Keep / Retake make the area below taller,
+  the pad gets shorter, and the old drawing was squashed and only partly cleared. Fixed (`xyMount`): the canvas follows the height too
+  and is redrawn when the pad changes size (ResizeObserver). Test: `xyresize_test`.
