@@ -77,6 +77,16 @@ as **info@tuttii.io**:
 If **Add a forwarding address** is greyed out: admin.google.com → **Apps** → **Google Workspace** → **Gmail** → **End User Access** →
 **Automatic forwarding** → allow, then repeat step 1.
 
+## C3. After the next TestFlight build works: make the arcade repo private (owner, 4 Dec: "add to my to-do list")
+Wait until the new TestFlight build (with the noodle.tuttii.app changes, #76-#78) is installed and Noodle opens and plays normally,
+including the Privacy and Terms links. Then, on github.com:
+1. Open **troyskinner3/arcade** → **Settings** (tab at the top right of the repo).
+2. Scroll to the bottom, to **Danger Zone** → **Change visibility** → **Change to private** → confirm (GitHub asks you to type the repo
+   name).
+What stops: the GitHub copy of the games (`troyskinner3.github.io/arcade/`), including Two Thumbs Up Classic (owner, 4 Dec: fine).
+Not affected: noodle.tuttii.app (privacy, terms, support, song links), tuttii.app/noodle, crackit.win, climbguy.xyz, fantosee.win,
+caboosegame.win, itspersnickety.dev. Details: `WEB.md`, last section.
+
 ## D. On TestFlight (testing, not admin)
 1. App session: one Mic take with Silent metronome on, then a pad take (buzz); switch to Chrome and back with the Drum pads open; the pad
    screen's Instrument and Sound; Your kit (Add a drum, ✕); the drum editor's + All drums.
