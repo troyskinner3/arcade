@@ -1241,3 +1241,10 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
 - Test: `swipe_test.js` (new): names C4…C5 and 5 dots; strip swipe plays nothing; the top end bumps; fast pad swipe keeps the note
   held and changes octave, a slow slide doesn't; remembered after reopening; a note held through a swipe in a take is kept; two chords
   at once → one; chords move 12; drum sets switch and come back.
+
+## Round 42, eight chord pads (4 Dec)
+- Owner: why only 6 chords? Now the key's 7 (the diminished one, "Bdim") plus one common chord from outside the key, faintly tinted, 4
+  across (`PADS.md`). Chords outside the key keep their quality (`cq` on the note; `chordTones` third 3 or 4).
+- Test: `chords8_test.js` (new): names in C major and A minor, B♭ = B♭ D F, E = E G♯ B, Bdim = B D F, only the outside one tinted,
+  4 per row with C Dm Em F on the bottom, a recorded E keeps its quality and becomes E7 with the Seventh shape. `tapin_test`'s
+  expected pad list updated (8 chords, top row first).

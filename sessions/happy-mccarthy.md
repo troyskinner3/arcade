@@ -9,6 +9,7 @@ Updated: 2026-12-04 · Last merge: https://github.com/troyskinner3/arcade/pull/7
 Nothing; waiting for owner feedback from the next TestFlight build.
 
 ## Done recently
+- Chord pads: 8 (the key's 7 + one from outside it, faintly tinted), owner 4 Dec.
 - Pads: swipe for another octave (strip between the halves, or a fast swipe from a pad), owner 4 Dec.
 - Note and chord pads hold like a MIDI keyboard: length = how long the pad is held (owner, 4 Dec; `PADS.md`). Not merged yet (owner batching).
 - Your voice on the pad: made right away, or "Sing a take first" with no sung take (owner, 4 Dec; `PADS.md`).
@@ -36,4 +37,4 @@ Nothing.
 4. After the TestFlight build works: make the arcade repo private (`noodle/ADMIN.md` C3).
 
 ## Questions for the owner
-None right now.
+1. The outside chord pad: faint tint, glow or text colour (pictures in the chat, 4 Dec)?

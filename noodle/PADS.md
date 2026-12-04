@@ -106,3 +106,10 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
   blend: 7 + one borrowed chord. In a major key the chord a step below the key chord (B♭ in C: "flat seven", the most used borrowed
   chord in pop and rock); in a minor key the major chord on the fifth (E in A minor: pulls strongly back home). Marked by a dashed
   outline instead of a solid one. Not built: waiting on the owner's answers.
+- 4 Dec, owner: the blend (yes); not a dashed outline ("won't look very nice": a slightly different colour, a slight glow or a
+  different text colour instead); "Bdim"; 4 across like the note pads. **Built** (`padChords` in `beats.js`; `chordTones(root, type, cq)`
+  in `key.js`; `.ti-out` in `app.css`): 8 Chord pads, the key's 7 (low four on the bottom row) and the outside chord top right. Major
+  key: the flat seven, major (B♭ in C); if already in the key, the four minor, then the flat six. Minor key: the five, major (E in A
+  minor); else the four major, then the flat seven. The outside chord's notes carry `cq` ('M' / 'm') so it plays, records, renders and
+  exports as that chord with any chord shape (E7 with Seventh). Chord names are 24 px (four across). Marked by default with a faint amber
+  tint (7%); the glow and the text-colour versions were shown to the owner as pictures to choose from. Test: `chords8_test`.
