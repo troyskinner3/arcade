@@ -33,4 +33,4 @@ Nothing.
 4. After the TestFlight build works: make the arcade repo private (`noodle/WEB.md`, last section).
 
 ## Questions for the owner
-1. OK for Two Thumbs Up Classic to go away when the repo goes private (it is not hosted anywhere else)?
+None right now (4 Dec: Two Thumbs Up Classic can go away with the GitHub site).
