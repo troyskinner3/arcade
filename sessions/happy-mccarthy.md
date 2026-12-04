@@ -42,9 +42,8 @@ Nothing.
    take first), switching apps with the pads open, pad pickers, the kit, song links opening in the app; the 4 Dec pad round (hold to
    play, octave swipe, 8 chord pads, header, Your voice on the pad); the 4 Dec second round (finger-following swipe, the delay, chord
    sound on Note pads, drum sets, Your voice refused).
-2. Beatbox take with Share my takes on: ~10 each of "ts", "tsss", "k-shhh", a few sung "ding"s (`noodle/KIT.md`).
-3. Before launch: support mail forwarding (`noodle/ADMIN.md` C2).
-4. After the TestFlight build works: make the arcade repo private (`noodle/ADMIN.md` C3).
+2. Before launch: support mail forwarding (`noodle/ADMIN.md` C2).
+3. After the TestFlight build works: make the arcade repo private (`noodle/ADMIN.md` C3).
 
 ## Questions for the owner
-None right now.
+1. The beatbox take (4 Dec): which sound is each of the four groups? (`KIT.md`)
