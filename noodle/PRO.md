@@ -77,6 +77,7 @@ Status: **confirmed** (owner agreed) or **proposed** (waiting on the owner).
 | Draw chords: in Draw, a line above or below notes adds a second voice (over a line redoes it). Suggest Free | proposed |
 | Note editor: scroll through every octave, Octave − / + for selected notes, drag a note's front edge, same-pitch overlap rule. Suggest Free (basic editing) | proposed |
 | Paste here (an empty spot in a track, after Copy to another song): part of copying a part between songs, which is Pro | Pro (as copying) |
+| Finish song on one short loop (4 Dec): the loop becomes a verse that builds into a fuller chorus (thinner verse, extra chorus layer, a lift into it, the verse darker); offered even when nothing is missing | confirmed Free (owner, 4 Dec) |
 | Finish song by section and genre (round 29): real length, sections, energy per section, learned progressions and grooves. Part of Finish song: Free | Free (as Finish song) |
 | Beats: one free and one Pro per genre (owner, 27 Nov). Free: Night Drive, Dusty Steps, Rainy Window, Night Bus, Sunny Side, Velvet, Dembow Nights. Pro: Glacier, Corner Store, Slow Steam, Cold Front, Weekend, Silk, Neon Dembow | confirmed (owner, 27 Nov) |
 | Sounds, round 30: free Acoustic guitar, Glide lead, Sine lead, Juno chords, Moog bass; Pro Nylon guitar, Clean guitar, Finger bass, Whistle lead, Future chords, Island pluck, FM bass | confirmed (owner, 27 Nov) |
