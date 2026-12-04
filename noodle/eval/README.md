@@ -1220,3 +1220,9 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
 - noodle-web is live (Noodle security review): `noodle.tuttii.app` serves the privacy, terms and support pages. The app's links
   (`NX_PRIV`, `NX_TERMS` in `core.js`, the Help links in `index.html`), the App Store docs and the tuttii.app/noodle Webflow page
   (published; checked live) now point there instead of github.io.
+
+## Round 39, Your voice on the pad (4 Dec)
+- Owner: picked Your voice on a Play pad Lead with no sung take and heard Choir. The pad now makes Your voice from a sung take as soon
+  as it opens or Your voice is picked there, and with no sung take says "Sing a take first" (`padYv`, `beats.js`; `PADS.md`).
+- Test: `yvpad_test.js` (new; a made-up sung "aah"): opening the pad makes it, picking it on the pad makes it, no take gives the
+  message. Fails on the old code (opening, message).

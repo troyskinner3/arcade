@@ -9,6 +9,7 @@ Updated: 2026-12-04 · Last merge: https://github.com/troyskinner3/arcade/pull/7
 Nothing; waiting for owner feedback from the next TestFlight build.
 
 ## Done recently
+- Your voice on the pad: made right away, or "Sing a take first" with no sung take (owner, 4 Dec; `PADS.md`).
 - Noodle removed from itspersnickety.dev (owner, 4 Dec; Persnickety-Games/fantasy-lab#3, the studio page).
 - Privacy / terms / support links moved to noodle.tuttii.app (app, Webflow page, App Store docs), 4 Dec.
 - #78: no public web app for now (owner): noodle-web = privacy, terms, support + `/` → tuttii.app/noodle; iPhone website fallback

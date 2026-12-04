@@ -1218,6 +1218,14 @@ function tapSetsHTML(T) {
     )
     .join('');
 }
+/* Your voice on the pad: made from a sung take right away (otherwise the pad would play Choir until the part is first played);
+   with no sung take in the song, say so instead of quietly playing Choir */
+function padYv(T) {
+  if (T.sound !== 'Your voice' || S.yv) return;
+  const ok = yvCapture();
+  track('take', 'Your voice on pad ' + (ok ? 'made' : 'no take'), 1);
+  if (!ok) toast('Sing a take first: Your voice is made from it. Until then it plays Choir.');
+}
 async function padSetSound(T, x) {
   if (!x || x === T.sound) return;
   const lane = S.tracks.filter((t) => s2LaneId(t) === T.L.id);
@@ -1245,6 +1253,7 @@ async function padSetSound(T, x) {
   }
   T.sound = x;
   T.bus = null;
+  padYv(T);
   track('take', T.inst + ' ' + T.kind + ' sound', 1); /* usage: the pad screen's sound picker is used */
   if (T.state === 'review' && T.tr) {
     tapStopPlay();
@@ -1828,6 +1837,7 @@ async function tapOpen(kind, laneId) {
   if (dawOk() && DAW.on) native({ type: 'midiState' });
   DAW.sent = 0;
   if (kind === 'xy') xyMount(T);
+  padYv(T);
   $('tiBack').onclick = () => tapClose();
   $('tiPlay').onclick = () => {
     if (T.playing) tapStopPlay();

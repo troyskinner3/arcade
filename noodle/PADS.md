@@ -52,3 +52,9 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
   the pad was closed: the audio's delay check now runs on every screen and while playing (see `eval/README.md`, round 31).
 - 28 Nov: the pads made no sound the first time a track was armed with the Play pad (fixed 27 Nov with the silent-after-Pause fix,
   `liveIn`; `padsound_test`). The live sound and the timeline differed (fixed 28 Nov, above).
+- 4 Dec (owner): **Your voice on the pad.** The owner played the Play pad on a Lead set to Your voice with no sung take in the song and
+  heard Choir (its stand-in, a synth "aah"). Now (`padYv` in `beats.js`): opening a pad on a part set to Your voice, or picking it in
+  the pad's Sound dropdown, makes the sound from a sung take right away (before, the pad played Choir until the part was first played);
+  with no sung take in the song the pad says "Sing a take first: Your voice is made from it. Until then it plays Choir." (the same
+  message as the track's Sound picker). Usage: the `take` event, label `Your voice on pad made` / `no take`. Test: `yvpad_test`.
+  Name kept as "Your voice" (owner, 4 Dec: nothing better that's as short).
