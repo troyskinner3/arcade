@@ -1344,3 +1344,13 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
 - `arrange_test` rewritten (every shape forced on the example; Another version and Undo; a stale Another version; random picks reach
   all shapes; the earlier cases at 16 bars; an 8-bar loop is arranged too, 24 bars). `finish_test` updated for 16 bars and random shapes (passed 4 runs in a row).
 - `corr_test`: its drum box-select now starts on the first drum row (the top row is the Fill row).
+
+## Round 56, Play pad Mod (5 Dec)
+- `PADS.md`: owner's answers and what was built. The ‹ › sound arrows gone; a Mod row on the Play pad (Brightness, Wah, Echo free;
+  Vibrato, Wobble, Drive, Tremolo, Wah + Echo, Brightness + Drive Pro), per track; each a `MODS` entry live, in the part and in MIDI.
+- Fixed on the way: a part with two curves lost the first one in its render (each curve rewired the sound past the last); now chained.
+  Drive first made the part ~17 dB louder at the top: the level is now turned down as the drive goes up (1.14x the clean part).
+- `playmod_test` (new): the picker and no arrows, Wah kept on the track, the take's curve under `wah` with no Brightness, switching Mod
+  after a take, every setting changes the render, Echo rings on, Drive's level, MIDI CC 75 and no CC 74, Pro try and keep, a Pro one
+  left on a track, a two-in-one moves both, no Mod on the drum pads. `kit16_test`: its arrow check now checks the arrows are gone.
+

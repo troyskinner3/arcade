@@ -72,6 +72,9 @@ Status: **confirmed** (owner agreed) or **proposed** (waiting on the owner).
 | Note pads (Record on an instrument track): a pad per note of the key, tapped along with the song into a melody; each note as long as its pad is held (4 Dec); swipe for 2 octaves up or down (4 Dec); Add more for a second line; Bass, Keys and Pad one note (chord) at a time, Lead and Arp several at once (owner, 5 Dec). Suggest Free | proposed |
 | Play pad (Record on a lead or bass track): the default pad (two octaves, snapped to the key, up = brighter), recorded with each note's brightness. Free | confirmed (owner, 25 Nov) |
 | Play pad sweep (up and down while holding a note changes Brightness; recorded and played back as played, in MIDI export as CC 74). Part of the default pad, so free | confirmed free (owner, 28 Nov) |
+| Play pad Mod (5 Dec): what up and down changes, per track. Brightness, Wah, Echo | confirmed free (owner, 5 Dec) |
+| Play pad Mod: Vibrato, Wobble, Drive, Tremolo (tried on the pad; keeping the take needs Pro) | confirmed Pro (owner, 5 Dec) |
+| Play pad Mod two-in-one: Wah + Echo, Brightness + Drive | confirmed Pro (owner, 5 Dec) |
 | Editing pad curves (automation) directly in the timeline or note editor: draw and change the brightness sweep and later pad settings. Not built yet | confirmed Pro (owner, 28 Nov) |
 | Play pad settings (range, snap off, arpeggio mode, anything beyond the default pad): Pro, like Mix effects (two free, the rest Pro). Not built yet | confirmed Pro (owner, 25 Nov) |
 | Draw chords: in Draw, a line above or below notes adds a second voice (over a line redoes it). Suggest Free | proposed |

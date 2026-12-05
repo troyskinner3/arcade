@@ -1936,8 +1936,9 @@ function tapPadsWire(el) {
   }
 }
 /* The pad screen's Instrument and Sound (owner, 28 Nov; PADS.md): they do what the track's header menu does, for the whole track; only
-   instruments this pad records into; ‹ › flip through the sounds; a Pro sound is tried on the pad and needs Pro to keep the take; changed
-   before or after a take, not during it (the instrument only before: a take is kept or retaken first) */
+   instruments this pad records into; a Pro sound is tried on the pad and needs Pro to keep the take; changed before or after a take, not
+   during it (the instrument only before: a take is kept or retaken first). The Play pad also has Mod: what moving up changes (owner, 5 Dec:
+   the ‹ › sound arrows made way for it; per track; PADS.md) */
 const padInsts = (kind) => Object.keys(REC_WAYS).filter((k) => REC_WAYS[k].includes(kind) && INST[k]);
 function tapPickHTML(T) {
   const live = T.state === 'count' || T.state === 'take',
@@ -1949,8 +1950,48 @@ function tapPickHTML(T) {
       ? `<select class="nx-txt ti-sel" id="tiInst" aria-label="Instrument"${off(live || T.state === 'review')}>${insts.map((k) => `<option value="${k}"${k === T.inst ? ' selected' : ''}>${nxEsc(INST[k].label)}</option>`).join('')}</select>`
       : '') +
     `<div class="ti-snd"><select class="nx-txt ti-sel" id="tiSnd" aria-label="Sound"${off(live)}>${snds.map((x) => `<option value="${nxEsc(x)}"${x === T.sound ? ' selected' : ''}>${nxEsc(x)}${proLocked(x) ? ' ✦' : ''}</option>`).join('')}</select>` +
-    `<div class="ti-arr"><button class="nx-ghost" data-snd="-1" aria-label="Previous sound"${off(live)}>‹</button><button class="nx-ghost" data-snd="1" aria-label="Next sound"${off(live)}>›</button></div></div>`
+    '</div>' +
+    (T.kind === 'xy'
+      ? `<div class="ti-mod"><span>Mod${s2Inf('What moving your finger up and down changes. ✦ needs Noodle Pro to keep the take.')}</span><select class="nx-txt ti-sel" id="tiMod" aria-label="Mod: what moving up changes"${off(live)}>${XY_MODS.map((m) => `<option value="${m.id}"${m.id === xyModOf(T.xyMod).id ? ' selected' : ''}>${nxEsc(m.label)}${m.pro && !isPro() ? ' ✦' : ''}</option>`).join('')}</select></div>`
+      : '')
   );
+}
+/* the Play pad's Mod (what up changes), for the whole track; a Pro one is tried on the pad and needs Pro to keep the take, as a Pro sound.
+   After a take, the take's up-and-down is moved onto the new choice and played again, so you can hear it each way. */
+function padSetMod(T, id) {
+  const M = xyModOf(id);
+  if (T.kind !== 'xy' || T.state === 'count' || T.state === 'take' || M.id === xyModOf(T.xyMod).id) return;
+  if (M.pro && !isPro()) {
+    T.modTry = M.label;
+    track('pro_try', 'mod ' + M.label);
+  } else {
+    T.modTry = null;
+    flushSave();
+    S.tracks
+      .filter((t) => s2LaneId(t) === T.L.id && t !== T.tr)
+      .forEach((t) => {
+        if (M.id === 'tn') delete t.xyMod;
+        else t.xyMod = M.id;
+      });
+    save();
+  }
+  T.xyMod = M.id;
+  padBusClose(T);
+  track('take', 'play pad mod ' + M.id, 1); /* usage: which Mod the Play pad is used with */
+  if (T.state === 'review' && T.tr) {
+    const tr = T.tr,
+      cur = Object.values(tr.mods || {})[0];
+    tr.mods = {};
+    if (cur) M.keys.forEach((k) => (tr.mods[k] = cur.map((q) => q.slice())));
+    if (M.id === 'tn') tr.xyMod && delete tr.xyMod;
+    else tr.xyMod = M.id;
+    if (!M.keys.includes('tn')) (tr.notes || []).forEach((n) => delete n.tn);
+    tr._dirty = true;
+    tapStopPlay();
+    tapPlay();
+  }
+  if (T.xy && T.xy.draw) T.xy.draw();
+  tapUI();
 }
 /* the Chords | Notes switch: remembered for the track (Record with), the pads open again the other way */
 function padSetWay(T, way) {
@@ -2023,7 +2064,7 @@ async function padSetSound(T, x) {
     renderTracks();
   }
   T.sound = x;
-  T.bus = null;
+  padBusClose(T);
   padYv(T);
   track('take', T.inst + ' ' + T.kind + ' sound', 1); /* usage: the pad screen's sound picker is used */
   if (T.state === 'review' && T.tr) {
@@ -2096,13 +2137,13 @@ function padBus(T) {
   const mods = {},
     extra = [];
   if (T.kind === 'xy')
-    for (const k of Object.keys(MODS)) {
+    for (const k of xyModOf(T.xyMod).keys) {
       const n = MODS[k].make(ctx);
-      n.connect(inp);
-      inp = n;
+      modOut(n).connect(inp);
+      inp = modIn(n);
       mods[k] = n;
-      extra.push(n);
-    } /* what the finger moves, before the effects, as in the part (renderStem) */
+      extra.push(modIn(n), modOut(n));
+    } /* what the finger moves (the Mod picker), before the effects, as in the part (renderStem) */
   g.connect(pn);
   pn.connect(chain.input);
   pn.connect(sd);
@@ -2162,6 +2203,7 @@ function padBusClose(T) {
   const B = T && T.bus;
   if (!B) return;
   T.bus = null;
+  Object.values(B.mods || {}).forEach(modStop);
   setTimeout(
     () =>
       B.nodes.forEach((n) => {
@@ -2291,7 +2333,7 @@ function xyMount(T) {
       g.fillText(NOTE_NAMES[((p % 12) + 12) % 12], i * W + W / 2, r.height - 8);
     });
     g.textAlign = 'left';
-    g.fillText('Brighter', 8, 16);
+    g.fillText(xyModOf(T.xyMod).up, 8, 16);
     if (fx != null) {
       g.fillStyle = amb;
       g.beginPath();
@@ -2323,21 +2365,23 @@ function xyMount(T) {
      note also starts with the brightness it began with (nt.tn); sliding to the next note glides on glide sounds */
   const play = (c, e, down) => {
     const X = T.xy;
+    const MK = xyModOf(T.xyMod).keys,
+      tn = MK.includes('tn') ? c.tn : undefined; /* each note starts as bright as the finger was, when up is Brightness */
     X.tn = c.tn;
-    padMod(T, 'tn', c.tn, !!down, e);
+    MK.forEach((k) => padMod(T, k, c.tn, !!down, e));
     if (X.cur !== c.p) {
       const from = X.cur != null && GLIDE.has(T.sound) ? X.cur : null;
       if (X.rel) X.rel();
       X.cur = c.p;
-      X.rel = dawQuiet() ? null : leadNote(T, c.p, 8, c.tn, from);
-      tapMark(T, c.p, c.tn, e);
+      X.rel = dawQuiet() ? null : leadNote(T, c.p, 8, tn, from);
+      tapMark(T, c.p, tn, e);
       if (dawLive()) dawOn('xy', [c.p + 12 * T.oct], 100, e);
     }
     if (dawLive()) {
       const v = Math.round(c.tn * 127);
       if (v !== DAW.cc) {
         DAW.cc = v;
-        dawSend([0xb0, 74, v]);
+        MK.forEach((k) => dawSend([0xb0, MODS[k].cc, v])); /* each setting on its own controller, as in MIDI export */
       }
     }
     draw(c.x, c.y);
@@ -2592,6 +2636,7 @@ async function tapOpen(kind, laneId) {
       timers: [],
     });
   if (proLocked(T.sound)) T.sound = INST[T.inst].sounds.find((x) => !proLocked(x));
+  T.xyMod = xyModOf(first.xyMod).pro && !isPro() ? 'tn' : xyModOf(first.xyMod).id;
   if (SAMPLED[T.sound] && !smpReady(T.sound))
     await Promise.race([
       loadSampled(T.sound),
@@ -2627,20 +2672,21 @@ async function tapOpen(kind, laneId) {
     <div class="s2-edt"><b>${nxEsc(s2Name(L))}</b><small>${(kind === 'chords' || kind === 'notes') && padBoth(first.inst) ? '' : TAP_NAMES[kind] + ' · '}${kind === 'drums' ? S.bpm + ' BPM' : tapKeyName(T.K)} · from bar ${T.P + 1}</small></div>
     <button class="s2-ib" id="tiPlay" aria-label="Play the take" hidden></button></div>
     <div class="ti-pick s2-g" id="tiPick"></div>
-    <div class="ti-sets s2-g" id="tiSets" role="group" aria-label="Pad set"></div><div class="ti-body">${kind === 'xy' ? '<div class="ti-xy" id="tiXY" role="application" aria-label="Play pad: across for notes, up for a brighter sound"><canvas></canvas></div>' : kind !== 'rhythm' ? `<div class="ti-pads ti-k-${kind}">${tapPadsHTML(T)}</div>` : '<button class="ti-pad ti-one" id="tiOne" aria-label="Tap pad">Tap</button>'}</div>
+    <div class="ti-sets s2-g" id="tiSets" role="group" aria-label="Pad set"></div><div class="ti-body">${kind === 'xy' ? '<div class="ti-xy" id="tiXY" role="application" aria-label="Play pad: across for notes, up for ${xyModOf(T.xyMod).say}"><canvas></canvas></div>' : kind !== 'rhythm' ? `<div class="ti-pads ti-k-${kind}">${tapPadsHTML(T)}</div>` : '<button class="ti-pad ti-one" id="tiOne" aria-label="Tap pad">Tap</button>'}</div>
     ${dawOk() && kind !== 'rhythm' ? dawRowHTML() : ''}<div class="s2-edh s2-g" id="tiHint"></div><div class="ti-bar s2-g" id="tiBar"></div>`;
   el.hidden = false;
   tapPadsWire(el);
   $('tiPick').onchange = (e) => {
     if (e.target.id === 'tiSnd') padSetSound(T, e.target.value);
     else if (e.target.id === 'tiInst') padSetInst(T, e.target.value);
+    else if (e.target.id === 'tiMod') padSetMod(T, e.target.value);
   };
   $('tiPick').onclick = (e) => {
-    const b = e.target.closest('[data-snd]');
-    if (!b || b.disabled) return;
-    const xs = INST[T.inst].sounds.filter((x) => x !== 'Your voice' || S.yv || x === T.sound || yvMoments().length),
-      i = xs.indexOf(T.sound); /* ‹ › skip Your voice until there's singing to make it from */
-    padSetSound(T, xs[((((i < 0 ? 0 : i) + +b.dataset.snd) % xs.length) + xs.length) % xs.length]);
+    const ib = e.target.closest('[data-info]');
+    if (ib) {
+      e.preventDefault();
+      infoPop(ib);
+    }
   };
   $('tiSets').onclick = (e) => {
     const w = e.target.closest('[data-way]');
@@ -2691,19 +2737,20 @@ function tapUI(msg) {
       T.kind === 'rhythm'
         ? 'Record, then tap a rhythm. Noodle picks the notes.'
         : T.kind === 'xy'
-          ? 'Slide across for notes, up for a brighter sound.'
+          ? `Slide across for notes, up for ${xyModOf(T.xyMod).say}.`
           : 'Tap a pad to hear it. Record to play along.',
     review: {
       chords: 'Each chord lasts until the next one.',
       rhythm: 'Your rhythm, with notes in the key.',
       drums: 'Add more plays this back while you tap another layer.',
       notes: 'Each note lasts until the next one. Add more for a second line.',
-      xy: 'Your notes, in the key, with the brightness you played.',
+      xy: `Your notes, in the key, with the ${xyModOf(T.xyMod).label.toLowerCase()} you played.`,
     }[T.kind],
   };
   if (msg != null) hint.textContent = msg;
   else if (T.proTry && T.state === 'review' && !isPro())
     hint.textContent = `${T.proTry} is a Pro sound: keeping this take needs Noodle Pro.`;
+  else if (T.modTry && T.state === 'review' && !isPro()) hint.textContent = `${T.modTry} is a Pro mod: keeping this take needs Noodle Pro.`;
   else if (H[T.state]) hint.textContent = H[T.state];
   {
     const pk = $('tiPick'),
@@ -3131,6 +3178,7 @@ async function tapFinish() {
       oct: T.oct,
       ...(f.tfx ? { tfx: Object.assign({}, f.tfx) } : {}),
       ...(f.chordType != null ? { chordType: f.chordType } : {}),
+      ...(T.kind === 'xy' && T.xyMod && T.xyMod !== 'tn' ? { xyMod: T.xyMod } : {}),
       ...(T.inst === 'kit' ? { hits: notes } : { notes }),
     });
   if (f.adsr) tr.adsr = f.adsr;
@@ -3244,8 +3292,8 @@ function tapDrop() {
 function tapKeep() {
   const T = tapIn;
   if (!T || !T.tr) return;
-  if (T.proTry && proLocked(T.proTry)) {
-    proSheet(); /* a take on a Pro sound: kept with Pro (the try is free) */
+  if ((T.proTry && proLocked(T.proTry)) || (T.modTry && !isPro())) {
+    proSheet(); /* a take on a Pro sound or Pro mod: kept with Pro (the try is free) */
     return;
   }
   tapStopPlay();
@@ -3258,8 +3306,15 @@ function tapKeep() {
         t.picked = true;
         t._dirty = true;
       }); /* Pro since: the whole track takes the sound, as the header menu would */
+  if (T.modTry)
+    S.tracks
+      .filter((t) => s2LaneId(t) === T.L.id)
+      .forEach((t) => {
+        if (T.xyMod === 'tn') delete t.xyMod;
+        else t.xyMod = T.xyMod;
+      });
   try {
-    const mv = (modPts(tr, 'tn') || []).length;
+    const mv = Object.keys(MODS).reduce((a, k) => a + (modPts(tr, k) || []).length, 0);
     track('take', tr.inst + ' ' + T.kind, T.kind === 'xy' ? mv : (tr.notes || tr.hits || []).length);
   } catch (e) {}
   /* usage: a pad take kept (for the Play pad, how many sweep points: is the sweep used?) */ delete tr._tapTemp;

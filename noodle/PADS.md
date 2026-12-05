@@ -194,7 +194,7 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
   quiet), lift B while A is still held: A sounds again, and in a take it starts again as a new note from that moment (`padBringBack`).
   Test `answers46_test` (live: A sounding again; the take reads A, B, A).
 
-## Play pad: more controls for up and down (proposal, 5 Dec, asked)
+## Play pad: more controls for up and down (5 Dec, built)
 Owner (5 Dec): the Play pad needs more modulation before the next build; drop the ‹ › arrows (top right) to make room for a dropdown that
 picks what up and down controls; open to Kaossilator-style "across controls pitch and a second setting".
 How it works now: across = notes of the key over two octaves; up and down = Brightness (a low-pass filter), recorded as a curve with the
@@ -214,3 +214,26 @@ Proposal:
    few "two-in-one" choices in the same dropdown: **Wah + Echo**, **Brightness + Drive**, where up and down move both. A second setting
    on across mostly works on a Kaossilator because each sound program is tuned for it; worth a TestFlight try later on a few sounds.
 3. The ‹ › sound arrows go; the Sound dropdown stays (it already lists every sound).
+
+Owner's answers (5 Dec):
+1. All seven. Not "Up / down" as the name (not clear): "Mods" or "modulation". Chosen: **Mod**, with ⓘ "What moving your finger up and
+   down changes" (other options were "Modulation", "Finger moves").
+2. The two-in-one choices: yes, Pro only.
+3. The ‹ › arrows go: yes.
+4. Per track: yes.
+
+Built (5 Dec):
+- The pad screen: Instrument and Sound on the first row; **Mod** (label, ⓘ, dropdown) on its own row under them on the Play pad only
+  (three dropdowns don't fit across an iPhone SE). The ‹ › sound arrows are gone on every pad.
+- Choices (`XY_MODS` in `js/instruments.js`): Brightness (default), Wah, Echo (free); Vibrato, Wobble, Drive, Tremolo, Wah + Echo,
+  Brightness + Drive (Pro, marked ✦). A Pro one is tried on the pad and keeping the take needs Pro, as a Pro sound; a Pro one left on a
+  track opens as Brightness without Pro.
+- Remembered per track (`tr.xyMod`, missing = Brightness). The pad's corner label and the hint follow it ("up for more wah").
+- Each one is a `MODS` entry (live on the pad, in the part, in MIDI export on its own controller): Brightness CC 74, Wah CC 75 (resonant
+  low-pass), Vibrato CC 1 (pitch wobble up to about half a semitone), Wobble CC 76 (filter pulses every 2 beats up to 8 a beat, in time
+  with the song), Echo CC 12 (dotted-8th echo, in time with the song), Drive CC 77 (into a soft clipper, with the level kept about the
+  same), Tremolo CC 92 (16th-note volume pulse, deeper going up). Two-in-one: the one finger value moves both.
+- A take records the sweep under the chosen setting(s). Changing Mod after a take moves the sweep to the new choice and plays it again.
+  Each note starts as bright as the finger was only when Brightness is in the choice.
+- Analytics (existing events): `take` "play pad mod <choice>"; `pro_try` "mod <name>". Test: `eval/playmod_test.js`.
+
