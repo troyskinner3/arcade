@@ -1,5 +1,5 @@
 # Noodle app feedback (claude/happy-mccarthy-0uyrk3)
-Updated: 2026-12-05 · Last merge: 5 Dec round (Play pad Mod and the owner's 5 Dec notes)
+Updated: 2026-12-05 · Last merge: 5 Dec round (Play pad Mod, Test as Free / Pro, the owner's 5 Dec notes)
 
 ## Owns
 `noodle/` and `noodle-ios/` (the app and the iPhone shell), `noodle-web/` and its workflow, `.github/workflows/pages.yml`, their docs
@@ -9,6 +9,7 @@ Updated: 2026-12-05 · Last merge: 5 Dec round (Play pad Mod and the owner's 5 D
 Nothing new: 5 Dec round (Record under menus, pads, Finish song shapes, fills, Play pad Mod) merged for the next build.
 
 ## Done recently
+- Test as Free / Pro at the bottom of More in TestFlight builds (owner, 5 Dec; `noodle/PRO.md`).
 - Play pad Mod (owner's answers, 5 Dec; `noodle/PADS.md`): the ‹ › arrows gone; Mod row with 7 settings and 2 two-in-one, per track; Brightness, Wah, Echo free, the rest Pro.
 - Finish song: five song shapes (~16 bars), random, Another version; fills placed in the drum editor; the held pad comes back (owner, 5 Dec).
 - Finish song overlap bug fixed (short parts on a row); Lead and Arp play several notes at once on the pads, Bass, Keys and Pad one at a time (owner, 5 Dec).
@@ -51,7 +52,7 @@ Nothing.
    take first), switching apps with the pads open, pad pickers, the kit, song links opening in the app; the 4 Dec pad round (hold to
    play, octave swipe, 8 chord pads, header, Your voice on the pad); the 4 Dec second round (finger-following swipe, the delay, chord
    sound on Note pads, drum sets, Your voice refused); the 5 Dec round (Record with a menu open, Finish song shapes and Another
-   version, the Fill row, Keys/Pad one chord at a time with the held one coming back, Lead/Arp several notes, the Play pad Mod).
+   version, the Fill row, Keys/Pad one chord at a time with the held one coming back, Lead/Arp several notes, the Play pad Mod); More → Testing → Test as: Free / Pro.
 2. Before launch: support mail forwarding (`noodle/ADMIN.md` C2).
 3. After the TestFlight build works: make the arcade repo private (`noodle/ADMIN.md` C3).
 

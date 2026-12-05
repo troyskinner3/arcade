@@ -127,3 +127,12 @@ Status: **confirmed** (owner agreed) or **proposed** (waiting on the owner).
 ### Limits on free
 - None at launch (confirmed): no caps on song length, parts or number of songs. Pro sells depth (sounds, FX, exports, no tag), not walls. Adding limits later would take away what people had, so start without them.
 - The "Made with Noodle" tag goes on video and the share caption only, never into the audio.
+
+## Testing as Free or Pro (owner, 5 Dec)
+- The owner asked for a switch in More to use the app as a Free or a Pro user. **More → Testing → Test as: Free / Pro**, at the bottom.
+- Shown only in TestFlight builds (the app has a sandbox receipt: `NoodleWebApp.swift` sets `window.NOODLE_TESTER`) and builds run from
+  Xcode (`NOODLE_DEV`). App Store installs never show it, and a stored choice is ignored there (`devas_test`).
+- Every Pro check goes through `isPro()`, so Pro unlocks everything on this list and Free locks it, even with a real purchase. Switching
+  to Pro keeps the Pro sounds being tried, as buying does. The choice is remembered on the phone.
+- Usage stats send `plan: pro` while testing as Pro (the owner's phone only).
+

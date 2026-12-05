@@ -1354,3 +1354,10 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
   after a take, every setting changes the render, Echo rings on, Drive's level, MIDI CC 75 and no CC 74, Pro try and keep, a Pro one
   left on a track, a two-in-one moves both, no Mod on the drum pads. `kit16_test`: its arrow check now checks the arrows are gone.
 
+## Round 57, Test as Free / Pro in TestFlight (5 Dec)
+- `PRO.md`: the owner's ask; More → Testing → Test as: Free / Pro at the bottom, in TestFlight builds (sandbox receipt, `NOODLE_TESTER`)
+  and Xcode builds; the App Store option was dropped (two buttons, the pressed one is what the app is using). Swift change not compiled
+  here: checked in the owner's next build.
+- `devas_test` rewritten: both build types show it at the bottom, start Free, Pro unlocks (a Pro sound not locked), Free locks even with a
+  real purchase, the choice survives a reload; an App Store build hides it and ignores a stored choice.
+
