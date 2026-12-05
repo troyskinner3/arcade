@@ -30,7 +30,7 @@ const {chromium,devices}=require('playwright');
   await p.evaluate(()=>undo()); await p.waitForTimeout(150); out.afterUndo=(await ps()).length;
   // drums: box-select hits and move them later
   await p.evaluate(()=>{ s2EdClose(); const k=mkTrack('kit',{id:S.nextId++,off:0,len:1,rep:false,lenSet:true,hits:[0,4,8,12].map(s=>({s,d:'kick',v:1}))}); S.tracks.push(k); renderTracks(); s2Edit(k); }); await p.waitForTimeout(500);
-  const d=await p.evaluate(()=>{ const tr=S.tracks[1], G=tr._grid, R=tr._cv.getBoundingClientRect(); const at=(s,r)=>({x:R.left+G.gut+(s+0.5)*G.cw, y:R.top+1+(G.rows.indexOf(r)+0.5)*G.rh}); return {a:at(2,G.rows[0]), b:at(9,G.rows[G.rows.length-1])}; });
+  const d=await p.evaluate(()=>{ const tr=S.tracks[1], G=tr._grid, R=tr._cv.getBoundingClientRect(); const at=(s,r)=>({x:R.left+G.gut+(s+0.5)*G.cw, y:R.top+1+(G.rows.indexOf(r)+0.5)*G.rh}); return {a:at(2,G.rows[G.rows[0]===FILL_ROW?1:0]), b:at(9,G.rows[G.rows.length-1])}; });
   await p.mouse.move(d.a.x,d.a.y); await p.mouse.down(); await p.waitForTimeout(500); await p.mouse.move(d.b.x,d.b.y,{steps:6}); await p.mouse.up(); await p.waitForTimeout(150);
   out.hitsSel=await p.evaluate(()=>(S.tracks[1]._msel||[]).map(h=>h.s)); await p.tap('.selbar .sb-r'); out.hitsAfter=await p.evaluate(()=>S.tracks[1].hits.map(h=>h.s));
   await p.screenshot({path:__dirname+'/results/corr_multi.png'});

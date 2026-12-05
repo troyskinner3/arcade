@@ -1343,3 +1343,4 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
   only) and hook hold; its own whooshes once per section; Another version in place of the Finish song button.
 - `arrange_test` rewritten (every shape forced on the example; Another version and Undo; a stale Another version; random picks reach
   all shapes; the earlier cases at 16 bars; an 8-bar loop is arranged too, 24 bars). `finish_test` updated for 16 bars and random shapes (passed 4 runs in a row).
+- `corr_test`: its drum box-select now starts on the first drum row (the top row is the Fill row).
