@@ -224,6 +224,8 @@ Draft copy is in `noodle-ios/APP_STORE_LISTING.md`.
 - [ ] Edit pad curves (automation) in the timeline or note editor, Pro only (owner, 28 Nov; `PADS.md`). Not started.
 - [x] Livelier rhythms (syncopation, pushes, genre grooves) in everything Noodle writes (round 29: GROOVES; chorus comping and bass syncopated, bass can lock to the kick).
 - [x] Finish song on one short loop makes a verse and a chorus that really differ (owner, 4 Dec; `FINISH_SONG.md`).
+- [x] Finish song: five song shapes at about 16 bars, random, with Another version (owner, 5 Dec; `FINISH_SONG.md`).
+- [ ] Finish song: more shapes over time (outro, pre-chorus, bridge, key change, stop before the drop; `FINISH_SONG.md` ideas).
 - [ ] Finish song: the same verse / chorus rules for longer songs with their own sections (`FINISH_SONG.md`, next).
 - [x] Finish song: the song's real length, its sections (marked or worked out), each filled for its role; no filling empty bars (round 29).
 - [x] Modern-genre data: Chordonomicon (MIT), McGill Billboard (CC0), Groove MIDI (CC BY 4.0), approved by the owner 26 Nov; genre.json; credited in More → Credits.

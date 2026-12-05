@@ -1336,3 +1336,10 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
   the Fills setting removed, old fills written out as real hits when the editor opens. `fills_test` rewritten (the row, the hits, a
   deleted hit stays deleted, an old every-4-bars loop written out the same). `s2_editor`, `drumed_test`, `kit16_test`, `velocity_test`,
   `copypart_test` pass.
+
+## Round 55, Finish song: five song shapes and Another version (5 Dec)
+- `FINISH_SONG.md` (owner's answers, vision, what was built). A short loop becomes ~16 bars in a random shape (Build-up, Half-time verse,
+  Intro first, Hook first, Breakdown and drop), with a random chorus layer (pad, octave hook, arp, claps), rise (riser, sweep, fill
+  only) and hook hold; its own whooshes once per section; Another version in place of the Finish song button.
+- `arrange_test` rewritten (every shape forced on the example; Another version and Undo; a stale Another version; random picks reach
+  all shapes; the earlier cases at 16 bars). `finish_test` updated for 16 bars and random shapes (passed 4 runs in a row).

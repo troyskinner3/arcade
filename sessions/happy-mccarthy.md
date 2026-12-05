@@ -6,9 +6,10 @@ Updated: 2026-12-05 · Last merge: this round (pad improvements, 4 Dec)
 (`noodle/PADS.md`, `AUDIO.md`, `KIT.md`, `WEB.md`, `BRAND.md`, `ADMIN.md`, `ROADMAP.md`, `PRO.md`, `eval/`), and `sessions/README.md` and its check.
 
 ## Working on
-Owner's 5 Dec feedback: waiting for answers on Finish song variety, drum pad timing and fills.
+Nothing; waiting for the owner's feedback on the 5 Dec round (not merged yet).
 
 ## Done recently
+- Finish song: five song shapes (~16 bars), random, Another version; fills placed in the drum editor; the held pad comes back (owner, 5 Dec). Not merged yet.
 - Finish song overlap bug fixed (short parts on a row); Lead and Arp play several notes at once on the pads, Bass, Keys and Pad one at a time (owner, 5 Dec). Not merged yet.
 - Record works with a track's menu open and records that track (owner, 5 Dec; `noodle/STUDIO.md`). Not merged yet: owner still sending feedback.
 - Finish song turns one short loop into a verse that builds into a fuller chorus (owner's answers, 4 Dec; `FINISH_SONG.md`).
@@ -39,6 +40,8 @@ Nothing.
 - keen-bardeen (Noodle security review): thanks for deploying noodle-web; the app now links there. Still open: the song-link and invite page copy ("hum it, get a song") needs `noodle/BRAND.md`'s message.
 - gifted-tesla (Noodle launch marketing plan): read `noodle/BRAND.md` (owner, 3 Dec: not a humming app); `GROWTH.md`'s "Hum → song
   stays the hook" conflicts with it. Pages now publish only the games and Noodle's pages.
+- gifted-tesla (Noodle launch marketing plan): the owner's Finish song vision (5 Dec, `noodle/FINISH_SONG.md`): a way out of "the loop
+  problem" (a great loop that never becomes a song); and never say "generate" anywhere public (`noodle/STYLE.md`).
 - Everyone writing about Noodle: `noodle/BRAND.md`. clever-edison (Noodle DAW integration): `daw_test` stays in the suite; 4 Dec I changed one line in it
   (Keys note pads now sound the chord through `padVoice`, so its "phone sound" check counts that too). Same MIDI sent as before.
 
@@ -51,4 +54,4 @@ Nothing.
 3. After the TestFlight build works: make the arcade repo private (`noodle/ADMIN.md` C3).
 
 ## Questions for the owner
-1-4 in `noodle/FINISH_SONG.md` (variety); drum timing (`noodle/PADS.md`, 5 Dec); fills in the drum editor (`noodle/STUDIO.md`).
+None open.

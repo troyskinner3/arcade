@@ -406,7 +406,7 @@ function s2Render() {
   });
   if (!S.tracks.length)
     h += `<div class="s2-hint"><b>New song</b>Tap record and pick what you’re recording.<button class="nx-ghost" id="s2Beat" style="margin-top:14px">Start from a beat</button></div>`;
-  h += `<div class="s2-add"><button id="s2Add">+ Add track</button>${finishCan() && !recState ? '<button id="s2Finish" class="s2-finish"><svg class="nx-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>Finish song</button>' : ''}</div><div class="s2-ph" id="s2Ph"></div>${s2.mark ? '<div class="s2-mdim" id="s2MDimL"></div><div class="s2-mdim" id="s2MDimR"></div>' : ''}`;
+  h += `<div class="s2-add"><button id="s2Add">+ Add track</button>${recState ? '' : finishAgainOn() ? '<button id="s2Again" class="s2-finish"><svg class="nx-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0014.3 4.9L20 16M20 20v-4h-4"/></svg>Another version</button>' : finishCan() ? '<button id="s2Finish" class="s2-finish"><svg class="nx-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>Finish song</button>' : ''}</div><div class="s2-ph" id="s2Ph"></div>${s2.mark ? '<div class="s2-mdim" id="s2MDimL"></div><div class="s2-mdim" id="s2MDimR"></div>' : ''}`;
   $('s2In').innerHTML = h;
   s2MarkDraw();
   lanes.forEach((L) => {
@@ -3452,10 +3452,10 @@ function s2Init() {
       e.target.id === 's2Add'
     )
       s2AddSheet(false);
-    else if (e.target.closest('#s2Finish')) {
-      const b = e.target.closest('#s2Finish');
+    else if (e.target.closest('#s2Finish, #s2Again')) {
+      const b = e.target.closest('#s2Finish, #s2Again');
       b.disabled = true;
-      finishSong().then((ok) => {
+      (b.id === 's2Again' ? finishAgain() : finishSong()).then((ok) => {
         if (ok) {
           playFrom = 0;
           s2.cur = 0;

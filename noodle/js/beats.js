@@ -768,180 +768,380 @@ function holdChords(notes, span) {
   }
   return out;
 }
-/* Finish song on one short loop (owner, 4 Dec: "the snippet is a seed from which we make a song"): your loop is the chorus, the full
-   version; the verse is built from it with less in it and builds into the chorus. Verse: lighter drums (kick and snare, half the hi-hats,
-   no claps, open hats or extra percussion), the hook (the highest lead / arp) out for its first half, chords held, a fill in its last bar,
-   the Low pass slightly closed. Chorus: your loop as it was, plus one layer (a pad under the chords, else the hook an octave up), a crash
-   on its first beat, a riser and an impact going in. Returns what it changed (FINISH_SONG.md). */
-function arrangeSeed(own, h, N, miss) {
-  const H = h * 16,
-    done = [],
+/* Finish song on one short loop (owner, 4-5 Dec: "the snippet is a seed from which we make a song"; "would love for this to feel limitless"):
+   the loop becomes a song of about 16 bars in one of several shapes, picked at random; Another version tries a different shape and
+   different choices (FINISH_SONG.md). Every shape keeps the loop recognisable: it plays as you made it in the first full section, and the
+   other sections are copies with less in them (or more, in a chorus). */
+const SHAPES = {
+  build: {
+    units: 2,
+    plan: (r) => [
+      ['Verse', Math.floor(r / 2)],
+      ['Chorus', r - Math.floor(r / 2)],
+    ],
+  },
+  half: {
+    units: 2,
+    plan: (r) => [
+      ['Verse', Math.floor(r / 2)],
+      ['Chorus', r - Math.floor(r / 2)],
+    ],
+    verse: 'half',
+  },
+  intro: {
+    units: 3,
+    plan: (r) => {
+      const i = Math.max(1, Math.round(r / 8)),
+        v = Math.max(1, Math.floor((r - i) / 2));
+      return [
+        ['Intro', i],
+        ['Verse', v],
+        ['Chorus', r - i - v],
+      ];
+    },
+  },
+  hook: {
+    units: 3,
+    plan: (r) => {
+      const c = Math.max(1, Math.round(r / 4));
+      return [
+        ['Chorus', c],
+        ['Verse', r - 2 * c],
+        ['Chorus', c],
+      ];
+    },
+  },
+  drop: {
+    units: 3,
+    plan: (r) => {
+      const c = Math.max(1, Math.round((r * 3) / 8)),
+        br = Math.max(1, Math.round(r / 4));
+      return [
+        ['Chorus', c],
+        ['Breakdown', br],
+        ['Drop', r - c - br],
+      ];
+    },
+  },
+};
+const finishUnits = (E) => Math.max(2, Math.round(16 / E));
+/* the shape and the choices inside it: random, avoiding the ones just heard (Another version) */
+function finishPick(E, avoid, force) {
+  const r = finishUnits(E),
+    ids = Object.keys(SHAPES).filter((k) => SHAPES[k].units <= r),
+    fresh = ids.filter((k) => !(avoid || []).includes(k)),
+    shape = (force && force.shape) || pickOne(fresh.length ? fresh : ids);
+  return {
+    shape,
+    r,
+    layer: (force && force.layer) || pickOne(['pad', 'octave', 'arp', 'claps']),
+    rise: (force && force.rise) || (Math.random() < 0.55 ? 'riser' : Math.random() < 0.5 ? 'sweepUp' : 'fill'),
+    hold: (force && force.hold) || (Math.random() < 0.6 ? 'half' : 'whole'),
+  };
+}
+const SEC_TREAT = { Intro: 'sparse', Verse: 'thin', Chorus: 'full', Drop: 'full', Breakdown: 'break' };
+/* the loop's copies, section by section: what each section keeps */
+function arrangeSeed(own, secs, E, P) {
+  const done = [],
     drum = (t) => /drum/.test(INST[t.inst].kind),
     sndOf = (d) => (S.kit.slots.find((x) => x.id === d) || { sound: d }).sound,
     slot = (d) => (S.kit.slots.find((x) => x.sound === d) || S.kit.slots.find((x) => x.id === d) || { id: d }).id,
     all = own.filter((t) => t.inst !== 'mix'),
     seeds = all.filter((t) => t.inst !== 'fx'),
-    inst = (t) => S.tracks.filter((x) => x === t || x.copyOf === t.id),
-    len = (x) => (x.len || 1) * 16;
-  /* your loop itself goes to the chorus (where it plays as you made it); the verse gets the copies */
+    len = (x) => (x.len || 1) * 16,
+    treat = (sec) => (sec.name === 'Verse' && P.shape === 'half' ? 'half' : SEC_TREAT[sec.name] || 'thin'),
+    secAt = (st) => secs.find((x) => st >= x.a * 16 && st < x.b * 16) || secs[secs.length - 1],
+    full = secs.find((x) => treat(x) === 'full'),
+    F = full ? full.a * 16 : 0,
+    kill = (x) => {
+      const k = S.tracks.indexOf(x);
+      if (k >= 0) S.tracks.splice(k, 1);
+    };
+  /* your loop itself goes to the first full section (where it plays as you made it) */
   all.forEach((t) => {
     const o = t.off || 0;
-    if (o >= H) return;
-    const c = S.tracks.find((x) => x.copyOf === t.id && x.off === o + H && x.len === t.len);
+    if (o >= E * 16 || !F) return;
+    const c = S.tracks.find((x) => x.copyOf === t.id && x.off === o + F && x.len === t.len);
     if (c) [t.off, c.off] = [c.off, o];
   });
-  const verse = (t) => inst(t).filter((x) => (x.off || 0) + len(x) <= H);
-  const pitch = (t) => {
+  const lane = (t) => S.tracks.filter((x) => s2LaneId(x) === s2LaneId(t)),
+    pitch = (t) => {
       const ns = t.notes || [];
-      return ns.reduce((s, n) => s + Math.round(n.p), 0) / Math.max(1, ns.length) + 12 * (t.oct || 0);
+      return ns.reduce((s2, n) => s2 + Math.round(n.p), 0) / Math.max(1, ns.length) + 12 * (t.oct || 0);
     },
-    hooks = seeds.filter((t) => (t.inst === 'lead' || t.inst === 'arp') && t.notes && t.notes.length).sort((a, c) => pitch(c) - pitch(a)),
-    hook = hooks[0],
-    rest = seeds.filter((t) => t !== hook && t.inst !== 'vox');
-  /* your own transitions stay in the chorus; the verse keeps only the lift into it */
-  all
-    .filter((t) => t.inst === 'fx')
-    .forEach((t) =>
-      verse(t).forEach((x) => {
-        S.tracks.splice(S.tracks.indexOf(x), 1);
-        done.push('fx');
-      }),
-    );
-  /* 1. lighter drums in the verse */
-  const thin = new Set(['clap', 'openhat', 'crash', 'ride', 'tamb', 'shaker', 'cowbell', 'triangle', 'conga']);
-  seeds.filter(drum).forEach((t) =>
-    verse(t).forEach((x) => {
-      const n = x.hits.length;
-      x.hits = x.hits.filter((hh) => {
-        const k = sndOf(hh.d);
-        return !thin.has(k) && !(/hat/.test(k) && hh.s % 4 !== 0);
-      });
-      if (x.hits.length < n) done.push('drums');
-    }),
-  );
-  /* 2. the hook waits for the verse's second half (only when something else keeps playing) */
-  if (hook && rest.length) {
-    const cut = Math.floor(h / 2) * 16;
-    verse(hook).forEach((x) => {
-      const o = x.off || 0;
-      x.notes = x.notes.filter((n) => o + n.s >= cut);
-      if (!x.notes.length) S.tracks.splice(S.tracks.indexOf(x), 1);
-      done.push('hook');
-    });
-  }
-  /* 3. chords held */
-  seeds
-    .filter((t) => t !== hook && (t.inst === 'keys' || t.inst === 'pad') && t.notes && t.notes.length)
-    .forEach((t) =>
-      verse(t).forEach((x) => {
+    hook = seeds.filter((t) => (t.inst === 'lead' || t.inst === 'arp') && t.notes && t.notes.length).sort((a, c) => pitch(c) - pitch(a))[0],
+    others =
+      seeds.filter((t) => t !== hook && t.inst !== 'vox' && t.inst !== 'bass').length + seeds.filter((t) => t.inst === 'bass').length;
+  const thinSet = new Set(['clap', 'openhat', 'crash', 'ride', 'tamb', 'shaker', 'cowbell', 'triangle', 'conga']);
+  const seen = new Set();
+  [...new Set(all.map((t) => s2LaneId(t)))].forEach((ln) => {
+    const t0 = all.find((t) => s2LaneId(t) === ln);
+    lane(t0).forEach((x) => {
+      if (seen.has(x)) return;
+      seen.add(x);
+      const o = x.off || 0,
+        sec = secAt(o),
+        tr = treat(sec),
+        rel = (st) => o + st;
+      if (x.inst === 'fx') {
+        /* your own transitions once per section, not on every repeat (owner, 5 Dec: fewer rises); none in a breakdown */
+        if (tr === 'break' || o !== sec.a * 16) {
+          kill(x);
+          done.push('fx');
+        }
+        return;
+      }
+      if (tr === 'full') return;
+      if (drum(x)) {
+        const n = x.hits.length;
+        if (tr === 'break') {
+          kill(x);
+          done.push('drums');
+          return;
+        }
+        x.hits = x.hits.filter((h) => {
+          const k = sndOf(h.d),
+            st = h.s % 16;
+          if (tr === 'sparse') return (/hat/.test(k) && h.s % 4 === 0) || (k === 'kick' && st === 0);
+          if (thinSet.has(k)) return false;
+          if (/hat/.test(k)) return h.s % 4 === 0;
+          if (tr === 'half') {
+            if (k === 'kick') return st === 0 || st === 10;
+            if (k === 'snare') return st === 8;
+          }
+          return true;
+        });
+        if (tr === 'half')
+          for (let b0 = 0; b0 < len(x); b0 += 16)
+            if (!x.hits.some((h) => h.s === b0 + 8 && sndOf(h.d) === 'snare')) x.hits.push({ s: b0 + 8, d: slot('snare'), v: 0.9 });
+        x.hits.sort((a, c) => a.s - c.s);
+        if (x.hits.length !== n) done.push('drums');
+        if (!x.hits.length) kill(x);
+        return;
+      }
+      if (x.inst === 'bass') {
+        if (tr === 'sparse' || tr === 'break') {
+          kill(x);
+          done.push('bass');
+        }
+        return;
+      }
+      if (hook && (x === hook || x.copyOf === hook.id || s2LaneId(x) === s2LaneId(hook)) && others) {
+        /* the hook waits: out of an intro, out of the verse's first half (or all of it) */
+        const cut =
+          tr === 'break' ? 0 : tr === 'sparse' || P.hold === 'whole' ? sec.b * 16 : (sec.a + Math.floor((sec.b - sec.a) / 2)) * 16;
+        const n = x.notes.length;
+        x.notes = x.notes.filter((nn) => rel(nn.s) >= cut);
+        if (x.notes.length !== n) done.push('hook');
+        if (!x.notes.length) kill(x);
+        return;
+      }
+      if (x.inst === 'vox' && tr === 'sparse') {
+        kill(x);
+        done.push('vox');
+        return;
+      }
+      if ((x.inst === 'keys' || x.inst === 'pad') && x.notes && x.notes.length) {
         const was = JSON.stringify(x.notes);
         x.notes = holdChords(x.notes, len(x));
         if (JSON.stringify(x.notes) !== was) done.push('chords');
-      }),
-    );
-  /* 4. a fill in the verse's last bar; a crash on the chorus's first beat */
-  seeds.filter(drum).forEach((t) => {
-    const last = inst(t).find((x) => (x.off || 0) <= H - 16 && (x.off || 0) + len(x) >= H),
-      first = inst(t).find((x) => (x.off || 0) === H);
-    if (last) {
-      const r = H - 16 - (last.off || 0),
-        sn = slot('snare');
-      last.hits = last.hits.filter((hh) => hh.s < r + 8 || hh.s >= r + 16);
-      for (let x = 8; x < 16; x++)
-        if (x % 2 === 0 || x >= 12) last.hits.push({ s: r + x, d: sn, v: +(0.45 + (0.4 * (x - 8)) / 7).toFixed(2) });
-      last.hits.sort((a, c) => a.s - c.s);
-      done.push('fill');
-    }
-    if (first && S.kit.slots.some((x) => x.sound === 'crash') && !first.hits.some((hh) => hh.s === 0 && sndOf(hh.d) === 'crash')) {
-      first.hits.push({ s: 0, d: slot('crash'), v: 0.8 });
-      first.hits.sort((a, c) => a.s - c.s);
-      done.push('crash');
-    }
+      }
+    });
   });
-  return { done, hook, H };
+  /* into each full section: a fill in the bar before (when drums play there) and a crash on its first beat */
+  secs.forEach((sec, i) => {
+    if (treat(sec) !== 'full') return;
+    const A = sec.a * 16,
+      prev = secs[i - 1];
+    seeds.filter(drum).forEach((t) => {
+      const ls = lane(t),
+        last =
+          prev && treat(prev) !== 'full' && treat(prev) !== 'break' && ls.find((x) => (x.off || 0) <= A - 16 && (x.off || 0) + len(x) >= A),
+        first = ls.find((x) => (x.off || 0) === A);
+      if (last) {
+        const r = A - 16 - (last.off || 0),
+          sn = slot('snare');
+        last.hits = last.hits.filter((h) => h.s < r + 8 || h.s >= r + 16);
+        for (let x = 8; x < 16; x++)
+          if (x % 2 === 0 || x >= 12) last.hits.push({ s: r + x, d: sn, v: +(0.45 + (0.4 * (x - 8)) / 7).toFixed(2) });
+        last.hits.sort((a, c) => a.s - c.s);
+        done.push('fill');
+      }
+      if (i > 0 && first && S.kit.slots.some((x) => x.sound === 'crash') && !first.hits.some((h) => h.s === 0 && sndOf(h.d) === 'crash')) {
+        first.hits.push({ s: 0, d: slot('crash'), v: 0.8 });
+        first.hits.sort((a, c) => a.s - c.s);
+        done.push('crash');
+      }
+    });
+  });
+  return { done, hook, treat };
 }
-/* after the parts are in: one more layer in the chorus, the lift into it, the verse a little darker */
-function arrangeChorus(ar, h, N, miss, add, ok) {
-  const { hook, H } = ar,
+/* after the parts are in: the chorus layer (one of several), the transitions, the filter */
+function arrangeAfter(ar, secs, N, miss, add, ok, P) {
+  const { hook, treat } = ar,
     done = ar.done,
-    chordLane = S.tracks
-      .concat(add)
-      .find(
-        (t) =>
-          (t.inst === 'keys' || t.inst === 'pad') && t.notes && t.notes.length && (t.off || 0) <= H && (t.off || 0) + (t.len || 1) * 16 > H,
-      ),
-    all = S.tracks.concat(add);
-  if (chordLane && !all.some((t) => t.inst === 'pad') && ok('Warm pad')) {
-    const lane = s2LaneId(chordLane),
-      notes = [];
-    all
-      .filter((t) => (t.inst === 'keys' || t.inst === 'pad') && (t === chordLane || s2LaneId(t) === lane) && (t.off || 0) >= H)
-      .forEach((t) => t.notes.forEach((n) => notes.push({ ...n, s: n.s + (t.off || 0) - H })));
-    if (notes.length) {
-      add.push(
-        mkTrack('pad', {
+    all = () => S.tracks.concat(add),
+    fulls = secs.filter((x) => treat(x) === 'full'),
+    inSec = (t, sec) => (t.off || 0) >= sec.a * 16 && (t.off || 0) < sec.b * 16,
+    chordLane = all().find((t) => (t.inst === 'keys' || t.inst === 'pad') && t.notes && t.notes.length && fulls.some((f) => inSec(t, f))),
+    chordNotes = (sec) => {
+      const out = [];
+      all()
+        .filter((t) => chordLane && s2LaneId(t) === s2LaneId(chordLane) && inSec(t, sec))
+        .forEach((t) => t.notes.forEach((n) => out.push({ ...n, s: n.s + (t.off || 0) - sec.a * 16 })));
+      return out;
+    },
+    kitClap = S.kit.slots.find((x) => x.sound === 'clap'),
+    can = {
+      pad: !!chordLane && !all().some((t) => t.inst === 'pad') && ok('Warm pad'),
+      octave: !!hook,
+      arp: !!chordLane && ['Pluck', 'Bell', 'Glass'].some(ok),
+      claps: !!kitClap && all().some((t) => /drum/.test(INST[t.inst].kind) && fulls.some((f) => inSec(t, f))),
+    };
+  let layer = can[P.layer] ? P.layer : ['pad', 'octave', 'arp', 'claps'].find((k) => can[k]);
+  const usedSnd = new Set(all().map((t) => t.sound)),
+    arpList = ['Pluck', 'Bell', 'Glass'].filter(ok),
+    arpSnd = pickOne(
+      arpList.filter((x) => !usedSnd.has(x)).length ? arpList.filter((x) => !usedSnd.has(x)) : arpList,
+    ); /* not a sound the song already uses */
+  let laneId = null;
+  if (layer)
+    fulls.forEach((sec) => {
+      const span = (sec.b - sec.a) * 16;
+      if (layer === 'pad' || layer === 'arp') {
+        const ns = chordNotes(sec);
+        if (!ns.length) return;
+        const t = mkTrack(layer === 'pad' ? 'pad' : 'arp', {
           id: S.nextId++,
-          off: H,
-          len: N - h,
+          ...(laneId ? { lane: laneId } : {}),
+          off: sec.a * 16,
+          len: sec.b - sec.a,
           lenSet: true,
           rep: false,
           picked: true,
-          sound: 'Warm pad',
-          vol: 34,
-          send: 45,
-          oct: chordLane.oct || 0,
+          sound: layer === 'pad' ? 'Warm pad' : arpSnd,
+          vol: layer === 'pad' ? 34 : 36,
+          send: layer === 'pad' ? 45 : 35,
+          oct: layer === 'pad' ? chordLane.oct || 0 : 0,
           chordType: chordLane.chordType || 'triad',
-          notes: holdChords(notes, (N - h) * 16).map((n) => ({ ...n, v: 0.6 })),
-        }),
-      );
-      done.push('pad');
-    }
-  } else if (hook) {
-    let lane = null;
-    S.tracks
-      .filter((x) => (x === hook || x.copyOf === hook.id) && (x.off || 0) >= H)
-      .forEach((x) => {
-        const t = mkTrack(hook.inst, {
-          id: S.nextId++,
-          ...(lane ? { lane } : {}),
-          off: x.off,
-          len: x.len,
-          lenSet: true,
-          rep: false,
-          picked: true,
-          sound: hook.sound,
-          vol: Math.round((hook.vol || 60) * 0.55),
-          send: hook.send ?? 30,
-          oct: hook.oct || 0,
-          notes: x.notes.map((n) => ({ ...n, p: n.p + 12 })),
+          notes: holdChords(ns, span).map((n) =>
+            layer === 'pad' ? { ...n, v: 0.6 } : { ...n, p: 62 + ((((Math.round(n.p) - 62) % 12) + 12) % 12), v: 0.62 },
+          ),
         });
-        if (!lane) lane = t.id;
+        if (!laneId) laneId = t.id;
         add.push(t);
+      } else if (layer === 'octave') {
+        S.tracks
+          .filter((x) => s2LaneId(x) === s2LaneId(hook) && inSec(x, sec) && x.notes && x.notes.length)
+          .forEach((x) => {
+            const t = mkTrack(hook.inst, {
+              id: S.nextId++,
+              ...(laneId ? { lane: laneId } : {}),
+              off: x.off,
+              len: x.len,
+              lenSet: true,
+              rep: false,
+              picked: true,
+              sound: hook.sound,
+              vol: Math.round((hook.vol || 60) * 0.55),
+              send: hook.send ?? 30,
+              oct: hook.oct || 0,
+              notes: x.notes.map((n) => ({ ...n, p: n.p + 12 })),
+            });
+            if (!laneId) laneId = t.id;
+            add.push(t);
+          });
+      } else if (layer === 'claps')
+        all()
+          .filter((t) => /drum/.test(INST[t.inst].kind) && inSec(t, sec) && t.hits)
+          .forEach((t) => {
+            for (let s0 = 0; s0 < (t.len || 1) * 16; s0 += 16)
+              [4, 12].forEach((x) => {
+                if (!t.hits.some((h) => h.s === s0 + x && h.d === kitClap.id)) t.hits.push({ s: s0 + x, d: kitClap.id, v: 0.8 });
+              });
+            t.hits.sort((a, c) => a.s - c.s);
+          });
+    });
+  if (layer) done.push('layer ' + layer);
+  /* transitions, on your own Transitions row if you have one: into a full section a riser or a sweep (or only the drum fill) and an impact;
+     into a breakdown a downlifter. At most one rise per change (owner, 5 Dec) */
+  const P16 = N * 16,
+    fxs = [];
+  secs.forEach((sec, i) => {
+    const prev = secs[i - 1];
+    if (!prev) return;
+    const A = sec.a * 16;
+    if (treat(sec) === 'full' && treat(prev) !== 'full') {
+      if (P.rise !== 'fill') fxs.push({ ...fxNew(P.rise, A - 16, P16), l: 16, v: 0.32 });
+      fxs.push({ ...fxNew('impact', A, P16), v: 0.35 });
+    } else if (treat(sec) === 'break') fxs.push({ ...fxNew('down', A, P16), l: 16, v: 0.3 });
+  });
+  if (fxs.length) {
+    const mine = S.tracks.find((t) => t.inst === 'fx' && !t.guide),
+      t = mkTrack('fx', { id: S.nextId++, ...(mine ? { lane: s2LaneId(mine) } : {}), off: 0, len: N, lenSet: true, rep: false });
+    /* on a row with your own parts: only the bars around each change, so they don't overlap */
+    if (mine) {
+      fxs.forEach((f) => {
+        const a0 = Math.floor(f.s / 16) * 16,
+          ln = Math.ceil((f.s + f.l - a0) / 16);
+        S.tracks
+          .filter(
+            (x) =>
+              x.inst === 'fx' && s2LaneId(x) === s2LaneId(mine) && (x.off || 0) < a0 + ln * 16 && (x.off || 0) + (x.len || 1) * 16 > a0,
+          )
+          .forEach((x) => S.tracks.splice(S.tracks.indexOf(x), 1));
+        add.push(
+          Object.assign(mkTrack('fx', { id: S.nextId++, lane: s2LaneId(mine), off: a0, len: ln, lenSet: true, rep: false }), {
+            fxs: [{ ...f, s: f.s - a0 }],
+          }),
+        );
       });
-    if (lane) done.push('double');
+    } else {
+      t.fxs = fxs.sort((a, c) => a.s - c.s);
+      add.push(t);
+    }
+    done.push('lift');
   }
-  if (!miss.includes('fx')) {
-    /* on your own Transitions row: a riser in the verse's last bar, an impact on the chorus's first beat */
-    const mine = S.tracks.find((t) => t.inst === 'fx' && !t.guide && (t.off || 0) === H),
-      t = mkTrack('fx', {
+  /* the filter: closed in the quieter sections, opening into a full one (a breakdown closes instead) */
+  if (miss.includes('mix')) {
+    let first = null;
+    secs.forEach((sec) => {
+      const tr = treat(sec);
+      if (tr === 'full') return;
+      const nodes =
+        tr === 'break'
+          ? [
+              { t: 0, v: 0.15 },
+              { t: 1, v: 0.6 },
+            ]
+          : tr === 'sparse'
+            ? [
+                { t: 0, v: 0.55 },
+                { t: 1, v: 0.12 },
+              ]
+            : [
+                { t: 0, v: 0.4 },
+                { t: 0.75, v: 0.32 },
+                { t: 1, v: 0.05 },
+              ];
+      const t = mkTrack('mix', {
         id: S.nextId++,
-        ...(mine ? { lane: s2LaneId(mine) } : {}),
-        off: H - 16,
-        len: mine ? 1 : 2,
+        ...(first ? { lane: first } : {}),
+        off: sec.a * 16,
+        len: sec.b - sec.a,
         lenSet: true,
         rep: false,
       });
-    t.fxs = [{ ...fxNew('riser', 0, 16), l: 16, v: 0.32 }];
-    if (mine) {
-      mine.fxs = mine.fxs.filter((f) => f.s >= 4).concat({ ...fxNew('impact', 0, N * 16 - H), v: 0.35 });
-      mine.fxs.sort((a, c) => a.s - c.s);
-    } else t.fxs.push({ ...fxNew('impact', 16, 32), v: 0.35 });
-    add.push(t);
-    done.push('lift');
+      t.mfx = { k: 'lp', curve: { nodes, curves: nodes.slice(1).map(() => null) }, params: {} };
+      t.picked = true;
+      if (!first) first = t.id;
+      add.push(t);
+    });
+    if (first) done.push('dark');
   }
-  return done;
+  return { done, layer };
 }
-async function finishSong() {
+async function finishSong(opts = {}) {
   const miss = finishMissing(),
     short = finishShort();
   if (!miss.length && !short) return false;
@@ -950,15 +1150,14 @@ async function finishSong() {
   } catch (e) {}
   pvEnd(true);
   flushSave();
+  const mem = opts.again && s2.finishMem ? s2.finishMem : { used: [] };
+  mem.before = hist.cur; /* what Another version and Undo go back to */
   const own = finishOwn();
   const E = finishEnd(own),
     grown = E < 8,
     arrange = grown && !finishTyped(),
-    N = arrange
-      ? E * 2 * Math.ceil(4 / E)
-      : grown
-        ? 8
-        : E; /* arranged: a verse and a chorus of whole loops (8 bars; 12 for a 3-bar loop) */
+    P = arrange ? finishPick(E, mem.used, opts.force) : null,
+    N = arrange ? P.r * E : grown ? 8 : E; /* arranged: whole loops, about 16 bars (owner, 5 Dec) */
   /* a short song grows: your parts repeat to fill 8 bars (copies, so each can be changed on its own); looping parts simply keep looping,
      except when the loop is arranged into a verse and a chorus: then they are written out too */
   if (grown) {
@@ -1025,8 +1224,20 @@ async function finishSong() {
     K = currentKey();
   }
   K = { ...K, set: SCALES[PARENT[K.scale] || K.scale] || K.set };
-  const { secs, marked } = finishSections(N, E, grown);
-  const ar = arrange ? arrangeSeed(own, N / 2, N, miss) : null;
+  const { secs, marked } = arrange
+    ? (() => {
+        let a = 0;
+        return {
+          secs: SHAPES[P.shape].plan(P.r).map(([name, u]) => {
+            const x = { a, b: a + u * E, name };
+            a = x.b;
+            return x;
+          }),
+          marked: true,
+        };
+      })()
+    : finishSections(N, E, grown);
+  const ar = arrange ? arrangeSeed(own, secs, E, P) : null;
   const ok = (snd) => !proLocked(snd),
     add = [],
     got = [],
@@ -1158,7 +1369,7 @@ async function finishSong() {
   ['drums', 'chords', 'bass', 'lead'].forEach((k) => {
     if (lanes[k]) got.push({ drums: 'drums', chords: 'chords', bass: 'bass', lead: 'a melody' }[k]);
   });
-  if (miss.includes('fx')) {
+  if (miss.includes('fx') && !ar) {
     const fxs = [],
       P = N * 16;
     secs.forEach((sec, i) => {
@@ -1176,20 +1387,11 @@ async function finishSong() {
     add.push(t);
     got.push('transitions');
   }
-  if (ar) arrangeChorus(ar, N / 2, N, miss, add, ok);
-  if (miss.includes('mix') && ar) {
-    /* the verse a little darker: the Low pass slightly closed, opening into the chorus */
-    const nodes = [
-      { t: 0, v: 0.4 },
-      { t: 0.75, v: 0.32 },
-      { t: 1, v: 0.05 },
-    ];
-    const t = mkTrack('mix', { id: S.nextId++, off: 0, len: N / 2, lenSet: true, rep: false });
-    t.mfx = { k: 'lp', curve: { nodes, curves: nodes.slice(1).map(() => null) }, params: {} };
-    t.picked = true;
-    add.push(t);
-    got.push('a mix effect');
-    ar.done.push('dark');
+  let after = null;
+  if (ar) {
+    after = arrangeAfter(ar, secs, N, miss, add, ok, P);
+    if (miss.includes('fx') && after.done.includes('lift')) got.push('transitions');
+    if (miss.includes('mix') && after.done.includes('dark')) got.push('a mix effect');
   } else if (miss.includes('mix')) {
     const intro = secs.find((x) => x.name === 'Intro'),
       outro = secs.find((x) => x.name === 'Outro'); /* on a real moment: an intro opening up, an outro closing, else the last bar */
@@ -1243,19 +1445,24 @@ async function finishSong() {
   });
   warmSounds();
   save();
+  flushSave();
+  if (P) mem.used = mem.used.concat(P.shape).slice(-(Object.keys(SHAPES).length - 1));
+  mem.after = hist.cur; /* Another version shows while the song is still exactly this */
+  s2.finishMem = mem;
   renderTracks();
   scheduleRender();
   const list = got.length > 1 ? got.slice(0, -1).join(', ') + ' and ' + got[got.length - 1] : got[0] || 'nothing new',
     names = [...new Set(secs.map((x) => x.name))];
   toast(
     ar && labelled
-      ? `Your loop is now a verse that builds into a fuller chorus${got.length ? `, with ${list} added` : ''}. Undo takes it out.`
+      ? `Your loop is now a song: ${secs.map((x) => x.name).join(', ')}. Another version tries a different one.`
       : `Added ${list}${labelled ? `, in sections: ${names.join(', ')}` : ''}. Undo takes it out.`,
     5600,
   );
   track(
     'finish_song',
-    (ar ? ['arranged'] : [])
+    (opts.again ? ['again'] : [])
+      .concat(ar ? ['arranged', P.shape, (after && after.layer) || ''] : [])
       .concat(got)
       .join(' ')
       .replace(/[^A-Za-z ]/g, '')
@@ -1263,6 +1470,23 @@ async function finishSong() {
     add.length,
   ); /* usage: what Finish song added, and how many parts (counted from 3 Dec) */
   return true;
+}
+/* Another version (owner, 5 Dec): back to the song as it was before Finish song, then finished again with a different shape and choices.
+   Shown while the finished song is unchanged; Undo still goes back to the song before Finish song. */
+const finishAgainOn = () =>
+  !!(typeof s2 !== 'undefined' && s2.finishMem && s2.finishMem.after && hist.cur === s2.finishMem.after && !saveTimer);
+async function finishAgain() {
+  flushSave();
+  const mem = s2.finishMem;
+  if (!mem || !mem.before || !finishAgainOn()) {
+    renderTracks();
+    return false;
+  } /* the song was changed since: nothing is undone behind your back */
+  await restoreSnap(mem.before);
+  if (hist.undo[hist.undo.length - 1] === mem.before) hist.undo.pop();
+  hist.cur = mem.before;
+  hist.redo = [];
+  return finishSong({ again: true });
 }
 
 /* ---- Chords and bass from data (round 24; owner: "account for rhythm, not just the progression"). noodle/harmony.json is learned from
