@@ -1397,10 +1397,6 @@ input[type='range']::-moz-range-thumb {
 .nx-sheet h2 {
   padding-right: 44px;
 }
-.s2-sheet .s2-recb {
-  opacity: 0.35;
-  pointer-events: none;
-}
 .s2-sheet .nx-sheet {
   padding-bottom: 14px;
 }
@@ -3177,8 +3173,9 @@ input[type='range']::-moz-range-thumb {
 .s2 .ed-keys button:disabled {
   opacity: 0.4;
 }
-.ed-fill .s2-i {
-  margin-left: 6px;
+.glabels .fillrow {
+  color: var(--s2-amber, #d4a017);
+  font-weight: 700;
 }
 .s2 .ed-keys button {
   border: 1px solid var(--s2-line);
@@ -4295,7 +4292,8 @@ select.nx-txt {
   padding: 6px 16px;
   min-height: 36px;
 }
-.ti-daw .s2-i {
+.ti-daw .s2-i,
+.ti-mod .s2-i {
   display: inline-grid;
   width: 18px;
   height: 18px;
@@ -4316,7 +4314,7 @@ select.nx-txt {
   margin: 4px 0;
 }
 /* the pad screen's Instrument and Sound (PADS.md): one row under the title (owner, 4 Dec: the title was squeezed when they sat beside it),
-   Instrument, Sound, then ‹ › for the sounds; the Drums / Percussion sets */
+   Instrument, Sound, then on the Play pad its Mod (owner, 5 Dec: in place of the ‹ › sound arrows); the Drums / Percussion sets */
 .ti-pick {
   display: flex;
   gap: 8px;
@@ -4343,6 +4341,29 @@ select.nx-txt {
   width: auto;
   min-width: 0;
 }
+.ti-pick {
+  flex-wrap: wrap; /* Mod on its own row: three dropdowns don't fit across a phone */
+}
+.ti-mod {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex: 1 0 100%;
+  min-width: 0;
+}
+.ti-mod > span {
+  display: flex;
+  align-items: center;
+  flex: none;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--s2-muted, var(--muted));
+}
+.ti-mod select.nx-txt.ti-sel {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
 select.nx-txt.ti-sel {
   height: 38px;
   font-size: 15px;
@@ -4350,22 +4371,8 @@ select.nx-txt.ti-sel {
   background-size: 28px 38px;
 }
 select.nx-txt.ti-sel:disabled,
-.ti-arr button:disabled,
 .ti-set:disabled {
   opacity: 0.45;
-}
-.ti-arr {
-  display: flex;
-  gap: 6px;
-  flex: none;
-}
-.ti-arr .nx-ghost {
-  width: 38px;
-  height: 38px;
-  min-width: 0;
-  padding: 0;
-  font-size: 20px;
-  line-height: 1;
 }
 .ti-sets {
   display: flex;

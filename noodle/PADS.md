@@ -72,7 +72,7 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
     the kit; the others follow (`padDrumSets`; test `kitpads_test`).
   - The ~0.5 s delay (owner points 2.1 to 2.3, 10, 11): `AUDIO.md`.
 - **Owner's answers (4 Dec), built:**
-  1. **Lead and Bass: one note at a time** (owner: "sounds good"). Holding two Note pads made the sound flip between the two notes live
+  1. **Lead and Bass: one note at a time** (owner: "sounds good"; changed 5 Dec: Bass, Keys and Pad one at a time; Lead and Arp several at once). Holding two Note pads made the sound flip between the two notes live
      (two notes a step apart, low down), but the part kept them as two separate notes. Now a second pad stops the first, live and in
      the part (the newest wins; lifting it doesn't go back to the older pad: press that again). Two pads at the same moment keep the
      newer one. The Play pad: the newest finger plays, another finger is ignored until it lifts and lands again. Keys, Pad and Arp still
@@ -171,3 +171,69 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
   highlight belongs to the note's page and button (`padLitSync` in `beats.js`): it goes when you swipe away, comes back when you swipe
   back while still holding, and shows on the peeking page while it slides in. Only a new tap that starts a sound lights a pad.
   Test `pads47_test` (check 5).
+- 5 Dec (owner, new build): **Lead should play several notes at once on the Note pads** ("hold a note with one finger then play more
+  notes with my other fingers and have them all make sounds"), just not Bass. Pads now use `PAD_MONO` for "newest pad wins".
+  Correction the same day (owner: "we explicitly agreed we do NOT want multiple chords playing simultaneously"; "polyphony" was the
+  wrong word): Keys and Pad note pads sound a whole chord, so they work like Bass, a new pad ends the one before. `PAD_MONO` = Bass,
+  Keys, Pad. Lead and Arp play several at once (Arp for the owner to try; may change). `answers46_test` checks Keys and Pad hold one,
+  Lead and Arp two. `TAP_MONO` (Lead and Bass) still decides how a sung take is read and joined
+  notes; unchanged. Tests `answers46_test`, `swipe_test`, `pads47_test`, `holdnote_test`, `tapin_test` pass.
+- 5 Dec (owner): **drum pad hits land one step early** "if I'm even slightly off". How it works now: a drum pad hit goes to the
+  **nearest 16th** (whatever Snap says), so up to half a 16th early or late is forgiven (at 116 BPM, about 65 ms). The time of a hit is
+  where your finger landed minus how late the phone's sound comes out (headphones and Bluetooth add more), because you tap to what you
+  hear. If that delay is overestimated (common with Bluetooth), every hit lands early. Proposal and questions below (asked 5 Dec).
+  Proposal: lean toward the later step (a hit up to about two thirds of a 16th early counts as the next step; most people play a little
+  early), and record each take's average offset in the error-free usage counts so a consistent early lean on a device can be corrected.
+  Questions: (a) were you on Bluetooth / AirPods or the phone speaker? (b) OK to lean toward the later step? (c) should drum pads follow
+  the Snap setting (Snap 1/8 puts hits on 8ths) or always the nearest 16th?
+- 5 Dec (owner's answers on drum timing): phone speaker (so the sound delay is small: likely a few early taps, owner: "maybe it was
+  just really bad user error"); leaning to the later step: owner pointed out more than half a step would push late hits the wrong way
+  (right: the boundary only moves, it doesn't widen), so it stays the nearest 16th; drum pads keep the nearest 16th, not the Snap
+  setting. Nothing changed; if it keeps happening, the next step is measuring each take's average lean.
+- 5 Dec (owner): **lifting the newer pad brings the held one back** on Bass, Keys and Pad (and chord pads): hold A, press B (A goes
+  quiet), lift B while A is still held: A sounds again, and in a take it starts again as a new note from that moment (`padBringBack`).
+  Test `answers46_test` (live: A sounding again; the take reads A, B, A).
+
+## Play pad: more controls for up and down (5 Dec, built)
+Owner (5 Dec): the Play pad needs more modulation before the next build; drop the ‹ › arrows (top right) to make room for a dropdown that
+picks what up and down controls; open to Kaossilator-style "across controls pitch and a second setting".
+How it works now: across = notes of the key over two octaves; up and down = Brightness (a low-pass filter), recorded as a curve with the
+part (`MODS` in `js/instruments.js`, `tr.mods`) so it plays back as played and goes out as a MIDI controller. Each new control is one
+more entry there, recorded and played back the same way.
+Proposal:
+1. A **dropdown "Up / down"** where the ‹ › were (Instrument, Sound, Up / down in one row), remembered per track. Choices:
+   - **Brightness** (today's, the default).
+   - **Wah**: a resonant filter sweep (the classic "wow").
+   - **Vibrato**: the note wobbles in pitch, more as you go up.
+   - **Wobble**: the filter pulses in time with the song (dubstep-style "wub"), faster as you go up.
+   - **Echo**: more echo as you go up (the echoes are in time with the song).
+   - **Drive**: cleaner at the bottom, gritty at the top.
+   - **Tremolo**: the volume pulses in time with the song, deeper as you go up.
+   Pro or free: suggest Brightness, Wah and Echo free; the others Pro (to confirm).
+2. **Across as well (Kaossilator idea)**: suggest not by default (across stays pitch only, which beginners read straight away), but a
+   few "two-in-one" choices in the same dropdown: **Wah + Echo**, **Brightness + Drive**, where up and down move both. A second setting
+   on across mostly works on a Kaossilator because each sound program is tuned for it; worth a TestFlight try later on a few sounds.
+3. The ‹ › sound arrows go; the Sound dropdown stays (it already lists every sound).
+
+Owner's answers (5 Dec):
+1. All seven. Not "Up / down" as the name (not clear): "Mods" or "modulation". Chosen: **Mod**, with ⓘ "What moving your finger up and
+   down changes" (other options were "Modulation", "Finger moves").
+2. The two-in-one choices: yes, Pro only.
+3. The ‹ › arrows go: yes.
+4. Per track: yes.
+
+Built (5 Dec):
+- The pad screen: Instrument and Sound on the first row; **Mod** (label, ⓘ, dropdown) on its own row under them on the Play pad only
+  (three dropdowns don't fit across an iPhone SE). The ‹ › sound arrows are gone on every pad.
+- Choices (`XY_MODS` in `js/instruments.js`): Brightness (default), Wah, Echo (free); Vibrato, Wobble, Drive, Tremolo, Wah + Echo,
+  Brightness + Drive (Pro, marked ✦). A Pro one is tried on the pad and keeping the take needs Pro, as a Pro sound; a Pro one left on a
+  track opens as Brightness without Pro.
+- Remembered per track (`tr.xyMod`, missing = Brightness). The pad's corner label and the hint follow it ("up for more wah").
+- Each one is a `MODS` entry (live on the pad, in the part, in MIDI export on its own controller): Brightness CC 74, Wah CC 75 (resonant
+  low-pass), Vibrato CC 1 (pitch wobble up to about half a semitone), Wobble CC 76 (filter pulses every 2 beats up to 8 a beat, in time
+  with the song), Echo CC 12 (dotted-8th echo, in time with the song), Drive CC 77 (into a soft clipper, with the level kept about the
+  same), Tremolo CC 92 (16th-note volume pulse, deeper going up). Two-in-one: the one finger value moves both.
+- A take records the sweep under the chosen setting(s). Changing Mod after a take moves the sweep to the new choice and plays it again.
+  Each note starts as bright as the finger was only when Brightness is in the choice.
+- Analytics (existing events): `take` "play pad mod <choice>"; `pro_try` "mod <name>". Test: `eval/playmod_test.js`.
+

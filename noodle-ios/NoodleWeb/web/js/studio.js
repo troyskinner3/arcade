@@ -406,7 +406,7 @@ function s2Render() {
   });
   if (!S.tracks.length)
     h += `<div class="s2-hint"><b>New song</b>Tap record and pick what you’re recording.<button class="nx-ghost" id="s2Beat" style="margin-top:14px">Start from a beat</button></div>`;
-  h += `<div class="s2-add"><button id="s2Add">+ Add track</button>${finishCan() && !recState ? '<button id="s2Finish" class="s2-finish"><svg class="nx-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>Finish song</button>' : ''}</div><div class="s2-ph" id="s2Ph"></div>${s2.mark ? '<div class="s2-mdim" id="s2MDimL"></div><div class="s2-mdim" id="s2MDimR"></div>' : ''}`;
+  h += `<div class="s2-add"><button id="s2Add">+ Add track</button>${recState ? '' : finishAgainOn() ? '<button id="s2Again" class="s2-finish"><svg class="nx-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0014.3 4.9L20 16M20 20v-4h-4"/></svg>Another version</button>' : finishCan() ? '<button id="s2Finish" class="s2-finish"><svg class="nx-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>Finish song</button>' : ''}</div><div class="s2-ph" id="s2Ph"></div>${s2.mark ? '<div class="s2-mdim" id="s2MDimL"></div><div class="s2-mdim" id="s2MDimR"></div>' : ''}`;
   $('s2In').innerHTML = h;
   s2MarkDraw();
   lanes.forEach((L) => {
@@ -1054,6 +1054,15 @@ const S2_MAX = 16; /* longest single take, in bars */
 function s2Record() {
   ensureCtx();
   s2.selId = null;
+  if (!recState && !$('nxScrim').hidden && document.body.classList.contains('s2-sheet')) {
+    /* Record works with a track's menu open, like Play (owner, 5 Dec): the menu closes and that track records (it is armed) */
+    const M = $('nxSheet').dataset.lane != null ? s2Lane($('nxSheet').dataset.lane) : null;
+    if (M && !M.tracks[0].guide && M.tracks[0].inst !== 'mix') {
+      s2.armId = M.id;
+      s2Render();
+    }
+    nxClose();
+  }
   if (recState) {
     const r = recState;
     if (ctx.currentTime < r.start + 0.4) cancelRecord();
@@ -1488,37 +1497,7 @@ function s2EdMount() {
         s2EdMount();
       };
     }
-    if (kind === 'drums' && tr.hits) {
-      const n = Math.floor((pSteps(tr) * pLoops(tr)) / 16),
-        bar = document.createElement('div');
-      bar.className = 'ed-keys ed-fill'; /* fills belong to this part (region), set right in its editor */
-      bar.innerHTML = `<span>Fills${s2Inf('The last beat of every 4 or 8 bars of this part becomes a drum fill, with a crash after it.')}</span><div class="ed-seg" id="edFill">${[
-        [0, 'Off'],
-        [4, 'Every 4 bars'],
-        [8, 'Every 8 bars'],
-      ]
-        .map(([v, l]) => `<button data-f="${v}" aria-pressed="${(tr.fill || 0) === v}" ${v && n < v ? 'disabled' : ''}>${l}</button>`)
-        .join('')}</div>`;
-      host.appendChild(bar);
-      bar.onclick = (e) => {
-        const i = e.target.closest('[data-info]');
-        if (i) {
-          e.preventDefault();
-          infoPop(i);
-          return;
-        }
-        const b = e.target.closest('[data-f]');
-        if (!b || b.disabled) return;
-        const v = +b.dataset.f;
-        if (v) tr.fill = v;
-        else delete tr.fill;
-        tr._dirty = true;
-        save();
-        scheduleRender();
-        s2EdMount();
-        toast(v ? 'Fill every ' + v + ' bars' : 'Fills off');
-      };
-    }
+    if (kind === 'drums' && tr.hits && tr.fill) fillBake(tr); /* the old Fills setting: its fills become real hits (owner, 5 Dec) */
     host.appendChild(buildCard(tr));
     requestAnimationFrame(() => {
       if (tr._cv && tr._cv.isConnected) {
@@ -1618,7 +1597,7 @@ function s2EdMount() {
             ? 'Draw a line to make notes. Over a line redoes it; above or below adds a harmony.'
             : 'Tap a note to select it. Drag to move. Double-tap to split. Hold and drag to select several.'
           : tr.hits
-            ? 'Tap to add a hit. Drag to move. Hold and drag to select several.'
+            ? 'Tap to add a hit. Drag to move. Hold and drag to select several. Tap the Fill row for a fill.'
             : '';
   $('s2EdUndo').disabled = !hist.undo.length;
   $('s2EdRedo').disabled = !hist.redo.length;
@@ -3473,10 +3452,10 @@ function s2Init() {
       e.target.id === 's2Add'
     )
       s2AddSheet(false);
-    else if (e.target.closest('#s2Finish')) {
-      const b = e.target.closest('#s2Finish');
+    else if (e.target.closest('#s2Finish, #s2Again')) {
+      const b = e.target.closest('#s2Finish, #s2Again');
       b.disabled = true;
-      finishSong().then((ok) => {
+      (b.id === 's2Again' ? finishAgain() : finishSong()).then((ok) => {
         if (ok) {
           playFrom = 0;
           s2.cur = 0;
@@ -4543,6 +4522,30 @@ const FILLS = [
     [15, 'tomlo', 0.95],
   ],
 ];
+/* a part made with the old Fills setting (every 4 or 8 bars, removed 5 Dec): written out as real hits the first time its editor opens, so
+   it sounds the same and every hit can be edited; a looping part is written out to its full length first */
+function fillBake(tr) {
+  if (!tr.fill || !tr.hits) return;
+  const n = pSteps(tr),
+    L = pLoops(tr);
+  if (L > 1) {
+    const one = tr.hits.filter((h) => h.s >= 0 && h.s < n);
+    tr.hits = [];
+    for (let r = 0; r < L; r++) one.forEach((h) => tr.hits.push({ ...h, s: h.s + r * n }));
+    tr.len = (n * L) / 16;
+    tr.lenSet = true;
+    tr.rep = false;
+  }
+  tr.hits = withFills({ ...tr, off: 0 }, tr.hits).map((h) => {
+    const o = { ...h };
+    delete o.fill;
+    if (o.d === 'crash') o.d = (S.kit.slots.find((x) => x.sound === 'crash') || { id: 'crash' }).id;
+    return o;
+  });
+  delete tr.fill;
+  tr._dirty = true;
+  save();
+}
 function withFills(tr, evs) {
   const N = tr.fill;
   if (!N || INST[tr.inst].kind !== 'drums') return evs;

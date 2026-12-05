@@ -41,7 +41,7 @@ const {chromium,devices}=require('playwright');
     const lead=S.tracks.find(t=>t.inst==='lead'); const laneN=S.tracks.filter(t=>s2LaneId(t)===s2LaneId(lead)).length; await tapOpen('xy',s2LaneId(lead)); await w(250);
     o.insts=[...$('tiInst').options].map(x=>x.value).join(','); const snd=$('tiSnd'); const free=INST.lead.sounds.find(x=>!proLocked(x)&&x!==lead.sound); snd.value=free; snd.dispatchEvent(new Event('change',{bubbles:true})); await w(300);
     o.laneSound=S.tracks.filter(t=>s2LaneId(t)===s2LaneId(lead)).every(t=>t.sound===free)&&tapIn.sound===free;
-    const before=tapIn.sound; document.querySelector('#tiPick [data-snd="1"]').click(); await w(300); o.arrow=tapIn.sound===INST.lead.sounds[(INST.lead.sounds.indexOf(before)+1)%INST.lead.sounds.length];
+    o.arrow=!document.querySelector('#tiPick [data-snd]')&&!!$('tiMod'); /* the sound arrows made way for Mod (5 Dec) */
     const pro=INST.lead.sounds.find(x=>proLocked(x)); const keep=S.tracks.find(t=>s2LaneId(t)===s2LaneId(lead)).sound; $('tiSnd').value=pro; $('tiSnd').dispatchEvent(new Event('change',{bubbles:true})); await w(300); o.proOnPadOnly=tapIn.sound===pro&&S.tracks.find(t=>s2LaneId(t)===s2LaneId(lead)).sound===keep;
     tapIn.state='take'; tapUI(); o.lockedInTake=$('tiSnd').disabled&&(!$('tiInst')||$('tiInst').disabled); tapIn.state='ready'; tapUI();
     tapIn.tr=mkTrack('lead',{id:S.nextId++}); let asked=false; const ps=window.proSheet; window.proSheet=()=>{ asked=true; }; tapKeep(); window.proSheet=ps; o.keepNeedsPro=asked&&!!tapIn; tapIn.tr=null;

@@ -346,8 +346,14 @@ struct NoodleWeb: UIViewRepresentable {
     cfg.userContentController.add(ProStore.shared, name: "noodlePro")   // the page asks to buy / restore Noodle Pro
     cfg.userContentController.add(NativeBridge.shared, name: "noodleNative")   // lock-screen controls, haptic taps
     #if DEBUG
-    // builds run from Xcode: More shows "Test as: Free / Pro / App Store", to try both versions without buying
+    // builds run from Xcode: More shows "Test as: Free / Pro", to try both versions without buying, plus other test settings
     cfg.userContentController.addUserScript(WKUserScript(source: "window.NOODLE_DEV = true", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+    #else
+    // TestFlight builds (owner, 5 Dec): only "Test as: Free / Pro" at the bottom of More. A TestFlight install has a sandbox receipt;
+    // an App Store install doesn't, so people who download Noodle never see it.
+    if Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt" {
+      cfg.userContentController.addUserScript(WKUserScript(source: "window.NOODLE_TESTER = true", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+    }
     #endif
     let web = WKWebView(frame: .zero, configuration: cfg)
     web.uiDelegate = context.coordinator

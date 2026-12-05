@@ -55,7 +55,7 @@ Status: **confirmed** (owner agreed) or **proposed** (waiting on the owner).
 | Tap along while you hum (catches repeated notes) and learning from your fixes (accuracy for everyone) | proposed |
 | Musical mode: melody takes come out more musical (learned from ~45,000 public-domain and CC0 songs); As heard / Musical swap in the note editor | confirmed |
 | Chords from your melody: Pad and Piano styles, chords every bar or half bar | proposed |
-| Drum fills every 4 or 8 bars (with a crash after each), set per part in the drum editor | proposed |
+| Drum fills you place: a Fill row in the drum editor; tap a step and a fill is written in as real hits to the end of the bar, with a crash after (5 Dec; replaces the every 4 or 8 bars setting). Suggest Free (it was free) | proposed |
 | Track names follow the sound or effect you pick ("Bell", "Phaser", "Punchy kit") until you type one. Suggest Free | proposed |
 | New part: drag the dotted outline's handles to set its start and length before New part. Suggest Free | proposed |
 | Transitions (were "Sound FX"): Octave on risers and downlifters. Suggest Free | proposed |
@@ -69,14 +69,18 @@ Status: **confirmed** (owner agreed) or **proposed** (waiting on the owner).
 | Drum pads (Record on a drum track → How do you want to record?): a pad per kit sound, tapped along with the song into a drum part; Add more layers another pass. Suggest Free | proposed |
 | Chords \| Notes switch on the pad screen for Keys, Pad and Arp ("Pads" in the Record with list, opening on Chords; 4 Dec). Suggest Free | proposed |
 | Chord pads (Record on a keys, pad or arp track): eight pads: the key's seven chords and one common chord from outside the key (4 Dec), tapped along with the song into a chord part; each chord as long as it is held, one at a time; swipe for another octave (4 Dec). Suggest Free | proposed |
-| Note pads (Record on an instrument track): a pad per note of the key, tapped along with the song into a melody; each note as long as its pad is held (4 Dec); swipe for 2 octaves up or down (4 Dec); Add more for a second line; Lead and Bass one note at a time (4 Dec). Suggest Free | proposed |
+| Note pads (Record on an instrument track): a pad per note of the key, tapped along with the song into a melody; each note as long as its pad is held (4 Dec); swipe for 2 octaves up or down (4 Dec); Add more for a second line; Bass, Keys and Pad one note (chord) at a time, Lead and Arp several at once (owner, 5 Dec). Suggest Free | proposed |
 | Play pad (Record on a lead or bass track): the default pad (two octaves, snapped to the key, up = brighter), recorded with each note's brightness. Free | confirmed (owner, 25 Nov) |
 | Play pad sweep (up and down while holding a note changes Brightness; recorded and played back as played, in MIDI export as CC 74). Part of the default pad, so free | confirmed free (owner, 28 Nov) |
+| Play pad Mod (5 Dec): what up and down changes, per track. Brightness, Wah, Echo | confirmed free (owner, 5 Dec) |
+| Play pad Mod: Vibrato, Wobble, Drive, Tremolo (tried on the pad; keeping the take needs Pro) | confirmed Pro (owner, 5 Dec) |
+| Play pad Mod two-in-one: Wah + Echo, Brightness + Drive | confirmed Pro (owner, 5 Dec) |
 | Editing pad curves (automation) directly in the timeline or note editor: draw and change the brightness sweep and later pad settings. Not built yet | confirmed Pro (owner, 28 Nov) |
 | Play pad settings (range, snap off, arpeggio mode, anything beyond the default pad): Pro, like Mix effects (two free, the rest Pro). Not built yet | confirmed Pro (owner, 25 Nov) |
 | Draw chords: in Draw, a line above or below notes adds a second voice (over a line redoes it). Suggest Free | proposed |
 | Note editor: scroll through every octave, Octave − / + for selected notes, drag a note's front edge, same-pitch overlap rule. Suggest Free (basic editing) | proposed |
 | Paste here (an empty spot in a track, after Copy to another song): part of copying a part between songs, which is Pro | Pro (as copying) |
+| Finish song song shapes (5 Dec): about 16 bars in one of five shapes (Build-up, Half-time verse, Intro first, Hook first, Breakdown and drop), random, with a different chorus layer and rise each time; Another version tries another. Free (owner, 5 Dec: Finish song is free) | confirmed Free |
 | Finish song on one short loop (4 Dec): the loop becomes a verse that builds into a fuller chorus (thinner verse, extra chorus layer, a lift into it, the verse darker); offered even when nothing is missing | confirmed Free (owner, 4 Dec) |
 | Finish song by section and genre (round 29): real length, sections, energy per section, learned progressions and grooves. Part of Finish song: Free | Free (as Finish song) |
 | Beats: one free and one Pro per genre (owner, 27 Nov). Free: Night Drive, Dusty Steps, Rainy Window, Night Bus, Sunny Side, Velvet, Dembow Nights. Pro: Glacier, Corner Store, Slow Steam, Cold Front, Weekend, Silk, Neon Dembow | confirmed (owner, 27 Nov) |
@@ -123,3 +127,12 @@ Status: **confirmed** (owner agreed) or **proposed** (waiting on the owner).
 ### Limits on free
 - None at launch (confirmed): no caps on song length, parts or number of songs. Pro sells depth (sounds, FX, exports, no tag), not walls. Adding limits later would take away what people had, so start without them.
 - The "Made with Noodle" tag goes on video and the share caption only, never into the audio.
+
+## Testing as Free or Pro (owner, 5 Dec)
+- The owner asked for a switch in More to use the app as a Free or a Pro user. **More → Testing → Test as: Free / Pro**, at the bottom.
+- Shown only in TestFlight builds (the app has a sandbox receipt: `NoodleWebApp.swift` sets `window.NOODLE_TESTER`) and builds run from
+  Xcode (`NOODLE_DEV`). App Store installs never show it, and a stored choice is ignored there (`devas_test`).
+- Every Pro check goes through `isPro()`, so Pro unlocks everything on this list and Free locks it, even with a real purchase. Switching
+  to Pro keeps the Pro sounds being tried, as buying does. The choice is remembered on the phone.
+- Usage stats send `plan: pro` while testing as Pro (the owner's phone only).
+

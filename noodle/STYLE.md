@@ -10,6 +10,8 @@ The owner's rules, gathered from reviews. Read this before any UI or copy change
   ⓘ opens a small bubble pointing at it (not a message at the top of the screen); a tap anywhere closes it.
 - **Plain, specific words a beginner knows.** Avoid jargon ("haptic", "quantize", "envelope") in labels; avoid AI-sounding copy:
   no "Let's...", "magic", "seamlessly", "effortlessly", exclamation marks, emoji, or chatty asides.
+- **Never "generate"** (owner, 5 Dec): not in the app, the website or the store listing, whatever word is used in chat. Say what
+  happens: "Your loop is now a song", "Another version", "made", "added".
 - **The same word for the same thing everywhere:** song (never project), track, part, note, hit, section, preset, take.
 - **Buttons say what happens:** a verb and its object. "Save kit as a preset", "Delete song", "Keep it", "Mark a section".
   Avoid "Add" where it could mean something else (say "Mark a section", not "Add section").
@@ -110,3 +112,5 @@ The owner's rules, gathered from reviews. Read this before any UI or copy change
 ## Process
 - Before and after screenshots of every changed screen.
 - Run the text check: no sentences under controls, no "project", no uppercase labels, buttons look like buttons.
+- **The transport always works** (owner, 5 Dec): Play, rewind, Loop, the metronome and Record stay usable while a track's menu or another
+  sheet is open in the timeline. Record closes the sheet and starts, as it would with the sheet closed.

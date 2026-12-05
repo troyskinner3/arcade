@@ -432,9 +432,11 @@ try {
     dev = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   PRO.owned = (app || dev) && localStorage.getItem('noodle.pro') === '1';
 } catch (e) {}
-/* Builds run from Xcode (DEBUG) set NOODLE_DEV: More then has "Test as: Free / Pro / App Store" to try both versions; App Store and TestFlight builds don't */
+/* Builds run from Xcode (DEBUG) set NOODLE_DEV and TestFlight builds NOODLE_TESTER (owner, 5 Dec): the bottom of More then has
+   "Test as: Free / Pro" to use the app as either; App Store builds don't. Every Pro check goes through isPro(). */
+const devTester = () => !!(window.NOODLE_DEV || window.NOODLE_TESTER);
 const devAs = () => {
-  if (!window.NOODLE_DEV) return '';
+  if (!devTester()) return '';
   try {
     return localStorage.getItem('noodle.devAs') || '';
   } catch (e) {

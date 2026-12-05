@@ -60,6 +60,77 @@ A song that is one short loop (under 8 bars, no sections marked) is arranged; Fi
   Low pass, riser and impact; the verse about 9 dB less high end than the chorus; one Undo; a loop with nothing missing; a 3-bar loop).
   Picture: `eval/results/arrange.png`.
 
+## Owner's notes on the build (5 Dec)
+- Example song: "really nice", the build into the chorus (filter, drum fill, crash, hi-hats in the chorus) is "great, classic pop
+  music stuff (in a good way)". A few too many pitch rises for the owner's taste (the example's own whooshes repeat every 2 bars, plus the
+  riser into the chorus).
+- **Bug, fixed 5 Dec**: the owner's seed (a drum row of four separate 1-bar parts, a 4-bar lead) came out with chorus drums stacked on
+  top of each other. Cause: each copy of a part was as long as the whole loop (4 bars), not the part (1 bar). This was already there
+  before round 51 for any song with short parts. Now each copy is as long as the part it copies, and a looping part is written out only
+  up to the next part on its row. `arrange_test` now covers the owner's seed and a loop followed by another part (no overlaps).
+- **It's always the same**: Finish song gives the same result every time on the same loop, and every song follows the same formula. The
+  owner wants variety, "more custom", "iterate through more options".
+
+## Proposal: variety (5 Dec, asked)
+1. **Song shapes**, one picked each time: (a) Build-up (today's: lighter verse into a fuller chorus); (b) Intro first (a 2-4 bar
+   intro, filtered, sparse drums, then verse and chorus); (c) Hook first (chorus, verse, chorus); (d) Breakdown and drop (chorus, a
+   breakdown with no drums and the filter closing, a riser, the chorus again as the drop); (e) Half-time verse (verse drums half-time).
+2. **Different choices inside each shape**: the chorus layer (pad, the hook an octave up, a counter-melody, an arp of the chords, claps
+   on 2 and 4), how the hook is held back (half the verse, the whole verse, or only its last notes), the transition (riser, reverse
+   cymbal, only a drum fill), the filter (on or off). Your loop stays recognisable in every one.
+3. **Another version**: after Finish song, a button "Another version" (where Finish song was) undoes it and makes the next shape /
+   choices, like the note editor's Another version; Undo still takes it all out.
+4. **Fewer rises**: at most one riser per section change, and in an arranged song the loop's own whooshes play once per section, not
+   every repeat.
+Questions (asked 5 Dec): which shapes; random + Another version or a small picker first ("Build up", "Intro first", "Hook first",
+"Drop", "Surprise me"); also a 16-bar length; OK to trim the loop's own whooshes.
+
+Owner's answers (5 Dec):
+1. All five, "and maybe we can even add more over time. Would love for this to feel limitless to users".
+2. Random, with Another version. **Never use the word "generate" in the app** (not the public perception we want), even when the owner
+   uses it in chat. (STYLE.md rule.)
+3. 16 bars is fine, and can be the default.
+4. Yes to fewer rises.
+
+Owner's vision (5 Dec): people will make full 4 or 8-bar loops with all sorts of layers and effects as the seed, then tap Finish song to
+have those layers spread out and adjusted, with effects layered, into a full song: a way out of "the loop problem" (producers make a
+great loop but struggle to turn it into a song that flows, rises and falls).
+
+## Built (5 Dec, round 55): song shapes and Another version
+- A loop of up to 8 bars (no sections marked; 8 included, owner's vision of "full 4 or 8 bar loops") becomes about **16 bars** of whole
+  loops, at least three (2-bar loop: 8 loops; 4-bar: 4; 3-bar: 15 bars; 1-bar: 16; 6-bar: 18; 8-bar: 24), in one of five shapes picked at random (`SHAPES`, `finishPick` in `js/beats.js`):
+  - **Build-up**: Verse (half) then Chorus.
+  - **Half-time verse**: the same, the verse drums half-time (kick on 1 and the "and" of 3, snare on 3, quarter hats).
+  - **Intro first**: Intro (about an eighth), Verse, Chorus.
+  - **Hook first**: Chorus (a quarter), Verse, Chorus (a quarter); your loop as made is the first chorus.
+  - **Breakdown and drop**: Chorus, Breakdown (no drums or bass, chords held, the filter closing, a downlifter in), Drop.
+- What each section does with the loop's copies (`arrangeSeed`): Chorus / Drop as made; Verse lighter (kick and snare, quarter-note
+  hats, no claps / open hats / extra percussion; the hook out for its first half or all of it; chords held); Intro sparse (quarter hats
+  and a kick on each bar's 1, no bass, no hook, no vocals, chords held); Breakdown without drums and bass. Your loop as made plays in the
+  first full section. Your own transitions play once per section (not on every repeat), none in a breakdown.
+- Into every full section: a fill in the bar before (when drums play there), a crash on its first beat, an impact, and one rise (a
+  riser, a sweep up, or only the fill). Into a breakdown: a downlifter. On your own Transitions row if you have one.
+- One chorus layer, picked at random from what fits (`arrangeAfter`): a Warm pad under the chords, the hook an octave up, an arp of the
+  chords (a sound the song doesn't use yet), or claps on 2 and 4.
+- The Low pass (when the song has no mix effect): closed in the quieter sections, opening into the full ones; closing in a breakdown.
+- **Another version** (button in Finish song's place, while the finished song is unchanged): back to the loop and finished again with a
+  different shape (not one of the last ones heard) and new choices. Undo still goes back to the loop in one step. If the song was
+  changed since, the button is gone and nothing is undone.
+- Message: "Your loop is now a song: Intro, Verse, Chorus. Another version tries a different one."
+- Usage: `finish_song` label "arranged <shape> <layer> ..." and "again ..." for Another version (privacy page updated).
+- Tests: `arrange_test` (Build-up forced on the example: 16 bars, every check above; every shape forced: its sections, 16 bars, no
+  overlaps, half-time snares, no bass in the intro, no drums in the breakdown, the loop first in Hook first; Another version: a different
+  shape, one Undo back to the loop; a stale Another version does nothing; random picks reach all five shapes), `finish_test` (16 bars).
+
+## Ideas for more shapes and choices (to add over time; owner: "limitless")
+- Outro (the filter closing, parts dropping out one by one), Pre-chorus (a build with a snare roll getting faster), a bridge with the
+  chords changed, a key change up for the last chorus, a stop (a bar of silence before the drop), a "stripped" verse with only the chords
+  and vocals, a double chorus at the end.
+- Longer seeds (4 to 8-bar loops with many layers, owner's vision): spread the layers out (bring them in one by one across the verse),
+  per-section effects (echo throws, a reverb swell, a tape stop).
+- The same shapes for songs that already have sections.
+
+
 ## Next
 - The same rules for longer songs with their own sections (Intro, Verse, Pre-chorus, Chorus, Bridge, Outro by energy).
 - The owner's listening notes on the build.

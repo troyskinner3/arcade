@@ -2060,9 +2060,10 @@ async function renderStem(tr) {
         rp = e.r ?? 0;
         return { t: e.s * stepDur(), v: e.v, j };
       }); /* each time the part repeats, the curve starts again from its first value */
+      modOut(node).connect(sink);
+      sink = modIn(node); /* two at once (Wah + Echo): chained, each before the last */
       out.disconnect();
-      out.connect(node);
-      node.connect(sink);
+      out.connect(sink);
       modApply(M, M.param(node), at);
     }
   VOICE_INST = tr.inst;
@@ -2236,7 +2237,42 @@ async function renderStem(tr) {
 /* Pad movement kept as curves (owner, 28 Nov: the Play pad's sweep is the fun of it, and every setting a finger moves on a pad, now and in
    future pad styles, is recorded and plays back as played). tr.mods = {key: [[step, value 0..1, jump?], ...]}, steps from the part's
    start (like notes). Each key is one setting: the same node and the same mapping make it live on the pad (padBus) and in the part
-   (renderStem), so what you hear while playing is what plays back. A new pad setting = a new entry here, recorded the same way. */
+   (renderStem), so what you hear while playing is what plays back. A new pad setting = a new entry here, recorded the same way.
+   make(c) returns a node, or {input, output, p, osc} for a setting made of several (vibrato, echo...): p is what the finger moves, osc
+   the wobblers started with it (stopped with modStop). The Play pad's Mod picker (owner, 5 Dec; PADS.md) chooses which ones up moves. */
+const modBeat = () => 60 / (S.bpm || 120);
+function modLfo(c, hz, depth, to) {
+  const o = c.createOscillator(),
+    d = c.createGain();
+  o.frequency.value = hz;
+  d.gain.value = depth;
+  o.connect(d);
+  d.connect(to);
+  o.start();
+  return { o, d };
+}
+/* one finger value moving two settings: the second follows the first through f (Drive: more into the shaper, less out of it, so the
+   sound gets crunchier, not 17 dB louder) */
+function modPair(a, b, f) {
+  return {
+    get value() {
+      return a.value;
+    },
+    cancelScheduledValues(t) {
+      a.cancelScheduledValues(t);
+      b.cancelScheduledValues(t);
+    },
+    setValueAtTime(x, t) {
+      a.setValueAtTime(x, t);
+      b.setValueAtTime(f(x), t);
+    },
+    setTargetAtTime(x, t, k) {
+      a.setTargetAtTime(x, t, k);
+      b.setTargetAtTime(f(x), t, k);
+    },
+  };
+}
+const modDriveOut = (g) => 0.9 * Math.pow(g / 0.35, -0.65);
 const MODS = {
   tn: {
     label: 'Brightness',
@@ -2252,7 +2288,136 @@ const MODS = {
     tau: 0.02,
     cc: 74,
   },
+  wah: {
+    label: 'Wah',
+    make: (c) => {
+      const f = c.createBiquadFilter();
+      f.type = 'lowpass';
+      f.Q.value = 7; /* the peak that makes it talk */
+      f.frequency.value = MODS.wah.map(0.5);
+      return f;
+    },
+    param: (n) => n.frequency,
+    map: (v) => 350 + v * v * 3200,
+    tau: 0.03,
+    cc: 75,
+  },
+  vib: {
+    label: 'Vibrato',
+    make: (c) => {
+      const dl = c.createDelay(0.05);
+      dl.delayTime.value = 0.005;
+      const L = modLfo(c, 5.5, 0, dl.delayTime);
+      return { input: dl, output: dl, p: L.d.gain, osc: [L.o] };
+    },
+    param: (n) => n.p,
+    map: (v) => v * 0.0035 /* up to about half a semitone either way */,
+    tau: 0.05,
+    cc: 1,
+  },
+  wob: {
+    label: 'Wobble',
+    make: (c) => {
+      const f = c.createBiquadFilter();
+      f.type = 'lowpass';
+      f.Q.value = 6;
+      f.frequency.value = 1100;
+      const L = modLfo(c, MODS.wob.map(0), 900, f.frequency);
+      return { input: f, output: f, p: L.o.frequency, osc: [L.o] };
+    },
+    param: (n) => n.p,
+    map: (v) => Math.pow(2, Math.round(v * 4) - 1) / modBeat() /* in time with the song: every 2 beats up to 8 a beat */,
+    tau: 0.01,
+    cc: 76,
+  },
+  echo: {
+    label: 'Echo',
+    make: (c) => {
+      const i = c.createGain(),
+        o = c.createGain(),
+        dl = c.createDelay(4),
+        fb = c.createGain(),
+        w = c.createGain();
+      dl.delayTime.value = Math.min(3.9, 0.75 * modBeat()); /* a dotted 8th */
+      fb.gain.value = 0.42;
+      w.gain.value = 0;
+      i.connect(o);
+      i.connect(dl);
+      dl.connect(fb);
+      fb.connect(dl);
+      dl.connect(w);
+      w.connect(o);
+      return { input: i, output: o, p: w.gain };
+    },
+    param: (n) => n.p,
+    map: (v) => v * 0.75,
+    tau: 0.03,
+    cc: 12,
+  },
+  drive: {
+    label: 'Drive',
+    make: (c) => {
+      const g = c.createGain(),
+        ws = c.createWaveShaper(),
+        o = c.createGain(),
+        cv = new Float32Array(1024);
+      for (let i = 0; i < cv.length; i++) cv[i] = Math.tanh(((i / (cv.length - 1)) * 2 - 1) * 3) / Math.tanh(3);
+      ws.curve = cv;
+      ws.oversample = '2x';
+      g.gain.value = MODS.drive.map(0);
+      o.gain.value = modDriveOut(MODS.drive.map(0));
+      g.connect(ws);
+      ws.connect(o);
+      return { input: g, output: o, p: modPair(g.gain, o.gain, modDriveOut) };
+    },
+    param: (n) => n.p,
+    map: (v) => 0.35 + v * v * 6 /* the shaper's input: clean at the bottom, crunchy at the top */,
+    tau: 0.02,
+    cc: 77,
+  },
+  trem: {
+    label: 'Tremolo',
+    make: (c) => {
+      const g = c.createGain();
+      g.gain.value = 1;
+      const L = modLfo(c, 4 / modBeat(), 0, g.gain); /* 16ths, in time with the song */
+      return { input: g, output: g, p: L.d.gain, osc: [L.o] };
+    },
+    param: (n) => n.p,
+    map: (v) => v * 0.9,
+    tau: 0.03,
+    cc: 92,
+  },
 }; /* cc: the MIDI controller it is in MIDI export */
+const modIn = (n) => n.input || n,
+  modOut = (n) => n.output || n;
+function modStop(n) {
+  (n.osc || []).forEach((o) => {
+    try {
+      o.stop();
+    } catch (e) {}
+  });
+}
+/* the Play pad's Mod choices (owner, 5 Dec): what moving the finger up changes; the two-at-once ones and four of the singles are Pro (PRO.md) */
+const XY_MODS = [
+  { id: 'tn', label: 'Brightness', keys: ['tn'], say: 'a brighter sound', up: 'Brighter' },
+  { id: 'wah', label: 'Wah', keys: ['wah'], say: 'more wah', up: 'More wah' },
+  { id: 'echo', label: 'Echo', keys: ['echo'], say: 'more echo', up: 'More echo' },
+  { id: 'vib', label: 'Vibrato', keys: ['vib'], say: 'more vibrato', up: 'More vibrato', pro: true },
+  { id: 'wob', label: 'Wobble', keys: ['wob'], say: 'a faster wobble', up: 'Faster wobble', pro: true },
+  { id: 'drive', label: 'Drive', keys: ['drive'], say: 'more drive', up: 'More drive', pro: true },
+  { id: 'trem', label: 'Tremolo', keys: ['trem'], say: 'more tremolo', up: 'More tremolo', pro: true },
+  { id: 'wah+echo', label: 'Wah + Echo', keys: ['wah', 'echo'], say: 'more wah and echo', up: 'More wah and echo', pro: true },
+  {
+    id: 'tn+drive',
+    label: 'Brightness + Drive',
+    keys: ['tn', 'drive'],
+    say: 'a brighter sound with more drive',
+    up: 'Brighter, more drive',
+    pro: true,
+  },
+];
+const xyModOf = (id) => XY_MODS.find((m) => m.id === id) || XY_MODS[0];
 /* a part's curve for one setting, checked (song files can come from anywhere): numbers only, values 0..1, in time order, at most 20000 */
 function modPts(tr, k) {
   const m = tr && tr.mods,

@@ -213,6 +213,7 @@ Draft copy is in `noodle-ios/APP_STORE_LISTING.md`.
 - [x] The owner's Xcode setup (Info.plist with the link scheme and background audio, Associated Domains, team, iPhone only) is in the repo (28 Nov; `noodle-ios/README.md`).
 - [x] Pads sound the same live as the part they make (owner, 28 Nov; see `PADS.md`).
 - [x] Play pad sweep kept as a curve and played back (owner, 28 Nov); the rule for every future pad setting is in `PADS.md`.
+- [x] Play pad Mod (owner, 5 Dec): what up and down changes, per track; 7 settings and 2 two-in-one, 3 free (`PADS.md`, `PRO.md`).
 - [x] Sound late after switching apps on the pad screen or while playing: the delay check now runs everywhere (owner, 28 Nov).
 - [x] Glitchy, late sound after switching apps with the Drum pads open (owner, 29 Nov; `AUDIO.md`): fresh audio on return, nothing plays in the background. **Owner:** check on the next build.
 - [x] Felt metronome timing measured from each Mic take's count-in, re-timed every bar, no extra start tap on pads (owner, 29 Nov; `AUDIO.md`). **Owner:** check on the next build.
@@ -224,6 +225,8 @@ Draft copy is in `noodle-ios/APP_STORE_LISTING.md`.
 - [ ] Edit pad curves (automation) in the timeline or note editor, Pro only (owner, 28 Nov; `PADS.md`). Not started.
 - [x] Livelier rhythms (syncopation, pushes, genre grooves) in everything Noodle writes (round 29: GROOVES; chorus comping and bass syncopated, bass can lock to the kick).
 - [x] Finish song on one short loop makes a verse and a chorus that really differ (owner, 4 Dec; `FINISH_SONG.md`).
+- [x] Finish song: five song shapes at about 16 bars, random, with Another version (owner, 5 Dec; `FINISH_SONG.md`).
+- [ ] Finish song: more shapes over time (outro, pre-chorus, bridge, key change, stop before the drop; `FINISH_SONG.md` ideas).
 - [ ] Finish song: the same verse / chorus rules for longer songs with their own sections (`FINISH_SONG.md`, next).
 - [x] Finish song: the song's real length, its sections (marked or worked out), each filled for its role; no filling empty bars (round 29).
 - [x] Modern-genre data: Chordonomicon (MIT), McGill Billboard (CC0), Groove MIDI (CC BY 4.0), approved by the owner 26 Nov; genre.json; credited in More → Credits.

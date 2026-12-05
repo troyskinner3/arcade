@@ -517,6 +517,35 @@ let origSrc = null;
 let GRID_H = 176,
   GRID_RH = 15,
   GRID_DRUM = 1; /* grid height budget, tallest pitched row, drum row scale */
+const FILL_ROW = '__fill';
+/* a fill written into the part as real hits (owner, 5 Dec: "writing it in as real hits I can then edit"): from the tapped step to the end of
+   its bar the beat makes way for a snare roll (8ths, then 16ths for the last beat; toms at the end when the kit has them), and the next
+   bar starts with a crash. Every hit is an ordinary hit: move, change or delete it. Replaces the old Fills setting (every 4 or 8 bars). */
+function fillAt(tr, s0) {
+  const n = pSteps(tr),
+    to = Math.min(n, Math.floor(s0 / 16) * 16 + 16),
+    from = Math.max(0, Math.min(s0, to - 1)),
+    has = (snd) => S.kit.slots.find((x) => x.sound === snd),
+    id = (snd) => (has(snd) || { id: snd }).id,
+    toms = has('tomhi') && has('tommid') && has('tomlo'),
+    len = to - from;
+  tr.hits = tr.hits.filter((h) => h.s < from || h.s >= to || (h.s === from && soundOf(h.d) === 'kick'));
+  for (let x = from; x < to; x++) {
+    const k = x - from,
+      left = to - x;
+    if (len >= 8 && left > 4 && k % 2) continue; /* 8ths first, 16ths in the last beat */
+    const d = toms && len >= 6 && left <= 3 ? (left === 3 ? 'tomhi' : left === 2 ? 'tommid' : 'tomlo') : 'snare';
+    tr.hits.push({ s: x, d: id(d), v: +(0.5 + (0.45 * (k + 1)) / len).toFixed(2) });
+  }
+  if (to < n && has('crash') && !tr.hits.some((h) => h.s === to && soundOf(h.d) === 'crash'))
+    tr.hits.push({ s: to, d: id('crash'), v: 0.8 });
+  tr.hits.sort((a, c) => a.s - c.s);
+  try {
+    track('part_used', 'drum fill placed');
+  } catch (e) {}
+  evChanged(tr);
+  toast('Fill added. Each hit can be moved or deleted.');
+}
 function gridRows(tr) {
   const d = INST[tr.inst];
   if (d.kind === 'drums') {
@@ -530,6 +559,7 @@ function gridRows(tr) {
     (tr.hits || []).forEach((h) => {
       if (!rows.includes(h.d)) rows.unshift(h.d);
     });
+    if (s2.edId === tr.id) rows.unshift(FILL_ROW); /* the Fill row on top of the drums: tap a step to write a fill there (owner, 5 Dec) */
     return { rows, rh: rows.length > 6 ? 17 : 20 };
   }
   if (d.kind === 'drum') return { rows: [d.drum], rh: 30 };
@@ -826,7 +856,13 @@ function drawGrid(tr) {
               return `<span class="pkey${blk ? ' blk' : ''}${pc === 0 ? ' c' : ''}" data-m="${r}" style="top:${1 + i * rh}px;height:${rh}px;width:${gut}px">${show ? nm : ''}</span>`;
             })
             .join('')
-        : rows.map((r, i) => `<span style="top:${1 + i * rh}px;height:${rh}px;width:${gut}px">${slotLabel(r).slice(0, 8)}</span>`).join('');
+        : rows
+            .map((r, i) =>
+              r === FILL_ROW
+                ? `<span class="fillrow" style="top:${1 + i * rh}px;height:${rh}px;width:${gut}px">Fill</span>`
+                : `<span style="top:${1 + i * rh}px;height:${rh}px;width:${gut}px">${slotLabel(r).slice(0, 8)}</span>`,
+            )
+            .join('');
     lab.classList.toggle('keys', pitched);
     if (pitched && !lab._wired) {
       lab._wired = true;
@@ -1486,6 +1522,10 @@ function noteDown(tr, e, onSel) {
   }
   const c = cellAt(tr, e);
   if (!c || !c.inRow) return;
+  if (c.row === FILL_ROW) {
+    fillAt(tr, c.s);
+    return;
+  }
   if (groupHit(tr, e)) {
     try {
       tr._cv.setPointerCapture(e.pointerId);
@@ -1630,7 +1670,7 @@ function noteMove(tr, e) {
   } else {
     d.note.s = clamp(d.ns + Math.round((c.s - d.s0) / q) * q, 0, n - evLen(d.note));
     if (!isPitchedTr(tr)) {
-      if (c.row !== d.note.d) {
+      if (c.row !== d.note.d && c.row !== FILL_ROW) {
         d.note.d = c.row;
         previewHit(tr, c.row);
       }
@@ -1917,7 +1957,7 @@ function groupPlace(tr, d, ds, dr, dd) {
         if (o.r0 === undefined) delete o.n.r0;
       }
     } else {
-      const i = clamp(G.rows.indexOf(o.p) + dd, 0, G.rows.length - 1);
+      const i = clamp(G.rows.indexOf(o.p) + dd, G.rows[0] === FILL_ROW ? 1 : 0, G.rows.length - 1);
       o.n.d = G.rows[i];
     }
   });

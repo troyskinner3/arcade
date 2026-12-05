@@ -1313,3 +1313,51 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
   from bar 3, a snare fill in bar 4, the crash, the Warm pad, the Low pass on the verse, a riser and an impact; the verse's high end
   (first-difference energy) -32.7 dB vs -23.8 in the chorus (overall level about the same: the master evens it out); one Undo; a loop
   with nothing missing gets the button and is arranged; a 3-bar loop becomes 12 bars (6 + 6). `finish_test` passes unchanged.
+
+## Round 52, Record works with a track's menu open (5 Dec)
+- `STUDIO.md` (new): Record was dimmed and ignored under an open sheet; now it closes the sheet and records, like Play keeps working.
+- `round2_test`: the record button is live under the sheet; arm the track, open its menu, tap Record: the menu closes and recording
+  starts (here the Mic or Pads question). The test now fails on this (it only printed before).
+- Owner's answer: the track whose menu is open records. `round2_test` arms a Bass, opens the Lead's menu, taps Record: Lead is armed.
+
+## Round 53, owner's notes on the build: Finish song overlap bug, Lead polyphony (5 Dec)
+- Finish song: copies were as long as the loop, not the part, so several short parts on a row overlapped (owner's screenshots). Fixed;
+  looping parts are written out only up to the next part on their row. `arrange_test` adds the owner's seed (four 1-bar drum parts and
+  a 4-bar lead: 8 drum parts of 1 bar, no overlaps) and a loop followed by another part (6 parts, no overlaps). `finish_test` passes.
+- Note pads: Lead plays several notes at once again; Bass stays one at a time (`PAD_MONO`). Pad tests pass.
+- Asked (not built): Finish song variety (`FINISH_SONG.md`), drum pad timing (`PADS.md`), fills placed in the drum editor (`STUDIO.md`).
+- Correction (owner, 5 Dec): Keys and Pad note pads one chord at a time, like Bass; Lead and Arp several at once. `answers46_test`
+  checks Keys 1, Pad 1, Lead 2, Arp 2 (it used to expect Keys to hold two). Pad tests and `daw_test` pass.
+
+## Round 54, owner's answers: A comes back, fills you place (5 Dec)
+- Note pads (Bass, Keys, Pad, chords): lifting the newer pad brings back the one still held, live and in the take (`answers46_test`:
+  A, B, A).
+- Drum fills: a Fill row on top of the drum editor writes a fill as real hits from the tapped step to the end of the bar, plus a crash;
+  the Fills setting removed, old fills written out as real hits when the editor opens. `fills_test` rewritten (the row, the hits, a
+  deleted hit stays deleted, an old every-4-bars loop written out the same). `s2_editor`, `drumed_test`, `kit16_test`, `velocity_test`,
+  `copypart_test` pass.
+
+## Round 55, Finish song: five song shapes and Another version (5 Dec)
+- `FINISH_SONG.md` (owner's answers, vision, what was built). A short loop becomes ~16 bars in a random shape (Build-up, Half-time verse,
+  Intro first, Hook first, Breakdown and drop), with a random chorus layer (pad, octave hook, arp, claps), rise (riser, sweep, fill
+  only) and hook hold; its own whooshes once per section; Another version in place of the Finish song button.
+- `arrange_test` rewritten (every shape forced on the example; Another version and Undo; a stale Another version; random picks reach
+  all shapes; the earlier cases at 16 bars; an 8-bar loop is arranged too, 24 bars). `finish_test` updated for 16 bars and random shapes (passed 4 runs in a row).
+- `corr_test`: its drum box-select now starts on the first drum row (the top row is the Fill row).
+
+## Round 56, Play pad Mod (5 Dec)
+- `PADS.md`: owner's answers and what was built. The ‹ › sound arrows gone; a Mod row on the Play pad (Brightness, Wah, Echo free;
+  Vibrato, Wobble, Drive, Tremolo, Wah + Echo, Brightness + Drive Pro), per track; each a `MODS` entry live, in the part and in MIDI.
+- Fixed on the way: a part with two curves lost the first one in its render (each curve rewired the sound past the last); now chained.
+  Drive first made the part ~17 dB louder at the top: the level is now turned down as the drive goes up (1.14x the clean part).
+- `playmod_test` (new): the picker and no arrows, Wah kept on the track, the take's curve under `wah` with no Brightness, switching Mod
+  after a take, every setting changes the render, Echo rings on, Drive's level, MIDI CC 75 and no CC 74, Pro try and keep, a Pro one
+  left on a track, a two-in-one moves both, no Mod on the drum pads. `kit16_test`: its arrow check now checks the arrows are gone.
+
+## Round 57, Test as Free / Pro in TestFlight (5 Dec)
+- `PRO.md`: the owner's ask; More → Testing → Test as: Free / Pro at the bottom, in TestFlight builds (sandbox receipt, `NOODLE_TESTER`)
+  and Xcode builds; the App Store option was dropped (two buttons, the pressed one is what the app is using). Swift change not compiled
+  here: checked in the owner's next build.
+- `devas_test` rewritten: both build types show it at the bottom, start Free, Pro unlocks (a Pro sound not locked), Free locks even with a
+  real purchase, the choice survives a reload; an App Store build hides it and ignores a stored choice.
+

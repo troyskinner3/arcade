@@ -2373,24 +2373,32 @@ function nxInit() {
       toast(on ? 'Tap notes on for new takes' : 'Tap notes off for new takes');
     };
   } /* testing: the owner's tap note rules */ /* Musical mode's tables, ready before the first take */
-  if (window.NOODLE_DEV) {
+  if (devTester()) {
+    /* Test as Free / Pro (owner, 5 Dec): the app as either, at the bottom of More; the pressed one is what the app is using now */
     const dv = $('nxDev'),
-      sync = () => dv.querySelectorAll('[data-dv]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dv === devAs())));
-    dv.hidden = false;
+      sync = () =>
+        dv.querySelectorAll('[data-dv]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.dv === 'pro') === isPro())));
+    $('nxDevG').hidden = false;
+    $('nxDevC').hidden = false;
     sync();
     dv.onclick = (e) => {
       const b = e.target.closest('[data-dv]');
       if (!b) return;
+      const was = isPro();
       try {
         localStorage.setItem('noodle.devAs', b.dataset.dv);
       } catch (err) {}
       sync();
       nxProSync();
+      if (isPro() && !was)
+        try {
+          pvCommitAll(); /* Pro sounds being tried are kept, as after buying */
+        } catch (err) {}
       try {
         renderTracks();
         if (s2.edId != null) s2EdMount();
       } catch (err) {}
-      toast(b.dataset.dv ? 'Testing as ' + (b.dataset.dv === 'pro' ? 'Pro' : 'Free') : 'Using your real App Store purchase');
+      toast('Using Noodle as ' + (isPro() ? 'Pro' : 'Free'));
     };
   }
   if (proBridge())
