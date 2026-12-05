@@ -227,18 +227,19 @@ function zip(files) {
   return new Blob([...parts, ...cd, new Uint8Array(e.buffer)], { type: 'application/zip' });
 }
 /* the full mix through the master bus, K loops long, with a short fade so shared clips end cleanly */
-async function renderMix(K, fade) {
+/* opt.only: a Set of part ids to play (the rest stay silent; Mix effects and the master still apply), opt.until: stop rendering at this second */
+async function renderMix(K, fade, opt = {}) {
   await renderDirty();
   const sr = ctx.sampleRate,
     L = loopLen(),
     n = Math.round(L * sr),
-    len = n * K + Math.round(2.5 * sr);
+    len = opt.until ? Math.max(1, Math.min(n * K + Math.round(2.5 * sr), Math.round(opt.until * sr))) : n * K + Math.round(2.5 * sr);
   const oc = new OfflineAudioContext(2, len, sr);
   const ch = buildChain(oc, false);
   if (mfxParts().some((p) => p.mfx.k === 'crush')) await fxWorklet(oc);
   mfxOffline(oc, ch, K);
   S.tracks.forEach((tr) => {
-    if (!tr._buf) return;
+    if (!tr._buf || (opt.only && !opt.only.has(tr.id))) return;
     const g = oc.createGain(),
       p = oc.createStereoPanner(),
       s2 = oc.createGain();
@@ -421,6 +422,11 @@ async function prepareShare(kind, onProg) {
     /* usage: which video (before and after: what the before was, hum / beatbox / sing / part) and how long, in seconds */
     shareKind = ba ? 'video ba ' + mix._ba.type : kind;
     track('export', shareKind, kind === 'audio' ? 0 : Math.round(mix.duration + (isPro() ? 0 : END_CARD_S)));
+    if (ba)
+      track(
+        'export',
+        'video ba cut ' + mix._ba.drop,
+      ); /* where the cut went: section (a Chorus or Drop), jump (most tracks come in), none */
     trackOnce('first_export', ba ? 'video ba' : kind);
     statsParts();
     const canShare = nativeShareOk(shareFile) || !!(navigator.canShare && navigator.canShare({ files: [shareFile] }));
@@ -728,7 +734,7 @@ function vEndCard(g, mix, tt) {
   g.textAlign = 'center';
   g.fillStyle = '#c9ced6';
   g.font = '500 36px Barlow, sans-serif';
-  g.fillText('Hum it. Get a song.', W / 2, H * 0.42 + 120);
+  g.fillText('Make the song in your head.', W / 2, H * 0.42 + 120); /* noodle/BRAND.md (owner, 5 Dec: not a humming app) */
   g.fillStyle = '#eceef2';
   g.font = '700 34px Barlow, sans-serif';
   g.fillText('Free on the App Store', W / 2, H * 0.42 + 250);
@@ -839,7 +845,33 @@ function vTimeline(g, o) {
             ih = bh - 2 * pad;
           g.fillStyle = col;
           const lit = (s0, s1) => (ph >= s0 && ph < s1 ? 1 : ph >= s1 ? 0.8 : 0.5);
-          if (tr.notes && INST[tr.inst].kind === 'pitched') {
+          if (tr.inst === 'fx') {
+            /* Transitions: the same shapes as in the project (risers, sweeps, impacts), lit while they play */
+            for (const e of tr.fxs || []) {
+              if (e.s < 0 || e.s >= ps) continue;
+              const s0 = a + e.s,
+                s1 = Math.min(a + e.s + e.l, b),
+                x0 = xa + e.s * u,
+                w2 = Math.max(4, (s1 - s0) * u - 2),
+                y0 = iy + ih;
+              g.globalAlpha = lit(s0, s1);
+              g.fillStyle = ph >= s0 && ph < s1 ? '#ffffff' : col;
+              g.beginPath();
+              g.moveTo(x0, y0);
+              for (let j = 0; j <= 24; j++) g.lineTo(x0 + (w2 * j) / 24, y0 - ih * (0.12 + 0.88 * fxShape(e, j / 24)));
+              g.lineTo(x0 + w2, y0);
+              g.closePath();
+              if (e.k === 'sweepUp' || e.k === 'sweepDown') {
+                const ga = g.globalAlpha;
+                g.globalAlpha = ga * 0.5;
+                g.fill();
+                g.globalAlpha = ga;
+                g.strokeStyle = g.fillStyle;
+                g.lineWidth = 2;
+                g.stroke();
+              } else g.fill();
+            }
+          } else if (tr.notes && INST[tr.inst].kind === 'pitched') {
             const nh = Math.max(3, Math.min(10, ih / (span + 1)));
             for (const nt of tr.notes) {
               if (nt.s < 0 || nt.s >= ps) continue;

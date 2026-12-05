@@ -1382,3 +1382,11 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
 - Both videos draw the song like the project's timeline: one row per track, names on the left, part boxes with notes, bar numbers and
   sections, 8 bars on screen, the playhead moves to the middle, the song scrolls, then the playhead moves to the end. Checked by eye on
   a 16-bar, 7-track song (bars 2, 8, 15) and in `results/ba_after.png`. Captions "From this" / "To this".
+
+## Share video round 3: energy at the cut, the drop, Transitions shapes, end card (owner, 5 Dec)
+- A drawn/played before is rendered as its track alone through the song's whole chain (`renderMix` `only`/`until`), not the bare part:
+  `ba_test` pans the lead hard left and checks the before is left-only. Mic befores stay as recorded.
+- The cut lands on the drop: first Chorus/Drop section, else where 2+ tracks come in; the before is the bars right before it. `ba_test`
+  checks a Verse/Chorus song (cut on bar 5, window 64-128, `section`) and the same song with no sections (`jump`, bar 5). The after ends
+  with the song when 2+ bars fit (the hum case's window is now 16-64).
+- Transitions boxes show their shapes; end card "Make the song in your head." (BRAND.md). Frames: `results/ba_drop.png`, `results/ba_end.png`.

@@ -1655,7 +1655,7 @@ function s2ShareSheet(opt = {}) {
         'ba',
         'Before and after',
         'Video',
-        'One bar of what you recorded, then your song picks up at the next bar. Made for TikTok, Reels and Shorts.',
+        'One part on its own, then the whole song comes in on the drop. Made for TikTok, Reels and Shorts.',
         '<rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3"/><path d="M7 12h5M10 9.5l2.5 2.5-2.5 2.5"/>',
       ],
       [
