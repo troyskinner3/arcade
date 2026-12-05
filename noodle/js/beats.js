@@ -745,7 +745,9 @@ const finishEnd = (own) =>
 const finishTyped = () => (S.secs || []).some((x) => x && Object.prototype.hasOwnProperty.call(SEC_ROLE, x.name));
 function finishShort() {
   const own = finishOwn();
-  return own.some((t) => t.inst !== 'mix') && finishEnd(own) < 8 && !finishTyped();
+  return (
+    own.some((t) => t.inst !== 'mix') && finishEnd(own) <= 8 && !finishTyped()
+  ); /* up to 8 bars: owner, 5 Dec ("full 4 or 8 bar loops") */
 }
 const finishCan = () => finishMissing().length > 0 || finishShort();
 /* chords held (the verse): each chord lasts until the next different one, so a rhythmic part becomes long chords */
@@ -824,7 +826,7 @@ const SHAPES = {
     },
   },
 };
-const finishUnits = (E) => Math.max(2, Math.round(16 / E));
+const finishUnits = (E) => Math.max(3, Math.round(16 / E)); /* about 16 bars; at least three loops (an 8-bar loop: 24 bars) */
 /* the shape and the choices inside it: random, avoiding the ones just heard (Another version) */
 function finishPick(E, avoid, force) {
   const r = finishUnits(E),
@@ -1155,12 +1157,12 @@ async function finishSong(opts = {}) {
   const own = finishOwn();
   const E = finishEnd(own),
     grown = E < 8,
-    arrange = grown && !finishTyped(),
+    arrange = E <= 8 && !finishTyped(),
     P = arrange ? finishPick(E, mem.used, opts.force) : null,
     N = arrange ? P.r * E : grown ? 8 : E; /* arranged: whole loops, about 16 bars (owner, 5 Dec) */
   /* a short song grows: your parts repeat to fill 8 bars (copies, so each can be changed on its own); looping parts simply keep looping,
      except when the loop is arranged into a verse and a chorus: then they are written out too */
-  if (grown) {
+  if (grown || arrange) {
     const copyAt = (t, off, len) => {
       const c = JSON.parse(JSON.stringify(t, (kk, v) => (kk[0] === '_' ? undefined : v)));
       c.id = S.nextId++;
@@ -1428,7 +1430,7 @@ async function finishSong(opts = {}) {
     add.push(t);
     got.push('a mix effect');
   }
-  if (!add.length && !grown) return false;
+  if (!add.length && !grown && !arrange) return false;
   /* no Verse / Chorus labels unless they really differ (owner, 4 Dec) */
   const labelled = marked && (!ar || ar.done.length > 0);
   if (labelled) S.secs = secs.map((x) => ({ a: x.a, b: x.b, name: x.name }));

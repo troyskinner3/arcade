@@ -3,7 +3,7 @@
 // Build-up forced: Verse 0-8 / Chorus 8-16; the loop as made in the chorus; lighter verse drums (quarter-note hats), the Bell hook from bar 5,
 // a fill in bar 8, the Low pass on the verse, a riser and an impact, a crash, the pad layer; its own whooshes once per section; the verse
 // darker than the chorus; one Undo. Every shape: its sections, 16 bars, no overlapping parts, each section's treatment. Another version: a
-// different shape, Undo still goes back to the loop. A loop with nothing missing gets the button; a 3-bar loop becomes 15 bars; the owner's
+// different shape, Undo still goes back to the loop. A loop with nothing missing gets the button; a 3-bar loop becomes 15 bars, an 8-bar loop 24; the owner's
 // seed (four 1-bar drum parts, 5 Dec) and a looping part followed by another part: no parts overlap. Prints {..., errs:[]}.
 const {chromium,devices}=require('playwright');
 (async()=>{ const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}); const p=await (await b.newContext({...devices['iPhone 13']})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
@@ -69,6 +69,10 @@ const {chromium,devices}=require('playwright');
     await projNew(); await w(100); S.bars=4; const lp=mkTrack('kit',{id:S.nextId++,off:0,len:1,hits:[{s:0,d:'kick',v:1},{s:8,d:'snare',v:.9}]}); S.tracks.push(lp);
     S.tracks.push(mkTrack('kit',{id:S.nextId++,lane:lp.id,off:32,len:2,rep:false,lenSet:true,hits:[{s:0,d:'kick',v:1},{s:4,d:'clap',v:.9}]})); save(); flushSave();
     await finishSong({force}); await w(300); flushSave(); out.loopThen={bars:S.bars, overlaps:overlaps(), kitParts:S.tracks.filter(t=>t.inst==='kit').length};
+    // an 8-bar loop (owner, 5 Dec: "full 4 or 8 bar loops" as the seed): arranged too, 24 bars
+    await projNew(); await w(100); S.bars=8; const k8=mkTrack('kit',{id:S.nextId++,off:0,len:8,rep:false,lenSet:true,hits:Array.from({length:8},(_,b2)=>[{s:b2*16,d:'kick',v:1},{s:b2*16+4,d:'snare',v:.9},{s:b2*16+2,d:'hat',v:.6}]).flat()}); S.tracks.push(k8);
+    S.tracks.push(mkTrack('keys',{id:S.nextId++,off:0,len:8,rep:false,lenSet:true,notes:[0,32,64,96].map((s2,i)=>({s:s2,l:32,p:[57,53,48,55][i],v:.7}))})); save(); flushSave();
+    out.eight={can:finishCan(), missing:finishMissing().length}; await finishSong({force:{...force,shape:'intro'}}); await w(300); flushSave(); out.eight.bars=S.bars; out.eight.secs=secsOf(); out.eight.overlaps=overlaps();
     // random picks: every shape comes up
     const seen=new Set(); for(let k=0;k<80;k++) seen.add(finishPick(2,[]).shape); out.randomShapes=[...seen].sort().join(',');
     return out; });
@@ -82,5 +86,6 @@ const {chromium,devices}=require('playwright');
   if(!(r.three.bars===15&&r.three.secs==='Verse:0-6 Chorus:6-15')) errs.push('3 bars: '+JSON.stringify(r.three));
   if(!(r.seed.bars===16&&r.seed.overlaps===0&&r.seed.kitParts===16&&r.seed.kitLen==='1')) errs.push('owner seed: '+JSON.stringify(r.seed));
   if(!(r.loopThen.bars===16&&r.loopThen.overlaps===0&&r.loopThen.kitParts===12)) errs.push('loop then part: '+JSON.stringify(r.loopThen));
+  if(!(r.eight.can&&r.eight.bars===24&&r.eight.secs==='Intro:0-8 Verse:8-16 Chorus:16-24'&&r.eight.overlaps===0)) errs.push('8-bar loop: '+JSON.stringify(r.eight));
   if(r.randomShapes!=='build,drop,half,hook,intro') errs.push('random shapes: '+r.randomShapes);
   console.log(JSON.stringify({...r,errs})); await b.close(); })();

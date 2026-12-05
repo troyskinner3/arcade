@@ -97,8 +97,8 @@ have those layers spread out and adjusted, with effects layered, into a full son
 great loop but struggle to turn it into a song that flows, rises and falls).
 
 ## Built (5 Dec, round 55): song shapes and Another version
-- A short loop (under 8 bars, no sections marked) becomes about **16 bars** of whole loops (2-bar loop: 8 loops; 4-bar: 4; 3-bar:
-  15 bars; 1-bar: 16), in one of five shapes picked at random (`SHAPES`, `finishPick` in `js/beats.js`):
+- A loop of up to 8 bars (no sections marked; 8 included, owner's vision of "full 4 or 8 bar loops") becomes about **16 bars** of whole
+  loops, at least three (2-bar loop: 8 loops; 4-bar: 4; 3-bar: 15 bars; 1-bar: 16; 6-bar: 18; 8-bar: 24), in one of five shapes picked at random (`SHAPES`, `finishPick` in `js/beats.js`):
   - **Build-up**: Verse (half) then Chorus.
   - **Half-time verse**: the same, the verse drums half-time (kick on 1 and the "and" of 3, snare on 3, quarter hats).
   - **Intro first**: Intro (about an eighth), Verse, Chorus.
