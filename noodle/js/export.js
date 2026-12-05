@@ -467,7 +467,9 @@ async function shareNow() {
   }
   if (!shareFile) return;
   try {
-    await navigator.share({ files: [shareFile], title: songTitle(), text: 'Made with Noodle' });
+    /* a video goes alone: with text beside it, iPhone's share sheet drops Save Video (Photos), the main place videos go (owner, 5 Dec) */
+    const vid = /^video\//.test(shareFile.type);
+    await navigator.share(vid ? { files: [shareFile] } : { files: [shareFile], title: songTitle(), text: 'Made with Noodle' });
     track('export', 'shared ' + shareKind);
     askRating();
   } catch (e) {

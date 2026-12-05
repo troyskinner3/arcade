@@ -1809,6 +1809,7 @@ function s2ShareSheet() {
     if (!b || b.disabled) return;
     const k = b.dataset.k;
     $('s2ShSave').textContent = 'Save to Files';
+    $('s2ShSave').hidden = false;
     shareUrl = null;
     if (k === 'link') {
       let ok = null;
@@ -1869,9 +1870,12 @@ function s2ShareSheet() {
     lock(false);
     if (!$('s2ShSt')) return;
     if (shareFile) {
-      st(shareMsg);
+      /* videos: just Share, no text (owner, 5 Dec); Save to Files only where this browser can't share a file */
+      const vidShare = k !== 'audio' && shareCan;
+      st(vidShare ? '' : shareMsg);
       $('s2ShGo').hidden = false;
       $('s2ShNow').hidden = !shareCan;
+      $('s2ShSave').hidden = vidShare;
     } else st('That didn’t work here. Try the other option.');
   };
 }

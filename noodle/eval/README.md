@@ -1361,3 +1361,8 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
 - `devas_test` rewritten: both build types show it at the bottom, start Free, Pro unlocks (a Pro sound not locked), Free locks even with a
   real purchase, the choice survives a reload; an App Store build hides it and ignores a stored choice.
 
+
+## Share video: after a video is made (owner, 5 Dec)
+- Videos end with just a Share button (no Save to Files, no "ready" text) where the phone can share files; elsewhere Save to Files and the
+  text stay. A video is shared alone (no title or text), which keeps more of iPhone's own options. Photos (Save Video) still needs the iPhone
+  app's native share sheet and the photo permission text (`noodle/SHARE_VIDEO.md`). `ba_test` checks both button cases.

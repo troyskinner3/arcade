@@ -36,6 +36,12 @@ const {chromium,devices}=require('playwright'); const fs=require('fs');
     const m2=await baMix(); o.drawn={type:m2._ba.type, window:m2._ba.w0+'-'+m2._ba.w1, beforeLoud:+(Math.sqrt(m2._ba.before.reduce((a,v)=>a+v*v,0)/m2._ba.before.length)).toFixed(3)}; S.tracks=keep; S.tracks.forEach(t=>t._dirty=true);
     /* the Share sheet and the whole path to a file */
     s2ShareSheet(); await new Promise(q=>setTimeout(q,200)); o.rows=[...document.querySelectorAll('#nxSheet .sh-a span')].map(x=>x.childNodes[0].textContent).join('|');
+    /* after a video: just Share, no text and no Save to Files, where the phone can share files (owner, 5 Dec) */
+    { const cs=navigator.canShare; navigator.canShare=()=>true; document.querySelector('#nxSheet [data-k="ba"]').click();
+      for(let i=0;i<300&&$('s2ShGo').hidden;i++) await new Promise(q=>setTimeout(q,100));
+      o.afterVideo={share:!$('s2ShNow').hidden, save:!$('s2ShSave').hidden, text:!$('s2ShSt').hidden&&$('s2ShSt').textContent.trim()!==''};
+      navigator.canShare=()=>false; document.querySelector('#nxSheet [data-k="ba"]').click(); await new Promise(q=>setTimeout(q,50));
+      for(let i=0;i<300&&$('s2ShGo').hidden;i++) await new Promise(q=>setTimeout(q,100)); o.noShareApi={share:!$('s2ShNow').hidden, save:!$('s2ShSave').hidden}; navigator.canShare=cs; window.statsSent=[]; statsQ.length=0; }
     await prepareShare('ba'); o.file=shareFile?{name:shareFile.name, type:shareFile.type, mb:+(shareFile.size/1048576).toFixed(2)}:null; o.events=statsSent.concat(statsQ).filter(e=>e.e==='export').map(e=>e.p+':'+e.v).join(','); nxClose();
     return o; });
   for(const k in r.png) fs.writeFileSync(__dirname+'/results/ba_'+k+'.png',Buffer.from(r.png[k].split(',')[1],'base64')); delete r.png;
@@ -45,5 +51,6 @@ const {chromium,devices}=require('playwright'); const fs=require('fs');
   if(r.choices!=='hum,beatbox'||r.firstPick!=='hum'||r.chosen!=='beatbox'||r.chosenMix!=='beatbox') bad.push('choices '+r.choices+' '+r.firstPick+' '+r.chosen+' '+r.chosenMix);
   if(r.moreHidden!==true||!/beatboxed/.test(r.startsWith||'')||!/hummed.*\|.*beatboxed/.test(r.list)||!r.pickedBack) bad.push('more settings '+r.moreHidden+' '+r.startsWith+' '+r.list+' '+r.pickedBack);
   if(r.drawn.type!=='part'||r.drawn.window!=='48-128'||r.drawn.beforeLoud<0.01) bad.push('drawn '+JSON.stringify(r.drawn)); if(r.rows!=='Before and after|Song video|Audio|Link to remix|DAW pack') bad.push('rows '+r.rows);
+  if(JSON.stringify(r.afterVideo)!=='{"share":true,"save":false,"text":false}'||JSON.stringify(r.noShareApi)!=='{"share":false,"save":true}') bad.push('buttons '+JSON.stringify(r.afterVideo)+' '+JSON.stringify(r.noShareApi));
   if(!r.file||!/before and after\.(mp4|webm)$/.test(r.file.name)) bad.push('file '+JSON.stringify(r.file)); if(!/video ba hum:\d+/.test(r.events)) bad.push('events '+r.events);
   errs.push(...bad); console.log(JSON.stringify({...r,errs})); await b.close(); })();

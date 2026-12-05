@@ -28,6 +28,19 @@ round's decisions here and tick action items off. **agreed** = owner confirmed; 
   with is changed; `export` `shared <kind>` when the share sheet
   sends it somewhere (iPhone doesn't say where). No new event names, so no takes-service change. Privacy texts say kind and length.
 
+## After a video is made (owner, 5 Dec)
+- Just one **Share** button: no "Save to Files", no "Your video is ready…" text (agreed). Where a browser can't share files (some desktop
+  browsers), Save to Files and the text still show, so there is a way out. Audio keeps both buttons.
+- **Photos is the most important place for videos (owner).** The share sheet on the owner's phone had no Save Video. Findings (5 Dec):
+  the web share sheet (Web Share API) in Safari and in app web views has dropped "Save Image" / Save to Photos since iOS 16 (WebKit
+  bugs [255544](https://bugs.webkit.org/show_bug.cgi?id=255544), [255641](https://bugs.webkit.org/show_bug.cgi?id=255641); Apple
+  [forum thread](https://developer.apple.com/forums/thread/729782)); text shared beside a file is also reported to remove it. Saving to
+  Photos from an app also needs the photo-library-add permission text in the app (`NSPhotoLibraryAddUsageDescription`; without it, saving
+  crashes: [Titanium report](https://jira-archive.titaniumsdk.com/MOD-2398)), and Noodle's app has none.
+  Done here: a video is shared alone (no title or text). Proposed fix (needs the iPhone app, `noodle-ios/`, the app session's folder): in the
+  app, Share hands the video to Swift, which opens Apple's own share sheet (it lists Save Video), plus the permission text "Noodle saves
+  your videos to Photos." Waiting on the owner's OK and on who does it.
+
 ## Who works on it (owner, 2 Dec)
 - The share-video session (`sessions/sweet-bohr.md`) owns the video's parts inside the app session's `noodle/` (listed there under Owns);
   the app session writes in its own status file before changing them, and the share-video session does the same for anything else in
