@@ -6,7 +6,7 @@ Updated: 2026-12-05 · Last merge: this round (pad improvements, 4 Dec)
 (`noodle/PADS.md`, `AUDIO.md`, `KIT.md`, `WEB.md`, `BRAND.md`, `ADMIN.md`, `ROADMAP.md`, `PRO.md`, `eval/`), and `sessions/README.md` and its check.
 
 ## Working on
-Nothing; waiting for the owner's feedback on the 5 Dec round (not merged yet).
+Play pad up / down controls (proposal in `noodle/PADS.md`, 5 Dec): waiting for the owner's answers. 5 Dec round ready, not merged.
 
 ## Done recently
 - Finish song: five song shapes (~16 bars), random, Another version; fills placed in the drum editor; the held pad comes back (owner, 5 Dec). Not merged yet.
@@ -54,4 +54,4 @@ Nothing.
 3. After the TestFlight build works: make the arcade repo private (`noodle/ADMIN.md` C3).
 
 ## Questions for the owner
-None open.
+1-4 in `noodle/PADS.md` (Play pad up / down controls, 5 Dec).
