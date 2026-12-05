@@ -193,3 +193,24 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
 - 5 Dec (owner): **lifting the newer pad brings the held one back** on Bass, Keys and Pad (and chord pads): hold A, press B (A goes
   quiet), lift B while A is still held: A sounds again, and in a take it starts again as a new note from that moment (`padBringBack`).
   Test `answers46_test` (live: A sounding again; the take reads A, B, A).
+
+## Play pad: more controls for up and down (proposal, 5 Dec, asked)
+Owner (5 Dec): the Play pad needs more modulation before the next build; drop the ‹ › arrows (top right) to make room for a dropdown that
+picks what up and down controls; open to Kaossilator-style "across controls pitch and a second setting".
+How it works now: across = notes of the key over two octaves; up and down = Brightness (a low-pass filter), recorded as a curve with the
+part (`MODS` in `js/instruments.js`, `tr.mods`) so it plays back as played and goes out as a MIDI controller. Each new control is one
+more entry there, recorded and played back the same way.
+Proposal:
+1. A **dropdown "Up / down"** where the ‹ › were (Instrument, Sound, Up / down in one row), remembered per track. Choices:
+   - **Brightness** (today's, the default).
+   - **Wah**: a resonant filter sweep (the classic "wow").
+   - **Vibrato**: the note wobbles in pitch, more as you go up.
+   - **Wobble**: the filter pulses in time with the song (dubstep-style "wub"), faster as you go up.
+   - **Echo**: more echo as you go up (the echoes are in time with the song).
+   - **Drive**: cleaner at the bottom, gritty at the top.
+   - **Tremolo**: the volume pulses in time with the song, deeper as you go up.
+   Pro or free: suggest Brightness, Wah and Echo free; the others Pro (to confirm).
+2. **Across as well (Kaossilator idea)**: suggest not by default (across stays pitch only, which beginners read straight away), but a
+   few "two-in-one" choices in the same dropdown: **Wah + Echo**, **Brightness + Drive**, where up and down move both. A second setting
+   on across mostly works on a Kaossilator because each sound program is tuned for it; worth a TestFlight try later on a few sounds.
+3. The ‹ › sound arrows go; the Sound dropdown stays (it already lists every sound).
