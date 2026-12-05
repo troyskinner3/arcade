@@ -561,6 +561,36 @@ function loadMuxer() {
     }))
   );
 }
+/* The AAC settings the MP4 needs (AudioSpecificConfig). iPhone Safari hands over a whole MP4 ES descriptor instead, which the muxer
+   wraps again: players then read "0 channels" and the video plays silent (owner's TestFlight video, 5 Dec). Unwrap it, or build it. */
+function aacConfig(desc, sr) {
+  const b = desc ? new Uint8Array(desc.buffer ? desc.buffer.slice(desc.byteOffset, desc.byteOffset + desc.byteLength) : desc) : null;
+  if (b && b.length && b[0] !== 0x03) return b;
+  if (b && b.length) {
+    /* find the DecoderSpecificInfo (tag 5) inside the descriptor */
+    for (let i = 0; i < b.length - 2; i++) {
+      if (b[i] !== 0x05) continue;
+      let j = i + 1,
+        len = 0,
+        k = 0;
+      while (k < 4 && j < b.length) {
+        const v = b[j++];
+        len = (len << 7) | (v & 0x7f);
+        k++;
+        if (!(v & 0x80)) break;
+      }
+      if (len >= 2 && len <= 8 && j + len <= b.length && b[j] >> 3 === 2) return b.slice(j, j + len);
+    }
+  }
+  const rates = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000],
+    fi = Math.max(0, rates.indexOf(sr));
+  /* AAC-LC (2), the rate's index, 2 channels */
+  return new Uint8Array([(2 << 3) | (fi >> 1), ((fi & 1) << 7) | (2 << 3)]);
+}
+function aacMeta(m, sr) {
+  if (!m || !m.decoderConfig) return m;
+  return { ...m, decoderConfig: { ...m.decoderConfig, description: aacConfig(m.decoderConfig.description, sr) } };
+}
 async function encodeVideo(mix, cfg, onProgress, painter) {
   await loadMuxer();
   const FPS = 30,
@@ -579,7 +609,7 @@ async function encodeVideo(mix, cfg, onProgress, painter) {
   };
   const ve = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: fail });
   ve.configure(cfg.v);
-  const ae = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error: fail });
+  const ae = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, aacMeta(m, sr)), error: fail });
   ae.configure(cfg.a);
   const L = mix.getChannelData(0),
     R = mix.numberOfChannels > 1 ? mix.getChannelData(1) : L,
@@ -704,11 +734,174 @@ function vEndCard(g, mix, tt) {
   g.fillText('Free on the App Store', W / 2, H * 0.42 + 250);
   g.globalAlpha = 1;
 }
+/* The videos' picture of the song, drawn like the project's timeline (owner, 5 Dec): one row per track with its name on the left, each part as a
+   box in the track's colour with its notes, hits or waveform inside, bar numbers on top, about 8 bars on screen. The playhead moves to the
+   middle, then stays there while the song scrolls past, then moves to the end (16 bars: bars 1-4 it moves, 5-12 the song scrolls, the last 4 it
+   moves again). The song is drawn `reps` times in a row (a song that loops). */
+const V_VIEW_BARS = 8;
+function vLanes() {
+  return s2Lanes()
+    .map((L) => ({ L, ts: L.tracks.filter((t) => hasContent(t) && !t.guide && !t._pvTemp) }))
+    .filter((x) => x.ts.length && x.L.tracks[0].inst !== 'mix' && INST[x.L.tracks[0].inst].kind !== 'mix');
+}
+function vTimeline(g, o) {
+  const { x, y, w, h, ph } = o,
+    lanes = o.lanes,
+    n16 = steps(),
+    end = n16 * (o.reps || 1),
+    view = Math.min(end, V_VIEW_BARS * 16),
+    v0 = Math.max(0, Math.min(end - view, ph - view / 2)),
+    HW = 150,
+    RH = (S.secs || []).length ? 64 : 40,
+    tx = x + HW,
+    tw = w - HW,
+    X = (s) => tx + ((s - v0) / view) * tw,
+    laneH = Math.min(120, (h - RH) / Math.max(1, lanes.length)),
+    rows = Math.max(1, lanes.length);
+  g.save();
+  /* bar numbers, every bar (every 2nd when there's no room), and the sections' names */
+  g.font = '600 20px Barlow, sans-serif';
+  g.textAlign = 'left';
+  for (let b = Math.floor(v0 / 16); b * 16 < v0 + view; b++) {
+    const xb = X(b * 16);
+    if (xb < tx - 1) continue;
+    g.fillStyle = '#2a2e36';
+    g.fillRect(xb, y + RH - 6, 1.5, rows * laneH + 6);
+    g.fillStyle = '#8a919c';
+    g.fillText(String((b % (n16 / 16)) + 1), xb + 5, y + RH - 16);
+  }
+  for (const sc of S.secs || []) {
+    for (let k = 0; k < (o.reps || 1); k++) {
+      const a = sc.a * 16 + k * n16;
+      if (a + 1 < v0 || a >= v0 + view) continue;
+      const xa = Math.max(tx, X(a)),
+        xe = Math.min(tx + tw, X(sc.b * 16 + k * n16));
+      if (xe - xa < 30) continue;
+      g.fillStyle = '#2a2e36';
+      g.fillRect(xa + 2, y, xe - xa - 4, 26);
+      g.fillStyle = '#c9ced6';
+      g.font = '700 18px Barlow, sans-serif';
+      if (typeof secLabel === 'function') g.fillText(secLabel(sc), xa + 10, y + 19, xe - xa - 20);
+    }
+  }
+  lanes.forEach(({ L, ts }, i) => {
+    const ly = y + RH + i * laneH,
+      col = INST[ts[0].inst].color,
+      bh = laneH - 10,
+      by = ly + 4;
+    g.fillStyle = '#181b21';
+    g.fillRect(x, ly, w, laneH - 2);
+    /* the track's name on the left, like the project */
+    g.fillStyle = col;
+    g.beginPath();
+    g.arc(x + 16, ly + laneH / 2, 7, 0, 7);
+    g.fill();
+    g.fillStyle = '#eceef2';
+    g.font = `700 ${Math.max(15, Math.min(24, laneH * 0.32))}px Barlow, sans-serif`;
+    g.textBaseline = 'middle';
+    let nm = typeof s2Name === 'function' ? s2Name(L) : partName(ts[0]);
+    while (nm.length > 2 && g.measureText(nm).width > HW - 40) nm = nm.slice(0, -2).trimEnd() + '…';
+    g.fillText(nm, x + 30, ly + laneH / 2);
+    g.textBaseline = 'alphabetic';
+    g.save();
+    g.beginPath();
+    g.rect(tx, ly, tw, laneH);
+    g.clip();
+    /* one pitch range per track, so its parts line up */
+    const allP = [];
+    ts.forEach((t) => t.notes && INST[t.inst].kind === 'pitched' && t.notes.forEach((nt) => allP.push(pitchOf(nt))));
+    const lo = allP.length ? Math.min(...allP) : 0,
+      span = allP.length ? Math.max(6, Math.max(...allP) - lo) : 6;
+    for (const tr of ts) {
+      const ps = pSteps(tr),
+        off = tr.off || 0;
+      for (let k = 0; k < (o.reps || 1); k++)
+        for (let r = 0; r < pLoops(tr); r++) {
+          const a = off + r * ps + k * n16,
+            b = Math.min(a + ps, (k + 1) * n16);
+          if (b <= v0 || a >= v0 + view) continue;
+          const xa = X(a) + 1.5,
+            xb = X(b) - 1.5,
+            u = (xb - xa) / ps,
+            played = ph >= b ? 1 : ph >= a ? 0.5 : 0;
+          g.globalAlpha = 0.22 + 0.1 * played;
+          g.fillStyle = col;
+          g.beginPath();
+          if (g.roundRect) g.roundRect(xa, by, xb - xa, bh, 7);
+          else g.rect(xa, by, xb - xa, bh);
+          g.fill();
+          g.globalAlpha = 0.95;
+          g.strokeStyle = col;
+          g.lineWidth = 2;
+          g.stroke();
+          const pad = Math.min(8, bh * 0.12),
+            iy = by + pad,
+            ih = bh - 2 * pad;
+          g.fillStyle = col;
+          const lit = (s0, s1) => (ph >= s0 && ph < s1 ? 1 : ph >= s1 ? 0.8 : 0.5);
+          if (tr.notes && INST[tr.inst].kind === 'pitched') {
+            const nh = Math.max(3, Math.min(10, ih / (span + 1)));
+            for (const nt of tr.notes) {
+              if (nt.s < 0 || nt.s >= ps) continue;
+              const s0 = a + nt.s,
+                s1 = Math.min(a + nt.s + nt.l, b);
+              g.globalAlpha = lit(s0, s1);
+              g.fillStyle = ph >= s0 && ph < s1 ? '#ffffff' : col;
+              g.fillRect(xa + nt.s * u, iy + (ih - nh) * (1 - (pitchOf(nt) - lo) / span), Math.max(3, (s1 - s0) * u - 2), nh);
+            }
+          } else if (tr.hits && tr.hits.length) {
+            const rws = [...new Set(tr.hits.map((q) => q.d))],
+              hh = Math.max(3, Math.min(10, ih / Math.max(3, rws.length)));
+            for (const q of tr.hits) {
+              if (q.s < 0 || q.s >= ps) continue;
+              const s0 = a + q.s,
+                ri = rws.indexOf(q.d);
+              g.globalAlpha = lit(s0, s0 + 1.5);
+              g.fillStyle = ph >= s0 && ph < s0 + 1.5 ? '#ffffff' : col;
+              g.fillRect(
+                xa + q.s * u,
+                iy + (ih - hh) * (rws.length > 1 ? ri / (rws.length - 1) : 0.5),
+                Math.max(3, Math.min(u - 1, 10)),
+                hh,
+              );
+            }
+          } else if (tr.inst === 'vox' && tr._raw && tr._raw.x) {
+            const raw = tr._raw,
+              N = Math.max(8, Math.floor((xb - xa) / 4)),
+              a0 = (tr.va || 0) * raw.sr,
+              spn = ps * stepDur() * raw.sr;
+            for (let j = 0; j < N; j++) {
+              const i0 = Math.floor(a0 + (j / N) * spn),
+                i1 = Math.floor(a0 + ((j + 1) / N) * spn);
+              let m = 0;
+              for (let q = i0; q < i1; q += 16) m = Math.max(m, Math.abs(raw.x[q] || 0));
+              const hh = Math.max(2, Math.min(1, m * 2) * ih);
+              g.globalAlpha = a + (j / N) * ps < ph ? 0.95 : 0.5;
+              g.fillRect(xa + ((xb - xa) * j) / N, iy + (ih - hh) / 2, 2.5, hh);
+            }
+          }
+          g.globalAlpha = 1;
+        }
+    }
+    g.restore();
+  });
+  /* the playhead */
+  const px = X(Math.min(ph, end));
+  g.fillStyle = '#eceef2';
+  g.fillRect(px - 1.5, y + RH - 10, 3, rows * laneH + 10);
+  g.beginPath();
+  g.moveTo(px - 9, y + RH - 14);
+  g.lineTo(px + 9, y + RH - 14);
+  g.lineTo(px, y + RH - 2);
+  g.fill();
+  g.restore();
+  return y + RH + rows * laneH;
+}
 function videoPainter(mix, px) {
   const W = 720,
     H = 1280,
     { cv, g } = videoCanvas(px);
-  const parts = S.tracks.filter((t) => t._buf),
+  const lanes = vLanes(),
     L = loopLen(),
     beat = 60 / S.bpm,
     title = S.title ? S.title : songTitle().replace('Noodle ', '');
@@ -718,7 +911,7 @@ function videoPainter(mix, px) {
     const pulse = Math.max(0, 1 - ((tt % beat) / beat) * 3);
     g.fillStyle = `rgba(241,199,91,${0.08 + 0.12 * pulse})`;
     g.beginPath();
-    g.arc(W / 2, H * 0.2, 150 + 40 * pulse, 0, 7);
+    g.arc(W / 2, H * 0.2, 120 + 30 * pulse, 0, 7);
     g.fill();
     g.font = '700 56px Unbounded, Arial Black, sans-serif';
     g.textAlign = 'left';
@@ -735,74 +928,13 @@ function videoPainter(mix, px) {
     g.fillStyle = '#9aa1ad';
     g.font = '500 30px Barlow, sans-serif';
     g.fillText(title, W / 2, H * 0.2 + 80);
-    const top = H * 0.36,
-      laneH = Math.min(130, (H * 0.52) / Math.max(1, parts.length)),
-      songEnd = S.loops * L,
-      ph = tt >= songEnd ? 1 : (((tt % L) + L) % L) / L,
-      n = steps(),
-      x0 = 60,
-      lw = W - 120;
-    parts.forEach((tr, i) => {
-      const y = top + i * laneH,
-        col = INST[tr.inst].color;
-      g.fillStyle = '#1b1e24';
-      g.fillRect(x0, y, lw, laneH - 18);
-      g.fillStyle = col;
-      g.textAlign = 'left';
-      g.font = '700 24px Barlow, sans-serif';
-      g.fillText(partName(tr), x0, y - 6 + 0);
-      const lit = (x) => {
-        const d = ph * n - x;
-        return d >= 0 && d < 1.2 ? 1 : 0.45;
-      };
-      if (tr.inst === 'vox' && tr._raw) {
-        const { x, sr } = tr._raw,
-          va = tr.va || 0,
-          PL = pSteps(tr) * stepDur();
-        for (let px = 0; px < lw; px += 3) {
-          const t1 = (px / lw) * L,
-            rp = Math.floor(t1 / PL);
-          if (rp > 0 && !pRep(tr)) break;
-          const a = Math.floor((va + t1 - rp * PL) * sr);
-          let m = 0;
-          for (let k = a; k < a + Math.floor(((L * sr) / lw) * 3); k += 8) m = Math.max(m, Math.abs(x[k] || 0));
-          const h = Math.min(laneH - 26, m * (laneH - 26) * 1.6);
-          g.globalAlpha = px / lw < ph ? 0.95 : 0.4;
-          g.fillRect(x0 + px, y + (laneH - 18 - h) / 2, 2, h);
-        }
-      } else if (INST[tr.inst].kind === 'pitched') {
-        const ps = tr.notes.map(pitchOf);
-        if (ps.length) {
-          const lo = Math.min(...ps) - 1,
-            hi = Math.max(...ps) + 1,
-            rh = (laneH - 26) / Math.max(6, hi - lo + 1);
-          songEvents(tr, tr.notes).forEach((nt) => {
-            g.globalAlpha = lit(nt.s) > 0.5 || (ph * n >= nt.s && ph * n < nt.s + nt.l) ? 1 : 0.45;
-            g.fillRect(
-              x0 + (nt.s / n) * lw,
-              y + laneH - 22 - (pitchOf(nt) - lo + 1) * rh,
-              Math.max(4, (nt.l / n) * lw - 3),
-              Math.max(4, rh - 2),
-            );
-          });
-        }
-      } else {
-        const rows = INST[tr.inst].kind === 'drums' ? S.kit.slots.map((z) => z.id).reverse() : [INST[tr.inst].drum],
-          rh = (laneH - 22) / Math.max(rows.length, 1);
-        songEvents(tr, tr.hits).forEach((h) => {
-          const r = Math.max(0, rows.indexOf(h.d));
-          g.globalAlpha = lit(h.s);
-          g.fillRect(x0 + (h.s / n) * lw + 1, y + 2 + r * rh, Math.max(4, lw / n - 3), Math.max(4, rh - 3));
-        });
-      }
-      g.globalAlpha = 1;
-    });
-    g.fillStyle = '#eceef2';
-    g.fillRect(x0 + ph * lw, top - 4, 3, parts.length * laneH - 14);
+    const songEnd = S.loops * L,
+      ph = tt >= songEnd ? S.loops * steps() : tt / stepDur();
+    vTimeline(g, { x: 30, y: H * 0.36, w: W - 60, h: H * 0.5, ph, lanes, reps: S.loops });
     g.fillStyle = '#2f343d';
-    g.fillRect(x0, H - 120, lw, 6);
+    g.fillRect(60, H - 120, W - 120, 6);
     g.fillStyle = '#ef4a3c';
-    g.fillRect(x0, H - 120, lw * Math.min(1, tt / mix.duration), 6);
+    g.fillRect(60, H - 120, (W - 120) * Math.min(1, tt / mix.duration), 6);
     vWatermark(g);
     vEndCard(g, mix, tt);
   };

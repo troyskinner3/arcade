@@ -1371,3 +1371,14 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
   checks the whole file reaches the app and the event. Swift not compiled here.
 - Starts with (owner, 5 Dec): no More settings group in Share; once a Before and after video is made, Starts with shows above Share (2+
   choices) and a new pick makes the video again. `ba_test` checks it.
+
+## Share video: silent iPhone videos, Starts with per track, timeline picture (owner's TestFlight notes, 5 Dec)
+- Silent video: the owner's MP4 had all its sound, but a broken AAC settings header (iPhone Safari's AudioEncoder hands over a whole MP4 ES
+  descriptor, which the muxer wrapped again: "0 channels"). `aacConfig()` in `export.js` unwraps it (or builds it from the sample rate).
+  Checked with ffprobe/ffmpeg on the owner's file (fixed header: 48 kHz stereo, mean -14.7 dB); `ba_test` checks the bytes from that file.
+- Starts with: one row per track (its first part with sound; name as on screen, how it was recorded, "Bar n"), asked when Before and after
+  is tapped, with Make video; no row after the video, no remake. Event `export` `video ba start <type>`. `ba_test` checks a track with two
+  hummed parts gives one choice, the sheet, the pick, Make video and the event.
+- Both videos draw the song like the project's timeline: one row per track, names on the left, part boxes with notes, bar numbers and
+  sections, 8 bars on screen, the playhead moves to the middle, the song scrolls, then the playhead moves to the end. Checked by eye on
+  a 16-bar, 7-track song (bars 2, 8, 15) and in `results/ba_after.png`. Captions "From this" / "To this".

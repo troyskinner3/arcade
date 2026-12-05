@@ -2,9 +2,9 @@
 /* ============================== before → after video ==============================
    The share video that sells Noodle (noodle/SHARE_VIDEO.md): one bar of what you put in (your hum, beatbox or singing as the mic
    heard it; for a part you drew or played, that part alone), then a hard cut on the next downbeat to the whole song picking up at
-   the next bar, so it flows straight on. Captions: "So I went like this…" then "To make this." */
-const BA_BEFORE = 'So I went like this…',
-  BA_AFTER = 'To make this.',
+   the next bar, so it flows straight on. Captions: "From this" then "To this" (owner, 5 Dec). */
+const BA_BEFORE = 'From this',
+  BA_AFTER = 'To this',
   BA_MAX_S = 15;
 
 /* A part's own recording, kept on the phone so the video can play it after Noodle closes (vocals already keep theirs). Saved under
@@ -47,8 +47,9 @@ async function baSource(tr, depth = 0) {
 } /* a copy plays the same recording */
 /* what kind of "before" a part gives: hummed, sang, beatboxed (from the mic), or just the part ("part": drawn, Play Pad, typed) */
 const baType = (tr, src) => (!src ? 'part' : tr.inst === 'vox' ? 'sing' : INST[tr.inst].kind === 'pitched' ? 'hum' : 'beatbox');
-/* The parts the video can start with, best first (owner, 28 Nov). Parts recorded with the mic: hummed, then sung, then beatboxed, each the
-   earliest first. With none: Lead, then Keys and other tune parts, then Bass, then drums. More settings in Share picks another (S.baPart). */
+/* What the video can start with: one choice per track (owner, 5 Dec: the list showed every part, so names repeated), its first part with
+   sound. Best first (owner, 28 Nov): tracks recorded with the mic, hummed, then sung, then beatboxed, each the earliest first. With none:
+   Lead, then Keys and other tune parts, then Bass, then drums. Picked in Share before the video is made (S.baPart: the part's id). */
 const BA_TYPE_RANK = { hum: 0, sing: 1, beatbox: 2 },
   BA_INST_RANK = (t) => (t.inst === 'lead' ? 0 : t.inst === 'keys' ? 1 : t.inst === 'bass' ? 3 : INST[t.inst].kind === 'pitched' ? 2 : 4);
 async function baChoices() {
@@ -62,22 +63,42 @@ async function baChoices() {
       t.inst !== 'fx' &&
       (t.inst === 'vox' || (t.notes && t.notes.length) || (t.hits && t.hits.length)),
   );
-  const mic = [];
+  const byLane = new Map();
   for (const t of ps) {
-    const src = await baSource(t);
-    if (src) mic.push({ tr: t, src, type: baType(t, src) });
+    const k = s2LaneId(t);
+    if (!byLane.has(k)) byLane.set(k, []);
+    byLane.get(k).push(t);
+  }
+  const mic = [],
+    other = [];
+  for (const [lane, ts] of byLane) {
+    ts.sort((a, b) => (a.off || 0) - (b.off || 0));
+    let got = null;
+    for (const t of ts) {
+      const src = await baSource(t);
+      if (src) {
+        got = { tr: t, lane, src, type: baType(t, src) };
+        break;
+      }
+    }
+    if (got) mic.push(got);
+    else if (ts[0].inst !== 'vox') other.push({ tr: ts[0], lane, src: null, type: 'part' });
   }
   if (mic.length) return mic.sort((a, b) => BA_TYPE_RANK[a.type] - BA_TYPE_RANK[b.type] || (a.tr.off || 0) - (b.tr.off || 0));
-  return ps
-    .filter((t) => t.inst !== 'vox')
-    .map((t) => ({ tr: t, src: null, type: 'part' }))
-    .sort((a, b) => BA_INST_RANK(a.tr) - BA_INST_RANK(b.tr) || (a.tr.off || 0) - (b.tr.off || 0));
+  return other.sort((a, b) => BA_INST_RANK(a.tr) - BA_INST_RANK(b.tr) || (a.tr.off || 0) - (b.tr.off || 0));
 }
+/* the chosen one: S.baPart, or the track it's on (a part may since have been split or moved), else the best */
+const baCur = (cs) => {
+  const t = S.tracks.find((x) => x.id === S.baPart);
+  return cs.find((c) => c.tr.id === S.baPart) || (t && cs.find((c) => c.lane === s2LaneId(t))) || cs[0] || null;
+};
 async function baPick() {
-  const cs = await baChoices();
-  return cs.find((c) => c.tr.id === S.baPart) || cs[0] || null;
+  return baCur(await baChoices());
 }
-const baLabel = (c) => partName(c.tr) + ({ hum: ' (hummed)', sing: ' (sung)', beatbox: ' (beatboxed)' }[c.type] || '');
+const baLabel = (c) =>
+  (typeof s2Name === 'function' && s2Lane(c.lane) ? s2Name(s2Lane(c.lane)) : partName(c.tr)) +
+  ({ hum: ' (hummed)', sing: ' (sung)', beatbox: ' (beatboxed)' }[c.type] || '');
+const baBar = (c) => Math.floor((c.tr.off || 0) / 16) + 1;
 const baRms = (d, a, b) => {
   let s = 0,
     n = 0;
@@ -176,7 +197,7 @@ function baBefore(pick, beforeN, barN, B) {
   }
   return before;
 }
-/* More settings → Starts with: play a choice's before, turned up a little, so you can hear which is best */
+/* Share → Starts with: play a choice's before, turned up a little, so you can hear which is best */
 let baPrevSrc = null;
 async function baPreview(c) {
   try {
@@ -213,8 +234,9 @@ function baPainter(mix, px) {
     A = mix._ba,
     beat = 60 / S.bpm,
     bar = 4 * beat;
-  const parts = S.tracks.filter((t) => hasContent(t) && !t.guide && !t.mfx && !t._pvTemp && INST[t.inst].kind !== 'mix'),
-    win = A.w1 - A.w0;
+  const lanes = vLanes(),
+    win = A.w1 - A.w0,
+    reps = A.w1 > A.n16 ? 2 : 1;
   const COLS = 120,
     peaks = new Float32Array(COLS);
   {
@@ -268,72 +290,9 @@ function baPainter(mix, px) {
     } else {
       const ta = tt - A.cut,
         ph = Math.min(1, ta / ((A.w1 - A.w0) * stepDur())),
-        pulse = Math.max(0, 1 - ((ta % beat) / beat) * 3),
         sp = A.w0 + ph * win;
       caption(BA_AFTER, H * 0.27);
-      const top = H * 0.36,
-        laneH = Math.min(200, (H * 0.5) / Math.max(1, parts.length)),
-        x0 = 60,
-        lw = W - 120,
-        X = (s) => x0 + ((s - A.w0) / win) * lw;
-      parts.forEach((tr, i) => {
-        const y = top + i * laneH,
-          col = INST[tr.inst].color,
-          hh = laneH - 30;
-        g.fillStyle = '#1b1e24';
-        g.fillRect(x0, y, lw, laneH - 14);
-        g.fillStyle = col;
-        g.textAlign = 'left';
-        g.font = '700 22px Barlow, sans-serif';
-        g.fillText(partName(tr), x0 + 8, y + 24);
-        const evs = (list, f) => {
-          for (const k of [0, 1])
-            for (const e of songEvents(tr, list)) {
-              const s = e.s + k * A.n16;
-              if (s + (e.l || 1) <= A.w0 || s >= A.w1) continue;
-              f(e, s);
-            }
-        };
-        g.fillStyle = col;
-        if (INST[tr.inst].kind === 'pitched' && tr.notes && tr.notes.length) {
-          const ps = tr.notes.map(pitchOf),
-            lo = Math.min(...ps) - 1,
-            hi = Math.max(...ps) + 1,
-            rh = (hh - 8) / Math.max(6, hi - lo + 1);
-          evs(tr.notes, (nt, s) => {
-            const on = sp >= s && sp < s + nt.l;
-            g.globalAlpha = on ? 1 : sp > s ? 0.75 : 0.35;
-            g.fillRect(
-              X(Math.max(s, A.w0)),
-              y + laneH - 18 - (pitchOf(nt) - lo + 1) * rh,
-              Math.max(4, ((Math.min(s + nt.l, A.w1) - Math.max(s, A.w0)) / win) * lw - 2),
-              Math.max(4, rh - 2),
-            );
-          });
-        } else if (tr.hits && tr.hits.length) {
-          const rows = INST[tr.inst].kind === 'drums' ? S.kit.slots.map((z) => z.id).reverse() : [INST[tr.inst].drum],
-            rh = (hh - 4) / Math.max(rows.length, 1);
-          evs(tr.hits, (h, s) => {
-            const r = Math.max(0, rows.indexOf(h.d)),
-              d = sp - s;
-            g.globalAlpha = d >= 0 && d < 1.5 ? 1 : d >= 0 ? 0.7 : 0.35;
-            g.fillRect(X(s), y + 30 + r * rh, Math.max(4, lw / win - 2), Math.max(3, rh - 2));
-          });
-        } else if (tr.inst === 'vox' && tr._raw) {
-          g.globalAlpha = 0.8;
-          for (let px2 = 0; px2 < lw; px2 += 4) {
-            const s = A.w0 + (px2 / lw) * win;
-            g.globalAlpha = s < sp ? 0.95 : 0.35;
-            const h = hh * 0.5 * (0.4 + 0.6 * Math.abs(Math.sin(s * 1.7)));
-            g.fillRect(x0 + px2, y + laneH / 2 - h / 2 + 8, 2, h);
-          }
-        }
-        g.globalAlpha = 1;
-      });
-      g.fillStyle = '#eceef2';
-      g.fillRect(x0 + ph * lw - 1.5, top - 6, 3, parts.length * laneH - 8);
-      g.fillStyle = `rgba(241,199,91,${0.1 + 0.2 * pulse})`;
-      g.fillRect(x0, top + parts.length * laneH + 10, lw, 8);
+      vTimeline(g, { x: 30, y: H * 0.36, w: W - 60, h: H * 0.5, ph: sp, lanes, reps });
       const fl = Math.max(0, 1 - ta / 0.22);
       if (fl > 0) {
         g.fillStyle = `rgba(255,255,255,${0.55 * fl})`;
