@@ -3173,8 +3173,9 @@ input[type='range']::-moz-range-thumb {
 .s2 .ed-keys button:disabled {
   opacity: 0.4;
 }
-.ed-fill .s2-i {
-  margin-left: 6px;
+.glabels .fillrow {
+  color: var(--s2-amber, #d4a017);
+  font-weight: 700;
 }
 .s2 .ed-keys button {
   border: 1px solid var(--s2-line);

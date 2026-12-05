@@ -18,6 +18,14 @@ Feedback on the timeline, its track menus and the transport (Play, rewind, Loop,
   fill plays from that step to the end of the bar (snare roll), with a crash on the next downbeat; drag or tap again to move or remove it.
   Questions: (a) the fill as one marker that plays a ready-made fill (simple; pick a style), or written into the part as real hits you
   can then edit note by note? (b) the crash after it always, or a choice? (c) keep the every 4 / 8 bars setting as well, or replace it?
+  Owner's answers (5 Dec): (a) real hits ("that sounds great"); (b) always a crash (it can be deleted like any hit); (c) remove the old
+  setting.
+  **Built (5 Dec)**: a **Fill** row on top of the drum editor's rows (amber label). Tap a step: from there to the end of its bar the beat
+  makes way (a kick on that step stays) for a snare roll, 8ths then 16ths in the last beat, ending on Tom hi, Tom mid, Tom lo when the kit
+  has toms; the next bar starts with a crash (if the part goes on and the kit has one). Every hit is ordinary. The Fills setting is gone;
+  a part made with it is written out as real hits (a looping part to its full length first) the first time its editor opens, so it
+  sounds the same (`fillBake`). Code `fillAt`, `FILL_ROW` in `js/ui.js`; help line "Tap the Fill row for a fill." Usage: `part_used`
+  "drum fill placed" (privacy page updated). Test `fills_test` (rewritten). Free (proposed; the old fills were).
 
 ## Owner's answers
 - 5 Dec: with a track's menu open and a different track armed, Record records the track whose menu is open ("the one I have open is

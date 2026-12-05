@@ -1497,37 +1497,7 @@ function s2EdMount() {
         s2EdMount();
       };
     }
-    if (kind === 'drums' && tr.hits) {
-      const n = Math.floor((pSteps(tr) * pLoops(tr)) / 16),
-        bar = document.createElement('div');
-      bar.className = 'ed-keys ed-fill'; /* fills belong to this part (region), set right in its editor */
-      bar.innerHTML = `<span>Fills${s2Inf('The last beat of every 4 or 8 bars of this part becomes a drum fill, with a crash after it.')}</span><div class="ed-seg" id="edFill">${[
-        [0, 'Off'],
-        [4, 'Every 4 bars'],
-        [8, 'Every 8 bars'],
-      ]
-        .map(([v, l]) => `<button data-f="${v}" aria-pressed="${(tr.fill || 0) === v}" ${v && n < v ? 'disabled' : ''}>${l}</button>`)
-        .join('')}</div>`;
-      host.appendChild(bar);
-      bar.onclick = (e) => {
-        const i = e.target.closest('[data-info]');
-        if (i) {
-          e.preventDefault();
-          infoPop(i);
-          return;
-        }
-        const b = e.target.closest('[data-f]');
-        if (!b || b.disabled) return;
-        const v = +b.dataset.f;
-        if (v) tr.fill = v;
-        else delete tr.fill;
-        tr._dirty = true;
-        save();
-        scheduleRender();
-        s2EdMount();
-        toast(v ? 'Fill every ' + v + ' bars' : 'Fills off');
-      };
-    }
+    if (kind === 'drums' && tr.hits && tr.fill) fillBake(tr); /* the old Fills setting: its fills become real hits (owner, 5 Dec) */
     host.appendChild(buildCard(tr));
     requestAnimationFrame(() => {
       if (tr._cv && tr._cv.isConnected) {
@@ -1627,7 +1597,7 @@ function s2EdMount() {
             ? 'Draw a line to make notes. Over a line redoes it; above or below adds a harmony.'
             : 'Tap a note to select it. Drag to move. Double-tap to split. Hold and drag to select several.'
           : tr.hits
-            ? 'Tap to add a hit. Drag to move. Hold and drag to select several.'
+            ? 'Tap to add a hit. Drag to move. Hold and drag to select several. Tap the Fill row for a fill.'
             : '';
   $('s2EdUndo').disabled = !hist.undo.length;
   $('s2EdRedo').disabled = !hist.redo.length;
@@ -4552,6 +4522,30 @@ const FILLS = [
     [15, 'tomlo', 0.95],
   ],
 ];
+/* a part made with the old Fills setting (every 4 or 8 bars, removed 5 Dec): written out as real hits the first time its editor opens, so
+   it sounds the same and every hit can be edited; a looping part is written out to its full length first */
+function fillBake(tr) {
+  if (!tr.fill || !tr.hits) return;
+  const n = pSteps(tr),
+    L = pLoops(tr);
+  if (L > 1) {
+    const one = tr.hits.filter((h) => h.s >= 0 && h.s < n);
+    tr.hits = [];
+    for (let r = 0; r < L; r++) one.forEach((h) => tr.hits.push({ ...h, s: h.s + r * n }));
+    tr.len = (n * L) / 16;
+    tr.lenSet = true;
+    tr.rep = false;
+  }
+  tr.hits = withFills({ ...tr, off: 0 }, tr.hits).map((h) => {
+    const o = { ...h };
+    delete o.fill;
+    if (o.d === 'crash') o.d = (S.kit.slots.find((x) => x.sound === 'crash') || { id: 'crash' }).id;
+    return o;
+  });
+  delete tr.fill;
+  tr._dirty = true;
+  save();
+}
 function withFills(tr, evs) {
   const N = tr.fill;
   if (!N || INST[tr.inst].kind !== 'drums') return evs;

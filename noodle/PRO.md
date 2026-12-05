@@ -55,7 +55,7 @@ Status: **confirmed** (owner agreed) or **proposed** (waiting on the owner).
 | Tap along while you hum (catches repeated notes) and learning from your fixes (accuracy for everyone) | proposed |
 | Musical mode: melody takes come out more musical (learned from ~45,000 public-domain and CC0 songs); As heard / Musical swap in the note editor | confirmed |
 | Chords from your melody: Pad and Piano styles, chords every bar or half bar | proposed |
-| Drum fills every 4 or 8 bars (with a crash after each), set per part in the drum editor | proposed |
+| Drum fills you place: a Fill row in the drum editor; tap a step and a fill is written in as real hits to the end of the bar, with a crash after (5 Dec; replaces the every 4 or 8 bars setting). Suggest Free (it was free) | proposed |
 | Track names follow the sound or effect you pick ("Bell", "Phaser", "Punchy kit") until you type one. Suggest Free | proposed |
 | New part: drag the dotted outline's handles to set its start and length before New part. Suggest Free | proposed |
 | Transitions (were "Sound FX"): Octave on risers and downlifters. Suggest Free | proposed |

@@ -186,3 +186,10 @@ its settings Pro). Sending the pads to a computer: `DAW.md`.
   early), and record each take's average offset in the error-free usage counts so a consistent early lean on a device can be corrected.
   Questions: (a) were you on Bluetooth / AirPods or the phone speaker? (b) OK to lean toward the later step? (c) should drum pads follow
   the Snap setting (Snap 1/8 puts hits on 8ths) or always the nearest 16th?
+- 5 Dec (owner's answers on drum timing): phone speaker (so the sound delay is small: likely a few early taps, owner: "maybe it was
+  just really bad user error"); leaning to the later step: owner pointed out more than half a step would push late hits the wrong way
+  (right: the boundary only moves, it doesn't widen), so it stays the nearest 16th; drum pads keep the nearest 16th, not the Snap
+  setting. Nothing changed; if it keeps happening, the next step is measuring each take's average lean.
+- 5 Dec (owner): **lifting the newer pad brings the held one back** on Bass, Keys and Pad (and chord pads): hold A, press B (A goes
+  quiet), lift B while A is still held: A sounds again, and in a take it starts again as a new note from that moment (`padBringBack`).
+  Test `answers46_test` (live: A sounding again; the take reads A, B, A).

@@ -1328,3 +1328,11 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
 - Asked (not built): Finish song variety (`FINISH_SONG.md`), drum pad timing (`PADS.md`), fills placed in the drum editor (`STUDIO.md`).
 - Correction (owner, 5 Dec): Keys and Pad note pads one chord at a time, like Bass; Lead and Arp several at once. `answers46_test`
   checks Keys 1, Pad 1, Lead 2, Arp 2 (it used to expect Keys to hold two). Pad tests and `daw_test` pass.
+
+## Round 54, owner's answers: A comes back, fills you place (5 Dec)
+- Note pads (Bass, Keys, Pad, chords): lifting the newer pad brings back the one still held, live and in the take (`answers46_test`:
+  A, B, A).
+- Drum fills: a Fill row on top of the drum editor writes a fill as real hits from the tapped step to the end of the bar, plus a crash;
+  the Fills setting removed, old fills written out as real hits when the editor opens. `fills_test` rewritten (the row, the hits, a
+  deleted hit stays deleted, an old every-4-bars loop written out the same). `s2_editor`, `drumed_test`, `kit16_test`, `velocity_test`,
+  `copypart_test` pass.

@@ -2563,6 +2563,7 @@ function tapHit(b, e) {
   if (T.kind === 'notes' || T.kind === 'chords') {
     (T.held || (T.held = new Map())).set(k, {
       rel: typeof rel === 'function' ? rel : null,
+      c,
       tap: null,
       stole,
       pid: e && e.pointerId,
@@ -2611,7 +2612,33 @@ function padLift(i, e) {
   T.held.delete(i);
   padLitSync(T);
   if (h.rel) h.rel();
-  if (!h.ducked) padTapEnd(T, h, e); /* a note taken over ended when it was */
+  if (!h.ducked) {
+    padTapEnd(T, h, e); /* a note taken over ended when it was */
+    padBringBack(T, e);
+  }
+}
+/* one at a time (Bass, Keys, Pad, chords): lifting the sounding pad brings back the newest pad still held (owner, 5 Dec: "let's bring A
+   back"); in a take it starts again as a new note from that moment */
+function padBringBack(T, e) {
+  if (!T.held || [...T.held.values()].some((g) => !g.ducked)) return;
+  const g = [...T.held.values()].filter((x) => x.ducked).pop();
+  if (!g) return;
+  g.ducked = false;
+  if (g.rel && g.rel.duck) g.rel.duck(false);
+  else if (!g.rel && g.c && !dawQuiet()) {
+    const r = tapSound(g.c);
+    g.rel = typeof r === 'function' ? r : null;
+  } /* a sound that couldn't be silenced was ended: play it again */
+  if (g.tap && T.start && (T.state === 'take' || T.state === 'count')) {
+    const late = Math.min(0.1, Math.max(0, (performance.now() - ((e && e.timeStamp) || performance.now())) / 1000)),
+      at = ctx.currentTime - late - T.lat;
+    if (at < T.end) {
+      const tap = { ...g.tap, st: Math.max(0, (at - T.start) / stepDur()) };
+      delete tap.en;
+      T.taps.push(tap);
+      g.tap = tap;
+    }
+  }
 }
 /* a finger lifted anywhere ends what it held (its pad may have slid away with a page) */
 function padLiftPid(e) {
