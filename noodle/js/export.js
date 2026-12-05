@@ -423,7 +423,7 @@ async function prepareShare(kind, onProg) {
     track('export', shareKind, kind === 'audio' ? 0 : Math.round(mix.duration + (isPro() ? 0 : END_CARD_S)));
     trackOnce('first_export', ba ? 'video ba' : kind);
     statsParts();
-    const canShare = !!(navigator.canShare && navigator.canShare({ files: [shareFile] }));
+    const canShare = nativeShareOk(shareFile) || !!(navigator.canShare && navigator.canShare({ files: [shareFile] }));
     shareCan = canShare;
     shareMsg =
       `Your ${kind === 'audio' ? 'audio' : 'video'} is ready (${(shareFile.size / 1048576).toFixed(1)} MB, ${Math.round(mix.duration + (kind !== 'audio' && !isPro() ? END_CARD_S : 0))} s). ` +
@@ -466,14 +466,59 @@ async function shareNow() {
     return;
   }
   if (!shareFile) return;
+  if (nativeShareOk(shareFile)) {
+    /* the iPhone app: Apple's own share sheet, which lists Save Video (Photos); the web one doesn't (noodle/SHARE_VIDEO.md) */
+    try {
+      native({ type: 'shareFile', name: shareFile.name, b64: await blobB64(shareFile) });
+    } catch (e) {
+      toast('Sharing didn’t open. Try again.');
+    }
+    return;
+  }
   try {
-    await navigator.share({ files: [shareFile], title: songTitle(), text: 'Made with Noodle' });
+    /* a video goes alone: with text beside it, iPhone's share sheet drops Save Video (Photos), the main place videos go (owner, 5 Dec) */
+    const vid = /^video\//.test(shareFile.type);
+    await navigator.share(vid ? { files: [shareFile] } : { files: [shareFile], title: songTitle(), text: 'Made with Noodle' });
     track('export', 'shared ' + shareKind);
     askRating();
   } catch (e) {
     if (e && e.name !== 'AbortError') toast('Sharing didn’t open. Tap Save to Files instead.');
   }
 }
+/* The iPhone app shares MP4 videos itself (builds that set NOODLE_SHARE); older builds and the web use the web share sheet */
+const nativeShareOk = (f) =>
+  !!(
+    f &&
+    f.type === 'video/mp4' &&
+    window.NOODLE_SHARE &&
+    window.webkit &&
+    window.webkit.messageHandlers &&
+    window.webkit.messageHandlers.noodleNative
+  );
+const blobB64 = (b) =>
+  new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).slice(String(r.result).indexOf(',') + 1));
+    r.onerror = () => rej(r.error);
+    r.readAsDataURL(b);
+  });
+/* the app's share sheet closed: done = shared or saved; to = where, as a plain word the app picks from a short list (photos, messages,
+   tiktok, instagram, files, other...), never a name or anything from the phone */
+window.noodleShared = (done, to) => {
+  if (!done) return;
+  track(
+    'export',
+    'shared ' +
+      shareKind +
+      (to
+        ? ' ' +
+          String(to)
+            .replace(/[^a-z]/g, '')
+            .slice(0, 12)
+        : ''),
+  );
+  askRating();
+};
 /* real-time render of a 720x1280 clip: the parts as lanes with a moving playhead, pulsing on each beat */
 /* Video export. Preferred: encode frame by frame (WebCodecs) into a regular MP4: faster than real time, silent, and the
    file has a correct length everywhere (Photos included). Fallback: record the canvas and audio in real time (MediaRecorder). */

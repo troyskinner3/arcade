@@ -109,6 +109,9 @@ The owner's rules, gathered from reviews. Read this before any UI or copy change
 - What you play live (pads, tapped notes) sounds exactly like what plays back afterwards: same sound, level, effects and settings (owner, 28 Nov).
 - **Experiments and test-only features appear in TestFlight builds** (not only builds run from Xcode), unless the owner says otherwise (owner, 3 Dec).
 
+- **A setting for one result shows with that result** (owner, 5 Dec): Before and after's "Starts with" appears above Share once the video
+  is made, not in a More settings group (a group promises many settings; one setting under it looks out of place).
+
 ## Process
 - Before and after screenshots of every changed screen.
 - Run the text check: no sentences under controls, no "project", no uppercase labels, buttons look like buttons.
