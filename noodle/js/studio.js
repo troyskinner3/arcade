@@ -1643,7 +1643,7 @@ function s2EdClose() {
   s2Render();
 }
 /* Share, inside the Studio. A linear song is exported once through (Loop is only for listening). */
-function s2ShareSheet() {
+function s2ShareSheet(opt = {}) {
   if (!S.tracks.some(hasContent)) {
     toast('Record something first');
     return;
@@ -1750,18 +1750,19 @@ function s2ShareSheet() {
     }
     lock(false);
   };
-  /* More settings (closed each time): which part the before and after video starts with, when there's a choice (owner, 28 Nov) */
+  /* Before and after: once the video is made, "Starts with" shows above Share when the song has 2+ parts it could start with; picking
+     another remakes the video (owner, 5 Dec: a More settings group looked out of place and promised more than one setting) */
   let baCs = [];
-  baChoices()
-    .then((cs) => {
-      baCs = cs;
-      const el = $('s2BaMore');
-      if (!el || cs.length < 2) return;
-      const cur = cs.find((c) => c.tr.id === S.baPart) || cs[0];
-      el.innerHTML = `<button class="nx-more" data-more aria-expanded="false"><span>More settings<small>Before and after</small></span><svg class="nx-ico" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-      <div class="nx-adv" hidden><button class="s2-row" data-pick="baStart"><span>Starts with</span><b>${nxEsc(baLabel(cur))}</b><svg class="nx-ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
-    })
-    .catch(() => {});
+  const baReady = baChoices()
+    .then((cs) => (baCs = cs))
+    .catch(() => (baCs = []));
+  const baRow = async () => {
+    await baReady;
+    const el = $('s2BaMore');
+    if (!el || baCs.length < 2) return;
+    const cur = baCs.find((c) => c.tr.id === S.baPart) || baCs[0];
+    el.innerHTML = `<button class="s2-row" data-pick="baStart"><span>Starts with</span><b>${nxEsc(baLabel(cur))}</b><svg class="nx-ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`;
+  };
   $('nxSheet').onclick = async (e) => {
     {
       const ib = e.target.closest('[data-info]');
@@ -1771,18 +1772,9 @@ function s2ShareSheet() {
         return;
       }
     }
-    {
-      const m = e.target.closest('[data-more]');
-      if (m) {
-        const a = $('nxSheet').querySelector('#s2BaMore .nx-adv'),
-          open = a.hidden;
-        a.hidden = !open;
-        m.setAttribute('aria-expanded', String(open));
-        return;
-      }
-    }
     if (e.target.closest('[data-pick="baStart"]')) {
       const cur = (baCs.find((c) => c.tr.id === S.baPart) || baCs[0]).tr.id;
+      let changed = false;
       nxList(
         'Starts with',
         [['', baCs.map((c) => [String(c.tr.id), baLabel(c)])]],
@@ -1790,12 +1782,13 @@ function s2ShareSheet() {
         (v) => {
           const c = baCs.find((x) => String(x.tr.id) === v);
           if (!c) return;
+          changed = changed || c.tr.id !== cur;
           S.baPart = c.tr.id;
           save();
           baPreview(c);
           track('export', 'video ba pick ' + c.type);
         },
-        () => s2ShareSheet(),
+        () => s2ShareSheet(changed ? { remake: true } : {}),
       );
       return;
     }
@@ -1808,6 +1801,7 @@ function s2ShareSheet() {
     const b = e.target.closest('[data-k]');
     if (!b || b.disabled) return;
     const k = b.dataset.k;
+    $('s2BaMore').innerHTML = '';
     $('s2ShSave').textContent = 'Save to Files';
     $('s2ShSave').hidden = false;
     shareUrl = null;
@@ -1876,8 +1870,10 @@ function s2ShareSheet() {
       $('s2ShGo').hidden = false;
       $('s2ShNow').hidden = !shareCan;
       $('s2ShSave').hidden = vidShare;
+      if (k === 'ba') baRow();
     } else st('That didn’t work here. Try the other option.');
   };
+  if (opt.remake) $('nxSheet').querySelector('[data-k="ba"]').click(); /* back from Starts with with a new pick: make the video again */
 }
 /* Report a song that came from someone else's link (offensive, spam, someone else's work...): the takes service hides it on the first report, until the owner looks.
    Offers to remove it from your songs too. With no accounts there is no one to block: songs only arrive when you open a link yourself. */

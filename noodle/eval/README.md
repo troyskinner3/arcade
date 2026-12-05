@@ -1366,3 +1366,8 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
 - Videos end with just a Share button (no Save to Files, no "ready" text) where the phone can share files; elsewhere Save to Files and the
   text stay. A video is shared alone (no title or text), which keeps more of iPhone's own options. Photos (Save Video) still needs the iPhone
   app's native share sheet and the photo permission text (`noodle/SHARE_VIDEO.md`). `ba_test` checks both button cases.
+- Save Video (owner, 5 Dec): the iPhone app shares MP4 videos with Apple's own share sheet (`shareFile` in `NoodleWebApp.swift`, set up by
+  `NOODLE_SHARE`), adds the Photos permission text, and reports where a video went as one word (`shared <kind> <where>`). `ba_test`
+  checks the whole file reaches the app and the event. Swift not compiled here.
+- Starts with (owner, 5 Dec): no More settings group in Share; once a Before and after video is made, Starts with shows above Share (2+
+  choices) and a new pick makes the video again. `ba_test` checks it.

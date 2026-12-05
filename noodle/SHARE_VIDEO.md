@@ -17,9 +17,10 @@ round's decisions here and tick action items off. **agreed** = owner confirmed; 
 - **Which part comes first** (agreed 28 Nov): parts recorded with the mic first, hummed, then sung, then beatboxed (earliest first within
   each). With no mic recording (drawn, Play Pad, typed): that part on its own, Lead, then Keys and other tune parts, then Bass, then drums,
   then the whole song comes in. Every song can make the video.
-- **Choosing it** (agreed 28 Nov): Share → More settings (closed each time; only when there are 2+ choices) → **Starts with**, a list of the
-  song's mic parts ("Lead (hummed)", "Drum kit (beatboxed)"), or of its parts when nothing was recorded. Tapping one plays its bar. The choice
-  is kept with the song (`S.baPart`). Owner will compare hum vs beatbox before-videos on TestFlight to decide whether the default changes.
+- **Choosing it** (owner, 5 Dec; was a More settings group from 28 Nov, which looked out of place and promised more than one setting):
+  once a Before and after video is made, **Starts with** shows above Share (only when there are 2+ choices): the song's mic parts
+  ("Lead (hummed)", "Drum kit (beatboxed)"), or its parts when nothing was recorded. Tapping one plays its bar; going back with a new pick
+  makes the video again. The choice is kept with the song (`S.baPart`). Other ideas offered: a ••• on the Before and after row.
 - **Size:** 1080×1920 when the phone can encode it, else 720×1280. (agreed)
 - **Free vs Pro:** the video is free. Free videos carry a small see-through Noodle mark (top left, clear of the apps' buttons) and end on a
   1.5 s card ("Free on the App Store"); Pro has neither. No audio tag ever. (agreed 28 Nov; in `PRO.md` as proposed until confirmed there)
@@ -37,9 +38,12 @@ round's decisions here and tick action items off. **agreed** = owner confirmed; 
   [forum thread](https://developer.apple.com/forums/thread/729782)); text shared beside a file is also reported to remove it. Saving to
   Photos from an app also needs the photo-library-add permission text in the app (`NSPhotoLibraryAddUsageDescription`; without it, saving
   crashes: [Titanium report](https://jira-archive.titaniumsdk.com/MOD-2398)), and Noodle's app has none.
-  Done here: a video is shared alone (no title or text). Proposed fix (needs the iPhone app, `noodle-ios/`, the app session's folder): in the
-  app, Share hands the video to Swift, which opens Apple's own share sheet (it lists Save Video), plus the permission text "Noodle saves
-  your videos to Photos." Waiting on the owner's OK and on who does it.
+  Done (owner OK'd this session doing it, 5 Dec): in the iPhone app, Share hands an MP4 video to Swift (`shareFile` in
+  `NoodleWebApp.swift`), which writes it to the temp folder and opens Apple's own share sheet (it lists Save Video); the app now has the
+  permission text "Noodle saves your videos to Photos." (`NSPhotoLibraryAddUsageDescription`). Builds that have this set `NOODLE_SHARE`;
+  older builds and the web keep the web share sheet, with the video shared alone (no title or text). When the sheet closes the app says
+  whether it was shared and where, as one word from a fixed list (photos, messages, tiktok, instagram, youtube, capcut, files, other...):
+  usage event `export` `shared <kind> <where>`. Not compiled here (no Xcode): the owner's next build is the first compile.
 
 ## Who works on it (owner, 2 Dec)
 - The share-video session (`sessions/sweet-bohr.md`) owns the video's parts inside the app session's `noodle/` (listed there under Owns);

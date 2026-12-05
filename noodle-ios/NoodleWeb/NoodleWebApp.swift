@@ -239,12 +239,49 @@ final class NativeBridge: NSObject, WKScriptMessageHandler {
       }
     case "settings":   // the microphone was refused: open Noodle's page in Settings so it can be turned on
       if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
+    case "shareFile":   // a video from Share (noodle/SHARE_VIDEO.md): Apple's own share sheet, which lists Save Video; the web one doesn't
+      shareFile(d)
     case "rate":   // a happy moment (a song just shared): Apple decides whether the rating prompt shows (at most 3 times a year)
       if let scene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene {
         AppStore.requestReview(in: scene)   // StoreKit, iOS 16+
       }
     default: break
     }
+  }
+}
+
+extension NativeBridge {
+  /* writes the video to the temp folder and opens the share sheet; when it closes, tells the page whether it was shared and where */
+  func shareFile(_ d: [String: Any]) {
+    guard let b64 = d["b64"] as? String, b64.count < 300_000_000, let data = Data(base64Encoded: b64) else { shared(false, ""); return }
+    var name = ((d["name"] as? String ?? "") as NSString).lastPathComponent.filter { $0.isLetter || $0.isNumber || " -_.()".contains($0) }
+    if name.isEmpty || name.hasPrefix(".") { name = "Noodle.mp4" }
+    if !name.lowercased().hasSuffix(".mp4") { name += ".mp4" }   // only MP4 videos come here; Photos needs the extension
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
+    do { try? FileManager.default.removeItem(at: url); try data.write(to: url) } catch { shared(false, ""); return }
+    guard let root = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first?.rootViewController else {
+      shared(false, ""); return
+    }
+    var top = root
+    while let p = top.presentedViewController { top = p }
+    let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+    sheet.popoverPresentationController?.sourceView = top.view   // iPad: from the bottom middle
+    sheet.popoverPresentationController?.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.maxY - 120, width: 1, height: 1)
+    sheet.completionWithItemsHandler = { [weak self] type, done, _, _ in
+      let to = NativeBridge.place(type)
+      Task { @MainActor in self?.shared(done, to) }
+    }
+    top.present(sheet, animated: true)
+  }
+  private func shared(_ done: Bool, _ to: String) { web?.evaluateJavaScript("window.noodleShared && window.noodleShared(\(done), '\(to)')") }
+  /* where it went, as one plain word from this list (usage stats: which places matter); anything else is "other" */
+  nonisolated static func place(_ t: UIActivity.ActivityType?) -> String {
+    guard let r = t?.rawValue.lowercased() else { return "" }
+    let known: [(String, String)] = [("savetocameraroll", "photos"), ("musically", "tiktok"), ("tiktok", "tiktok"), ("instagram", "instagram"),
+      ("youtube", "youtube"), ("capcut", "capcut"), ("lemon", "capcut"), ("whatsapp", "whatsapp"), ("picaboo", "snapchat"), ("facebook", "facebook"),
+      ("discord", "discord"), ("telegra", "telegram"), ("airdrop", "airdrop"), ("message", "messages"), ("mail", "mail"), ("clouddocs", "files"),
+      ("documentmanager", "files"), ("copytopasteboard", "copy")]
+    return known.first(where: { r.contains($0.0) })?.1 ?? "other"
   }
 }
 
@@ -345,6 +382,8 @@ struct NoodleWeb: UIViewRepresentable {
     cfg.setURLSchemeHandler(BundleSchemeHandler(), forURLScheme: "noodle")
     cfg.userContentController.add(ProStore.shared, name: "noodlePro")   // the page asks to buy / restore Noodle Pro
     cfg.userContentController.add(NativeBridge.shared, name: "noodleNative")   // lock-screen controls, haptic taps
+    // this build shares videos itself (shareFile), so the page uses it instead of the web share sheet; older builds don't set it
+    cfg.userContentController.addUserScript(WKUserScript(source: "window.NOODLE_SHARE = 1", injectionTime: .atDocumentStart, forMainFrameOnly: true))
     #if DEBUG
     // builds run from Xcode: More shows "Test as: Free / Pro", to try both versions without buying, plus other test settings
     cfg.userContentController.addUserScript(WKUserScript(source: "window.NOODLE_DEV = true", injectionTime: .atDocumentStart, forMainFrameOnly: true))

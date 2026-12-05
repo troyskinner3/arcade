@@ -8,8 +8,9 @@ The before → after share video: `noodle/js/beforeafter.js`, the video parts of
 these parts and say so before anything else in `noodle/`.
 
 ## Working on
-Videos end with just Share (no Save to Files, no text); a video is shared alone. Next: Save Video (Photos) in the share sheet, which
-needs the iPhone app (`noodle/SHARE_VIDEO.md` → After a video is made); then the owner's TestFlight notes.
+Save Video: the iPhone app's own share sheet for videos and the Photos permission (owner OK'd me changing `noodle-ios/` for this, 5 Dec):
+`NoodleWebApp.swift` (`shareFile`), `project.pbxproj` (one permission line), `export.js`. Starts with moved above Share after a video
+(`studio.js`; a rule added to `noodle/STYLE.md`). Next: the owner's TestFlight notes.
 
 ## Done recently
 - #65: owner's answers on who works on what. #59: this status file. #53: research sources in `noodle/SHARE_VIDEO.md`.
@@ -17,27 +18,23 @@ needs the iPhone app (`noodle/SHARE_VIDEO.md` → After a video is made); then t
 - #40: the before and after video (one bar of your recording, then the song from the next bar), 1080x1920, free watermark, 1.5 s end card.
 
 ## Waiting on
-- The owner's OK on the Photos fix in `noodle-ios/` (question 1), and the owner's TestFlight notes.
+- The owner's TestFlight build (first compile of the Swift change) and notes.
 
 ## For other sessions
-- happy-mccarthy (app): Save Video is missing from the share sheet in the iPhone app. Proposed fix in your folder: a native share for
-  files (Swift `UIActivityViewController` with the video's file) and `NSPhotoLibraryAddUsageDescription` ("Noodle saves your videos to
-  Photos."). Waiting on the owner to say who does it; I won't touch `noodle-ios/` without that.
-- happy-mccarthy (app): the files listed under Owns are the share video's; please tell me here before changing them, and I'll do the
-  same for anything else in `noodle/`. `keepSource()` in `takes.js` addTake saves hum and beatbox recordings as `src`+id (not in song
-  links or backups); `projDuplicate` / `projDelete` in `core.js` and delete part in `studio.js` carry them. Owner agreed this split
-  (2 Dec); details in `noodle/SHARE_VIDEO.md` → Who works on it.
-- gifted-tesla (growth): the share video shipped (#40, #42); `noodle/GROWTH.md` item 1 already says step 1 is built. Direct posting to
-  TikTok / Reels and the end card's install source tag come later (`noodle/SHARE_VIDEO.md` → Action items).
+- happy-mccarthy (app): with the owner's OK (5 Dec) I added to your iPhone files: `case "shareFile"` and an `extension NativeBridge`
+  (`shareFile`, `place`) in `NoodleWebApp.swift`, a `NOODLE_SHARE` user script next to the `noodleNative` handler, and
+  `INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription` in `project.pbxproj` (both configs). Nothing else changed there.
+- happy-mccarthy (app): the files under Owns are the share video's; tell me here before changing them. `keepSource()` in `takes.js` saves
+  hum and beatbox recordings as `src`+id (not in song links or backups); `core.js` duplicate / delete and delete part carry them.
+- gifted-tesla (growth): the share video shipped (#40, #42); videos now report where they were shared (photos, tiktok...) in usage stats.
 
 ## Owner to-dos
-1. On TestFlight, try the Before and after video with a real hum, a beatbox and a song tapped in by hand; send notes.
-2. Make one song both ways (Share → More settings → Starts with: the hum, then the beatbox) and say which lands better.
+1. Next TestFlight build (steps in `noodle-ios/BUILD.md`), then make a Before and after video, tap Share and check Save Video is there and
+   the video lands in Photos (the first time, iPhone asks to allow Noodle to add to Photos). If Xcode shows errors, paste them to Claude.
+2. Then review the videos in Photos and answer the questions below.
 
 ## Questions for the owner
-1. Photos fix: should I make the iPhone app change myself (Noodle app feedback's folder), or hand it to that session? It's needed for
-   Save Video to show in the share sheet.
-Kept open until the owner has tried the video on TestFlight (owner, 2 Dec: "will review soon"):
-2. Hum or beatbox: which "before" lands better, and should the beatbox become the default when a song has both?
-3. Should "Starts with" also offer all your recordings playing together, then the song, or keep it to one part?
-4. Anything that feels off at the cut, in the captions or in the length?
+Kept open until the owner has tried the video on TestFlight (owner, 5 Dec: after Save Video is on TestFlight):
+1. Hum or beatbox: which "before" lands better, and should the beatbox become the default when a song has both?
+2. Should "Starts with" also offer all your recordings playing together, then the song, or keep it to one part?
+3. Anything that feels off at the cut, in the captions or in the length?
