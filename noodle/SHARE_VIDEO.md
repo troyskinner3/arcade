@@ -30,8 +30,8 @@ round's decisions here and tick action items off. **agreed** = owner confirmed; 
   - Why (owner, 5 Dec, after TestFlight): the list showed every part, so names repeated (Bell ×3, Piano ×4, Pluck ×4); and it showed after
     the video was made, then made it again. The owner offered: A) bar info in the names, B) one choice per track, first part with sound,
     C) other ideas; and asked whether to choose before making it or remake after. Chosen (Claude's recommendation): B with the bar shown
-    beside it, chosen before making it (making a 15 s video takes a while on a phone, so asking first means it's made once). (proposed:
-    built for the owner to try)
+    beside it, chosen before making it (making a 15 s video takes a while on a phone, so asking first means it's made once). (agreed,
+    owner 5 Dec: "good for now", likes the preview)
   - History: 28 Nov a More settings group (looked out of place); 5 Dec a Starts with row above Share after the video (duplicate names,
     remade the video).
 - **Size:** 1080×1920 when the phone can encode it, else 720×1280. (agreed)
@@ -57,6 +57,31 @@ round's decisions here and tick action items off. **agreed** = owner confirmed; 
   older builds and the web keep the web share sheet, with the video shared alone (no title or text). When the sheet closes the app says
   whether it was shared and where, as one word from a fixed list (photos, messages, tiktok, instagram, youtube, capcut, files, other...):
   usage event `export` `shared <kind> <where>`. Not compiled here (no Xcode): the owner's next build is the first compile.
+
+## Round 3: energy at the cut, the drop, Transitions, end card (owner, 5 Dec, after a TestFlight video with sound)
+- **Owner:** the before (a drawn Bell) played without the track's effects, then the after came in low-passed: the cut felt like a let-down.
+  Fix asked: apply all the effects from that stretch of the track to the before.
+  **Done:** a before from a part made without the mic (drawn, Play Pad, typed) is now the track on its own through everything the song does
+  to it in those bars: its sound, track effects, volume and pan, reverb send, Mix effects and the master (`renderMix(K, false, {only,
+  until})`, `baBefore`). A before recorded with the mic stays as recorded (it's the "from this"); see question 1 below.
+- **Owner:** best case, the before is the lead as it approaches the chorus, and the after hits right as the chorus drops; asked for ideas.
+  **Built (rule 1 below):** the cut lands on the drop. Ideas, best first:
+  1. (built) **Cut on the drop:** the first Chorus or Drop section that isn't at the very start; with no sections, the bar where 2+ tracks
+     come in at once; with neither, as before (the part's first bar). The before is the chosen track in the bar(s) right before the drop.
+     Tracks that play into the drop come first in Starts with, and the after ends with the song instead of going back to bar 1.
+  2. (idea) **Riser under the before:** when the Transitions track has a riser or sweep ending on the drop, play it under the before, so
+     the tension builds into the cut.
+  3. (idea) **Seamless loop:** end the after where it flows back into the before, so the video loops cleanly (platforms count replays).
+  4. (idea) **A hit on the drop:** besides the white flash, a quick zoom or bounce of the timeline on the cut and a pulse on each beat of
+     the chorus.
+  5. (idea) **With no drop, the catchiest bars:** the bar where the part is busiest or repeats most, not just its first bar.
+- **Owner:** the Transitions track's boxes were empty. **Done:** they show the same shapes as in the project (risers, sweeps, impacts),
+  lit white while they play, like the notes (the owner liked the white notes).
+- **Owner:** the end card said "Hum it. Get a song." Noodle is not a humming app (`BRAND.md`). **Done:** "Make the song in your head."
+  (BRAND.md's draft promise). The Share row's ⓘ now reads "One part on its own, then the whole song comes in on the drop."
+- Owner's answers: (1) hum or beatbox: later, after the basics; (2) one part only (agreed); (3) see above; (4) Starts with per track, asked
+  first, with the preview: good (agreed).
+- Usage event: `export` `video ba cut <section|jump|none>` (where the cut went), with the video's other events.
 
 ## Silent videos on iPhone (found and fixed 5 Dec)
 - **Owner, 5 Dec:** the first video saved to Photos from TestFlight had no sound.
@@ -90,7 +115,10 @@ round's decisions here and tick action items off. **agreed** = owner confirmed; 
 - [x] Step 1b: default order and More settings → Starts with. (28 Nov)
 - [x] 5 Dec: silent videos on iPhone fixed; Starts with one row per track, asked before the video is made; timeline picture (one row per
       track, 8 bars, scrolling playhead) in both videos; captions "From this" / "To this".
-- [ ] **Owner:** on the next TestFlight build, save a Before and after to Photos and check it has sound; check the new picture and Starts with.
+- [x] Owner checked: videos saved to Photos have sound (5 Dec).
+- [x] 5 Dec round 3: before through the track's effects, cut on the drop, Transitions shapes, end card from BRAND.md.
+- [ ] **Owner:** on the next TestFlight build, make the example song's Before and after again: does the cut now land on the chorus with
+      no drop in energy?
 - [ ] **Owner:** try it with a real hum, a beatbox and a drawn song; send notes (what feels off at the cut, the captions, length).
 - [ ] **Owner:** make one song both ways (Before and after → Starts with: the hum, then the beatbox) and say which lands better.
 - [ ] Step 2: polish rounds with the owner: the hum's pitch line turning into the notes at the cut, caption style and timing, loudness.
@@ -100,8 +128,11 @@ round's decisions here and tick action items off. **agreed** = owner confirmed; 
 - [ ] Later: custom captions; templates; include `src` recordings in `.noodle` backups (owner to decide).
 
 ## Open questions
-- After TestFlight: hum or beatbox as the default before (the owner wants to hear both)? Does the 2-bar threshold for fast songs feel right?
-- Should "Starts with" offer all your recordings together (a voice-memo of everything, then the song)? Owner leaned to one part (28 Nov).
+- After TestFlight: hum or beatbox as the default before (the owner wants to hear both, after the basics)? Does the 2-bar threshold for
+  fast songs feel right?
+- A before recorded with the mic plays as recorded, without the track's effects: keep it raw, or put the track's effects on the voice too?
+- Which of ideas 2–5 (riser under the before, seamless loop, a hit on the drop, catchiest bars) to build next?
+- (settled 5 Dec) "Starts with" offers one part, not all recordings together (owner).
 
 ## Research notes (28 Nov)
 - The first 1.5–2 s decide whether people keep watching; showing the result early does well (vendor data, not platform data). Many views start
