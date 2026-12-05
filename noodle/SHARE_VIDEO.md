@@ -6,27 +6,40 @@ round's decisions here and tick action items off. **agreed** = owner confirmed; 
 
 ## What it is (v1, built 28 Nov)
 - **Before:** one bar of the first part recorded with the mic (hum, beatbox, singing), exactly as recorded: light clean-up (no rumble), turned
-  up to sit just under the song, never sped up or tuned. Caption **"So I went like this…"**, the recording drawn as a waveform while it plays,
+  up to sit just under the song, never sped up or tuned. Caption **"From this"** (owner, 5 Dec; was "So I went like this…"), the recording drawn as a waveform while it plays,
   the beats of the bar as dots. (agreed)
 - **The cut:** a hard cut on the next downbeat; the song picks up at the **next bar**, so it flows straight on from the recording. A short
-  white flash on the cut. Caption **"To make this."** (agreed: the owner's wording, to be tuned; custom captions are an idea for later)
-- **After:** the song from that bar, the parts as lanes with a playhead, up to about 15 s in all (2–8 bars), ending on a bar line with the last
-  notes ringing out. Near the song's end it carries on from bar 1. (agreed: start of the song)
+  white flash on the cut. Caption **"To this"** (owner, 5 Dec; was "To make this."). Custom captions are an idea for later. (agreed)
+- **After:** the song from that bar, up to about 15 s in all (2–8 bars), ending on a bar line with the last notes ringing out. Near the
+  song's end it carries on from bar 1. (agreed: start of the song)
+- **The picture of the song** (owner, 5 Dec; both videos): drawn like the project's timeline. One row per track (not per part: the first
+  version drew a row per part, about 18 on the owner's song, with names over the notes), the track's name and colour on the left, each part
+  a box in the track's colour with its notes, hits or waveform inside, bar numbers and section names on top, about **8 bars on screen**. The
+  playhead moves to the middle, stays there while the song scrolls, then moves to the end (16 bars: bars 1–4 it moves, 5–12 the song
+  scrolls, the last 4 it moves). Notes light up white as they play. Effect tracks (Mix effects) are left out. (agreed: the owner's design)
 - **Fast songs:** when a bar is shorter than 2 s (above 120 BPM) the before is 2 bars, so there is time to hear it. (agreed for now; the owner
   may move the threshold after testing)
 - **Which part comes first** (agreed 28 Nov): parts recorded with the mic first, hummed, then sung, then beatboxed (earliest first within
   each). With no mic recording (drawn, Play Pad, typed): that part on its own, Lead, then Keys and other tune parts, then Bass, then drums,
   then the whole song comes in. Every song can make the video.
-- **Choosing it** (owner, 5 Dec; was a More settings group from 28 Nov, which looked out of place and promised more than one setting):
-  once a Before and after video is made, **Starts with** shows above Share (only when there are 2+ choices): the song's mic parts
-  ("Lead (hummed)", "Drum kit (beatboxed)"), or its parts when nothing was recorded. Tapping one plays its bar; going back with a new pick
-  makes the video again. The choice is kept with the song (`S.baPart`). Other ideas offered: a ••• on the Before and after row.
+- **Choosing it** (5 Dec, second round): tapping Before and after, when there are 2+ choices, first shows **Starts with**: one row per
+  track, named as on screen with how it was recorded and where it starts ("Bell (hummed) · Bar 1", "Punchy kit (beatboxed) · Bar 3"), the
+  best one ticked. Tapping a row picks it and plays its bar; **Make video** makes it. To change it, tap Before and after again. Each
+  track gives its first part with sound (with the mic: its first recorded part). The choice is kept with the song (`S.baPart`, a part's id;
+  if that part has gone, the same track still counts).
+  - Why (owner, 5 Dec, after TestFlight): the list showed every part, so names repeated (Bell ×3, Piano ×4, Pluck ×4); and it showed after
+    the video was made, then made it again. The owner offered: A) bar info in the names, B) one choice per track, first part with sound,
+    C) other ideas; and asked whether to choose before making it or remake after. Chosen (Claude's recommendation): B with the bar shown
+    beside it, chosen before making it (making a 15 s video takes a while on a phone, so asking first means it's made once). (proposed:
+    built for the owner to try)
+  - History: 28 Nov a More settings group (looked out of place); 5 Dec a Starts with row above Share after the video (duplicate names,
+    remade the video).
 - **Size:** 1080×1920 when the phone can encode it, else 720×1280. (agreed)
 - **Free vs Pro:** the video is free. Free videos carry a small see-through Noodle mark (top left, clear of the apps' buttons) and end on a
   1.5 s card ("Free on the App Store"); Pro has neither. No audio tag ever. (agreed 28 Nov; in `PRO.md` as proposed until confirmed there)
 - **Share sheet:** "Before and after" and "Song video" (the whole song, as before) are both rows. (agreed)
 - **Usage events:** `export` with `video ba <hum|beatbox|sing|part>` and the length in seconds; `export` `video ba pick <type>` when Starts
-  with is changed; `export` `shared <kind>` when the share sheet
+  with is changed; `export` `video ba start <type>` when Make video is tapped on Starts with (what it started with); `export` `shared <kind>` when the share sheet
   sends it somewhere (iPhone doesn't say where). No new event names, so no takes-service change. Privacy texts say kind and length.
 
 ## After a video is made (owner, 5 Dec)
@@ -45,6 +58,20 @@ round's decisions here and tick action items off. **agreed** = owner confirmed; 
   whether it was shared and where, as one word from a fixed list (photos, messages, tiktok, instagram, youtube, capcut, files, other...):
   usage event `export` `shared <kind> <where>`. Not compiled here (no Xcode): the owner's next build is the first compile.
 
+## Silent videos on iPhone (found and fixed 5 Dec)
+- **Owner, 5 Dec:** the first video saved to Photos from TestFlight had no sound.
+- **Finding** (Claude, from the owner's file `Example song before and after.mp4`, 5 Dec, with ffprobe): the MP4 has an audio track with all
+  of the sound in it (AAC, 48 kHz, 15 s, normal loudness), but its settings header (the AudioSpecificConfig inside the `esds` box) is wrong:
+  players read "AAC, object type 0, 0 channels" and play nothing. Cause: iPhone Safari's AudioEncoder hands over its settings
+  (`decoderConfig.description`) already wrapped as a whole MP4 ES descriptor (`03 … 04 … 05 02 11 90 …`), and mp4-muxer wraps them a
+  second time. Rewriting the two bytes the player reads first to the real settings (`11 90`: AAC-LC, 48 kHz, stereo) made the same file
+  play with sound (ffmpeg decoded 1,452,032 samples, mean −14.7 dB).
+- **Fix:** `aacConfig()` in `export.js` passes the muxer only the real settings: it unwraps Safari's descriptor, or builds them from the
+  sample rate when there are none. Tested in `eval/ba_test.js` with the bytes from the owner's file. Desktop Chrome already gave the bare
+  settings, which is why the tests here never heard silence.
+- WebCodecs says `description` for AAC is the AudioSpecificConfig ([AAC codec registration](https://www.w3.org/TR/webcodecs-aac-codec-registration/),
+  read 5 Dec 2026); Safari giving the whole descriptor is a Safari quirk, so the unwrap stays even if a later iOS fixes it.
+
 ## Who works on it (owner, 2 Dec)
 - The share-video session (`sessions/sweet-bohr.md`) owns the video's parts inside the app session's `noodle/` (listed there under Owns);
   the app session writes in its own status file before changing them, and the share-video session does the same for anything else in
@@ -61,8 +88,11 @@ round's decisions here and tick action items off. **agreed** = owner confirmed; 
 ## Action items
 - [x] Step 1: before → after video, 1080×1920, watermark, 1.5 s end card, kept hum and beatbox recordings, events, test. (28 Nov)
 - [x] Step 1b: default order and More settings → Starts with. (28 Nov)
-- [ ] **Owner:** try it on TestFlight with a real hum, a beatbox and a drawn song; send notes (what feels off at the cut, the captions, length).
-- [ ] **Owner:** make one song both ways (More settings → Starts with: the hum, then the beatbox) and say which lands better.
+- [x] 5 Dec: silent videos on iPhone fixed; Starts with one row per track, asked before the video is made; timeline picture (one row per
+      track, 8 bars, scrolling playhead) in both videos; captions "From this" / "To this".
+- [ ] **Owner:** on the next TestFlight build, save a Before and after to Photos and check it has sound; check the new picture and Starts with.
+- [ ] **Owner:** try it with a real hum, a beatbox and a drawn song; send notes (what feels off at the cut, the captions, length).
+- [ ] **Owner:** make one song both ways (Before and after → Starts with: the hum, then the beatbox) and say which lands better.
 - [ ] Step 2: polish rounds with the owner: the hum's pitch line turning into the notes at the cut, caption style and timing, loudness.
 - [ ] Step 3: better "before" pictures for parts with no recording: Play Pad presses, the drawn line being drawn.
 - [ ] Step 4: post straight to TikTok (Share Kit; needs a TikTok developer app, their review and Photos access) and Instagram Reels (Meta app

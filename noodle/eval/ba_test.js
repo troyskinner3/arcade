@@ -10,6 +10,8 @@ const {chromium,devices}=require('playwright'); const fs=require('fs');
     for(let n=0;n<4;n++){ const t0=al+n*4*sd; for(let i=0;i<sr*3*sd;i++){ const t=i/sr; x[Math.floor((t0+t)*sr)]=0.3*Math.sin(2*Math.PI*hz[n]*t)*Math.min(1,t*60)*Math.min(1,(3*sd-t)*60); } }
     const l=mkTrack('lead',{id:S.nextId++}); S.tracks.push(l); S.target=l.id; await addTake(x,sr,'lead',{align:al,notch:true,live:true}); S.target=null; if(playing) togglePlay();
     const d=mkTrack('kit',{id:S.nextId++,len:4,lenSet:true}); d.hits=[]; for(let s=0;s<64;s+=4) d.hits.push({s,d:S.kit.slots[0].id,v:0.9}); S.tracks.push(d); keyChanged(); save(); renderTracks();
+    { const h=x=>Uint8Array.from(x.match(/../g).map(v=>parseInt(v,16))), hx=b=>[...b].map(v=>v.toString(16).padStart(2,'0')).join('');
+      o.aac=[hx(aacConfig(h('038080802200000004808080144014001800000000000000000005808080021190068080800102'),48000)),hx(aacConfig(null,44100)),hx(aacConfig(null,48000))].join(','); } /* iPhone Safari's AAC settings come wrapped (silent videos, 5 Dec) */
     o.kept=l.srcAlign!=null && !!(await takeStore.get('src'+l.id));
     await renderDirty(); const m=await baMix(); const A=m._ba, bar=16*stepDur();
     o.type=A.type; o.cut=+A.cut.toFixed(3); o.bar=+bar.toFixed(3); o.window=A.w0+'-'+A.w1; o.secs=+m.duration.toFixed(2);
@@ -28,13 +30,18 @@ const {chromium,devices}=require('playwright'); const fs=require('fs');
     { const bx=new Float32Array(Math.round(sr*(al+64*sd+0.5))); for(let s=0;s<64;s+=4){ const t0=al+s*sd; let ph=0; for(let i=0;i<sr*0.15;i++){ const t=i/sr; ph+=2*Math.PI*(50+100*Math.exp(-t*30))/sr; bx[Math.floor(t0*sr)+i]=0.8*Math.sin(ph)*Math.exp(-t*18)+0.15*(Math.random()*2-1)*Math.exp(-t*80); } }
       const k=mkTrack('kit',{id:S.nextId++}); S.tracks.push(k); S.mergeDrums=false; S.target=k.id; await addTake(bx,sr,'kit',{align:al,notch:false,live:false}); S.target=null; if(playing) togglePlay(); await renderDirty();
       const cs=await baChoices(); o.choices=cs.map(c=>c.type).join(','); o.firstPick=(await baPick()).type; S.baPart=k.id; o.chosen=(await baPick()).type; o.chosenMix=(await baMix())._ba.type;
-      /* Starts with shows above Share only once a before and after video is made (no More settings group); a new pick makes it again */
+      /* a second part on the hum's track (a copy at bar 3): still one choice per track */
+      const l2=mkTrack('lead',{id:S.nextId++,lane:l.id,off:32,copyOf:l.id,len:l.len,lenSet:true,notes:copyJ(l.notes)}); S.tracks.push(l2); await renderDirty(); o.perTrack=(await baChoices()).map(c=>c.type).join(',');
+      o.lanes=vLanes().map(x=>x.ts.length).join(',');
+      /* tapping Before and after first asks what it starts with (one row per track, the pick ticked), then Make video makes it (owner, 5 Dec) */
       const waitGo=async()=>{ for(let j=0;j<300&&$('s2ShGo').hidden;j++) await new Promise(q=>setTimeout(q,100)); };
-      const cs0=navigator.canShare; navigator.canShare=()=>true; s2ShareSheet(); await new Promise(q=>setTimeout(q,300)); o.moreHidden=!document.querySelector('#s2BaMore [data-pick]')&&!document.querySelector('#nxSheet [data-more]');
-      document.querySelector('#nxSheet [data-k="ba"]').click(); await waitGo(); await new Promise(q=>setTimeout(q,200)); o.startsWith=document.querySelector('#s2BaMore [data-pick="baStart"] b')?.textContent;
-      document.querySelector('[data-pick="baStart"]').click(); await new Promise(q=>setTimeout(q,100)); o.list=[...document.querySelectorAll('#nxSheet .pk-row span')].map(x=>x.textContent).join('|');
-      document.querySelector('#nxSheet .pk-row').click(); await new Promise(q=>setTimeout(q,100)); o.pickedBack=S.baPart===l.id; document.querySelector('#nxSheet [data-done]').click(); await new Promise(q=>setTimeout(q,300));
-      o.remade=!$('s2ShBar').hidden||!$('s2ShGo').hidden; await waitGo(); await new Promise(q=>setTimeout(q,200)); o.remadeLabel=document.querySelector('#s2BaMore [data-pick="baStart"] b')?.textContent; navigator.canShare=cs0;
+      const cs0=navigator.canShare; navigator.canShare=()=>true; s2ShareSheet(); await new Promise(q=>setTimeout(q,300)); o.oldRowGone=!document.querySelector('#s2BaMore,[data-pick="baStart"],#nxSheet [data-more]');
+      document.querySelector('#nxSheet [data-k="ba"]').click(); await new Promise(q=>setTimeout(q,300)); o.sheet=document.querySelector('#nxSheet h2')?.textContent;
+      o.list=[...document.querySelectorAll('#nxSheet .pk-row')].map(x=>x.querySelector('span').textContent+' '+x.querySelector('em').textContent).join('|'); o.ticked=document.querySelector('#nxSheet .pk-row[aria-pressed="true"] span')?.textContent;
+      document.querySelector('#nxSheet .pk-row').click(); await new Promise(q=>setTimeout(q,100)); o.pickedBack=S.baPart===l.id&&/hummed/.test(document.querySelector('#nxSheet .pk-row[aria-pressed="true"] span')?.textContent||'');
+      document.querySelector('#baGo').click(); await new Promise(q=>setTimeout(q,100)); o.making=!$('s2ShBar').hidden||!$('s2ShGo').hidden; await waitGo(); o.made=!$('s2ShGo').hidden&&!document.querySelector('#nxSheet [data-v]'); o.madeType=shareKind;
+      o.startEv=statsSent.concat(statsQ).some(e=>e.e==='export'&&e.p==='video ba start hum'); navigator.canShare=cs0;
+      S.tracks=S.tracks.filter(t=>t!==l2);
       nxClose(); S.tracks=S.tracks.filter(t=>t!==k); S.baPart=null; }
     /* no recording: a drawn lead starting at bar 3 beats a bass at bar 1 (Lead > Keys > Bass > drums) */
     const keep=S.tracks; S.tracks=[mkTrack('bass',{id:S.nextId++,off:0,len:1,lenSet:true,notes:[{s:0,l:4,p:40,v:.8}]}), mkTrack('lead',{id:S.nextId++,off:32,len:1,lenSet:true,notes:[{s:0,l:4,p:64,v:.8},{s:8,l:4,p:67,v:.8}]}), d]; S.tracks.forEach(t=>t._dirty=true); await renderDirty();
@@ -58,8 +65,10 @@ const {chromium,devices}=require('playwright'); const fs=require('fs');
   if(r.window!=='16-96') bad.push('window '+r.window); if(r.onNote.some(v=>v<0.05)||r.gap>0.02) bad.push('before audio '+r.onNote+' gap '+r.gap); if(!r.afterReload) bad.push('reload');
   if(r.size!=='1080x1920') bad.push('size '+r.size); if(!r.watermarkFree||r.watermarkPro) bad.push('watermark '+r.watermarkFree+'/'+r.watermarkPro); if(r.freeEnd!==1.5||r.proEnd!==0) bad.push('end '+r.freeEnd+'/'+r.proEnd);
   if(r.choices!=='hum,beatbox'||r.firstPick!=='hum'||r.chosen!=='beatbox'||r.chosenMix!=='beatbox') bad.push('choices '+r.choices+' '+r.firstPick+' '+r.chosen+' '+r.chosenMix);
-  if(!/hummed/.test(r.remadeLabel||'')||!r.remade) bad.push('remake '+r.remade+' '+r.remadeLabel);
-  if(r.moreHidden!==true||!/beatboxed/.test(r.startsWith||'')||!/hummed.*\|.*beatboxed/.test(r.list)||!r.pickedBack) bad.push('more settings '+r.moreHidden+' '+r.startsWith+' '+r.list+' '+r.pickedBack);
+  if(r.perTrack!=='hum,beatbox'||r.lanes!=='2,1,1') bad.push('per track '+r.perTrack+' lanes '+r.lanes);
+  if(!r.oldRowGone||r.sheet!=='Starts with'||!/^.+ \(hummed\) Bar 1\|.+ \(beatboxed\) Bar 1$/.test(r.list)||!/beatboxed/.test(r.ticked||'')||!r.pickedBack) bad.push('starts with '+r.oldRowGone+' '+r.sheet+' '+r.list+' '+r.ticked+' '+r.pickedBack);
+  if(!r.making||!r.made||!r.startEv) bad.push('make video '+r.making+' '+r.made+' '+r.startEv);
+  if(r.aac!=='1190,1210,1190') bad.push('aac config '+r.aac);
   if(r.drawn.type!=='part'||r.drawn.window!=='48-128'||r.drawn.beforeLoud<0.01) bad.push('drawn '+JSON.stringify(r.drawn)); if(r.rows!=='Before and after|Song video|Audio|Link to remix|DAW pack') bad.push('rows '+r.rows);
   if(JSON.stringify(r.afterVideo)!=='{"share":true,"save":false,"text":false}'||JSON.stringify(r.noShareApi)!=='{"share":false,"save":true}') bad.push('buttons '+JSON.stringify(r.afterVideo)+' '+JSON.stringify(r.noShareApi));
   if(JSON.stringify(r.nativeShare)!=='{"name":true,"bytes":true}') bad.push('native share '+JSON.stringify(r.nativeShare)); if(!/shared video ba hum photos/.test(r.events)) bad.push('shared event '+r.events);

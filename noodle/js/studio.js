@@ -1686,7 +1686,6 @@ function s2ShareSheet(opt = {}) {
           `<div class="sh-row"><button class="nx-act sh-a" data-k="${k}"><svg class="nx-ico" viewBox="0 0 24 24">${ico}</svg><span>${n}${k === 'daw' && !isPro() ? PRO_LOCK : ''}</span>${tag ? `<em>${tag}</em>` : ''}</button>${info ? s2Inf(info) : '<span class="sh-pad" aria-hidden="true"></span>'}</div>`,
       )
       .join('')}</div>
-    <div id="s2BaMore"></div>
     ${S.link ? `<div class="s2-lk"><span>Shared by link</span><button id="s2LkStop">Stop sharing</button></div>` : ''}
     ${S.remixOf && S.remixOf.id ? `<div class="s2-lk"><span>From a shared link: “${nxEsc(S.remixOf.title || 'a song')}”</span><button id="s2Rep">Report</button></div>` : ''}
     <div class="s2-shst" id="s2ShSt" hidden></div><div class="nx-bar s2-shbar" id="s2ShBar" hidden><i></i></div><div class="s2-shgo" id="s2ShGo" hidden><button class="go" id="s2ShNow">Share</button><button id="s2ShSave">Save to Files</button></div>`);
@@ -1750,19 +1749,14 @@ function s2ShareSheet(opt = {}) {
     }
     lock(false);
   };
-  /* Before and after: once the video is made, "Starts with" shows above Share when the song has 2+ parts it could start with; picking
-     another remakes the video (owner, 5 Dec: a More settings group looked out of place and promised more than one setting) */
+  /* Before and after: with 2+ things the video could start with, tapping it first asks which (Starts with, the best one ticked; tapping one
+     plays its bar), then Make video makes it (owner, 5 Dec: the list used to show after the video and make it again). To change it, tap
+     Before and after again. */
   let baCs = [];
   const baReady = baChoices()
     .then((cs) => (baCs = cs))
     .catch(() => (baCs = []));
-  const baRow = async () => {
-    await baReady;
-    const el = $('s2BaMore');
-    if (!el || baCs.length < 2) return;
-    const cur = baCs.find((c) => c.tr.id === S.baPart) || baCs[0];
-    el.innerHTML = `<button class="s2-row" data-pick="baStart"><span>Starts with</span><b>${nxEsc(baLabel(cur))}</b><svg class="nx-ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`;
-  };
+  let baChosen = opt.go === 'ba';
   $('nxSheet').onclick = async (e) => {
     {
       const ib = e.target.closest('[data-info]');
@@ -1771,26 +1765,6 @@ function s2ShareSheet(opt = {}) {
         infoPop(ib);
         return;
       }
-    }
-    if (e.target.closest('[data-pick="baStart"]')) {
-      const cur = (baCs.find((c) => c.tr.id === S.baPart) || baCs[0]).tr.id;
-      let changed = false;
-      nxList(
-        'Starts with',
-        [['', baCs.map((c) => [String(c.tr.id), baLabel(c)])]],
-        String(cur),
-        (v) => {
-          const c = baCs.find((x) => String(x.tr.id) === v);
-          if (!c) return;
-          changed = changed || c.tr.id !== cur;
-          S.baPart = c.tr.id;
-          save();
-          baPreview(c);
-          track('export', 'video ba pick ' + c.type);
-        },
-        () => s2ShareSheet(changed ? { remake: true } : {}),
-      );
-      return;
     }
     if (e.target.closest('#s2LkOk')) {
       try {
@@ -1801,7 +1775,14 @@ function s2ShareSheet(opt = {}) {
     const b = e.target.closest('[data-k]');
     if (!b || b.disabled) return;
     const k = b.dataset.k;
-    $('s2BaMore').innerHTML = '';
+    if (k === 'ba' && !baChosen) {
+      await baReady;
+      if (baCs.length > 1) {
+        baStartSheet(baCs);
+        return;
+      }
+    }
+    baChosen = false;
     $('s2ShSave').textContent = 'Save to Files';
     $('s2ShSave').hidden = false;
     shareUrl = null;
@@ -1870,10 +1851,41 @@ function s2ShareSheet(opt = {}) {
       $('s2ShGo').hidden = false;
       $('s2ShNow').hidden = !shareCan;
       $('s2ShSave').hidden = vidShare;
-      if (k === 'ba') baRow();
     } else st('That didn’t work here. Try the other option.');
   };
-  if (opt.remake) $('nxSheet').querySelector('[data-k="ba"]').click(); /* back from Starts with with a new pick: make the video again */
+  if (opt.go === 'ba') $('nxSheet').querySelector('[data-k="ba"]').click(); /* Starts with → Make video */
+}
+/* Starts with, for Before and after: one row per track (its name, how it was recorded, the bar it starts on), the best ticked. Tapping a row
+   picks it and plays its bar; Make video goes back to Share and makes it. */
+function baStartSheet(cs) {
+  const tick = '<svg class="nx-ico pk-ok" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',
+    cur = baCur(cs);
+  nxSheet(
+    `<div class="pk-head"><button class="pk-back" data-back aria-label="Back"><svg class="nx-ico" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Starts with</h2></div><div class="pk-list">${cs
+      .map(
+        (c) =>
+          `<button class="pk-row" data-v="${c.tr.id}" aria-pressed="${c === cur}"><span>${nxEsc(baLabel(c))}</span><em style="font-style:normal;font-weight:500;color:var(--muted)">Bar ${baBar(c)}</em>${c === cur ? tick : '<i class="pk-ok" aria-hidden="true"></i>'}</button>`,
+      )
+      .join('')}</div><button class="nx-primary" id="baGo">Make video</button>`,
+  );
+  $('nxSheet').onclick = (e) => {
+    if (e.target.closest('[data-back]')) return s2ShareSheet();
+    if (e.target.closest('#baGo')) {
+      track('export', 'video ba start ' + (cur ? cur.type : 'none'));
+      return s2ShareSheet({ go: 'ba' });
+    }
+    const b = e.target.closest('[data-v]');
+    if (!b) return;
+    const c = cs.find((x) => String(x.tr.id) === b.dataset.v);
+    if (!c) return;
+    if (c !== cur) track('export', 'video ba pick ' + c.type);
+    S.baPart = c.tr.id;
+    save();
+    baPreview(c);
+    const y = $('nxSheet').scrollTop;
+    baStartSheet(cs);
+    $('nxSheet').scrollTop = y;
+  };
 }
 /* Report a song that came from someone else's link (offensive, spam, someone else's work...): the takes service hides it on the first report, until the owner looks.
    Offers to remove it from your songs too. With no accounts there is no one to block: songs only arrive when you open a link yourself. */
