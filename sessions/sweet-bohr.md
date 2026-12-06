@@ -8,8 +8,7 @@ The before → after share video: `noodle/js/beforeafter.js`, the video parts of
 these parts and say so before anything else in `noodle/`.
 
 ## Working on
-Saved / shared notice after the share sheet (owner, 6 Dec): built on this branch, **not merged until the owner says** (more feedback
-coming). Touches `export.js` (`noodleShared`, `SHARED_TO`), `NoodleWebApp.swift` (`shareFile` passes `failed`), the privacy texts.
+Saved / shared notice after the share sheet (owner, 6 Dec): built; the owner said to merge (6 Dec). Touches `export.js` (`noodleShared`, `SHARED_TO`), `NoodleWebApp.swift` (`shareFile` passes `failed`), the privacy texts.
 
 ## Done recently
 - #99: the before through the track's effects, cut on the drop, Transitions shapes, end card from BRAND.md.
