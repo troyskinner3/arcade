@@ -113,6 +113,11 @@ the MacBook's speakers or wired headphones, Buffer Size 128; Overall Latency sho
 Where the phone's number is: pad screen → Set up → bottom of the sheet, under the timing test ("Delay on this phone"), after playing a
 few notes with Send to computer on. Easy to miss; it moves into the Controller tab's menu in the redesign.
 
+**Result (owner, 6 Dec): it was the AirPods.** Off AirPods, on the MacBook speakers: "incredibly responsive". Phone's own delay
+(touch → MIDI out): **10 ms typical, 40 ms at worst**. So the setup steps must say: Bluetooth headphones and speakers add a lot of
+delay; play through the Mac's speakers or wired headphones, buffer 128. The phone's 10 ms is fine; the 40 ms worst cases (a busy
+page) are what native code would remove.
+
 **Owner, 6 Dec: why is Noodle still a web app in an iPhone shell; would going native fix the delay?** Claude's answer: the 171 ms
 above is Ableton's output and wouldn't change. Noodle's web code is ~27,000 lines (Studio, audio engine, voice-to-MIDI, sharing) and
 also runs the website; rewriting it natively is many months. The web page does cost something on the phone (touch → MIDI, measured by
