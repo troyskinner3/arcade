@@ -1176,7 +1176,7 @@ input[type='range']::-moz-range-thumb {
   display: flex;
   flex-direction: column;
   padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)); /* the bar, and the + raised above it */
 }
 .nx-g {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
@@ -1339,19 +1339,26 @@ input[type='range']::-moz-range-thumb {
   color: var(--chrome-ink);
 }
 /* + on the far left, tabs to its right (owner, 6 Dec: + → Songs → Controller → More) */
+/* New song (owner, 6 Dec): bottom left, about 40% bigger than the tabs' 46 px and raised so the circle sits above the bar; the ring in
+   the bar's colour makes it look cut out of the bar. The negative margin keeps the bar its usual height. */
 .nx-plus {
-  width: 46px;
-  height: 46px;
+  width: 64px;
+  height: 64px;
+  margin-top: -40px;
   border-radius: 50%;
   background: var(--lcd-ink);
   color: #1b1608;
-  border: 0;
+  border: 4px solid var(--chrome);
+  box-shadow:
+    0 -1px 0 var(--chrome-line),
+    0 4px 12px rgba(0, 0, 0, 0.18);
   display: grid;
   place-items: center;
+  flex: none;
 }
 .nx-plus .nx-ico {
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
   stroke-width: 2.4;
 }
 .nx-scrim {

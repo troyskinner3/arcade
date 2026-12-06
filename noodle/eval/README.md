@@ -1411,3 +1411,10 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
 - Fixed: the Play pad's VoiceOver label read the code text instead of "up for a brighter sound"; it now follows the Mod.
   `playmod_test` checks it.
 
+## Round 59, a bigger New song + (6 Dec)
+- Owner (TestFlight, 6 Dec): the + at the bottom left is right, but bigger, with the circle above the bar (30–50% bigger). Now 64 px
+  (was 46, +39%), raised 22 px above the bar with a ring in the bar's colour; the bar keeps its height. The lists' bottom padding grew
+  so their last row clears the +. The Controller screen is told the height up to the top of the + (`ctlShow` navH), so it doesn't
+  cover it. Switching to Pro in Test as hid the ✦ (owner); Pro outputs not tried yet.
+- `plusbar_test` (new): size, above the bar, the bar's height unchanged, list padding, the Controller height clears the +.
+
