@@ -105,6 +105,20 @@ Owner tried Send to computer by USB-C with Ableton (Serum 2 on a MIDI track). It
   Swift, MIDI sent at once, no web page in the way) to compare with the web Play pad on the same cable and Ableton set. If native
   feels tight, the controller tab is built natively.
 
+**Owner's Ableton numbers (6 Dec): Buffer Size 512, Input Latency 0 ms, Output Latency 171 ms, Overall 171 ms.** That is most of the
+delay, and it's on the Mac, not the phone or the cable: 512 samples is only ~11 ms, so 171 ms output almost always means the output
+device is Bluetooth (AirPods, a Bluetooth speaker) or another laggy output. Fix: Ableton → Settings → Audio → Audio Output Device =
+the MacBook's speakers or wired headphones, Buffer Size 128; Overall Latency should drop to roughly 5–10 ms. The phone's own part
+(touch → MIDI out) is still worth measuring and shrinking, but it's small next to 171 ms.
+Where the phone's number is: pad screen → Set up → bottom of the sheet, under the timing test ("Delay on this phone"), after playing a
+few notes with Send to computer on. Easy to miss; it moves into the Controller tab's menu in the redesign.
+
+**Owner, 6 Dec: why is Noodle still a web app in an iPhone shell; would going native fix the delay?** Claude's answer: the 171 ms
+above is Ableton's output and wouldn't change. Noodle's web code is ~27,000 lines (Studio, audio engine, voice-to-MIDI, sharing) and
+also runs the website; rewriting it natively is many months. The web page does cost something on the phone (touch → MIDI, measured by
+"Delay on this phone"), so the plan is native where it matters: the Controller tab, and later anything else that proves slow.
+A full native rewrite is a separate, bigger decision for the owner.
+
 **Proposed: the Controller tab (to agree with the owner and the app session before building)**
 - In the iPhone app only (the website can't send MIDI). Cards in a 2-wide scrolling grid; tapping one opens that controller full
   screen. A menu (top right) holds: connection (cable / Bluetooth, what's connected), setup steps with the DAW picker, MIDI channel,
