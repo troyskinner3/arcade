@@ -1915,7 +1915,6 @@ function tapPadsWire(el) {
     b.addEventListener('pointermove', padDragMove);
     const up = (e) => {
       padDragEnd(e);
-      dawOff('p' + padKey(b), e);
       padLift(padKey(b), e);
     }; /* sliding off a pad no longer ends its note: lifting does (owner, 4 Dec) */
     b.addEventListener('pointerup', up);
@@ -2373,16 +2372,8 @@ function xyMount(T) {
       const from = X.cur != null && GLIDE.has(T.sound) ? X.cur : null;
       if (X.rel) X.rel();
       X.cur = c.p;
-      X.rel = dawQuiet() ? null : leadNote(T, c.p, 8, tn, from);
+      X.rel = leadNote(T, c.p, 8, tn, from);
       tapMark(T, c.p, tn, e);
-      if (dawLive()) dawOn('xy', [c.p + 12 * T.oct], 100, e);
-    }
-    if (dawLive()) {
-      const v = Math.round(c.tn * 127);
-      if (v !== DAW.cc) {
-        DAW.cc = v;
-        MK.forEach((k) => dawSend([0xb0, MODS[k].cc, v])); /* each setting on its own controller, as in MIDI export */
-      }
     }
     draw(c.x, c.y);
   };
@@ -2419,7 +2410,6 @@ function tapMark(T, p, tn, e) {
   T.taps.push({ st: Math.max(0, (at - T.start) / stepDur()), p, tn });
 }
 function xyOff(T, e) {
-  dawOff('xy', e);
   const X = T && T.xy;
   if (!X) return;
   if (X.rel) {
@@ -2461,144 +2451,6 @@ function xyNotes(T, span) {
   }
   return m.filter((n) => n.l >= 1 && n.s < span).map((n) => ({ ...n, l: Math.min(n.l, span - n.s) }));
 }
-/* Send to computer (noodle/DAW.md): in the iPhone app, the pads also send MIDI, so a DAW on a computer (Ableton, Logic…) records what you
-   play, like a keyboard. Notes, chords and the Play pad on channel 1 (the Play pad's up = brightness as CC 74), drums on channel 10 with the
-   MIDI export's General MIDI notes. While it's on, the pads are quiet on the phone unless Sound on the phone is on. The app sends the MIDI
-   (MidiOut in NoodleWebApp.swift) and says what it's connected to and the touch-to-send delay (window.noodleMidi). */
-const dawOk = () => !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.noodleNative);
-const DAW = { on: false, here: false, dests: null, med: 0, worst: 0, n: 0, sent: 0, held: new Map(), cc: -1, linked: false, wantMs: false };
-try {
-  DAW.on = localStorage.getItem('noodle.daw') === '1';
-  DAW.here = localStorage.getItem('noodle.dawHere') === '1';
-} catch (e) {}
-const dawLive = () => dawOk() && DAW.on && !!tapIn && tapIn.kind !== 'rhythm';
-const dawQuiet = () => dawLive() && !DAW.here; /* the pad's own sound stays off: the DAW plays it */
-function dawSend(b, e) {
-  const m = { type: 'midi', b };
-  if (e && e.timeStamp) {
-    m.sentMs = performance.timeOrigin + performance.now();
-    m.lateMs = Math.min(100, Math.max(0, performance.now() - e.timeStamp));
-  }
-  native(m);
-}
-function dawOn(key, notes, vel, e, ch = 0) {
-  dawOff(key, e);
-  DAW.held.set(key, { notes, ch });
-  notes.forEach((n) => dawSend([0x90 | ch, clamp(Math.round(n), 0, 127), vel], e));
-  DAW.sent += notes.length;
-}
-function dawOff(key, e) {
-  const h = DAW.held.get(key);
-  if (!h) return;
-  DAW.held.delete(key);
-  h.notes.forEach((n) => dawSend([0x80 | h.ch, clamp(Math.round(n), 0, 127), 0], e));
-}
-function dawAllOff() {
-  [...DAW.held.keys()].forEach((k) => dawOff(k));
-  DAW.cc = -1;
-}
-/* a pad pressed: what it sends (the same notes it sounds) */
-function dawPad(T, c, i, e) {
-  if (!dawLive() || !c) return;
-  if (T.kind === 'notes') dawOn('p' + i, [c.p + 12 * T.oct], 100, e);
-  else if (T.kind === 'chords')
-    dawOn(
-      'p' + i,
-      padChord(T, c.root, c.cq).map((m) => m + 12 * T.oct),
-      92,
-      e,
-    );
-  else if (T.kind === 'drums') dawOn('p' + i, [drumNote(c.id)], Math.round((c.v || 0.9) * 120), e, 9);
-}
-const dawNames = () => (DAW.dests == null ? 'Checking…' : DAW.dests.length ? DAW.dests.join(', ') : 'Nothing yet');
-function dawRowHTML() {
-  return `<div class="ti-daw s2-g" id="tiDaw"><div class="ti-dawr"><label class="nx-chk"><input type="checkbox" id="tiDawOn" ${DAW.on ? 'checked' : ''}> <span>Send to computer${s2Inf('Your DAW (Ableton, Logic, FL Studio…) records what you play here, like a keyboard. Set up shows how to connect.')}</span></label><button class="nx-ghost ti-dawset" id="tiDawSet" type="button">Set up</button></div>
-    <label class="nx-chk" id="tiDawHereL"${DAW.on ? '' : ' hidden'}><input type="checkbox" id="tiDawHere" ${DAW.here ? 'checked' : ''}> <span>Sound on the phone${s2Inf('Off: only your DAW plays the notes, so you don’t hear them twice.')}</span></label></div>`;
-}
-function dawRowWire() {
-  const on = $('tiDawOn'),
-    here = $('tiDawHere');
-  if (!on) return;
-  on.onchange = () => {
-    DAW.on = on.checked;
-    try {
-      localStorage.setItem('noodle.daw', DAW.on ? '1' : '0');
-    } catch (e) {}
-    $('tiDawHereL').hidden = !DAW.on;
-    if (!DAW.on) dawAllOff();
-    else native({ type: 'midiState' });
-    track('daw', DAW.on ? 'on' : 'off');
-  };
-  here.onchange = () => {
-    DAW.here = here.checked;
-    try {
-      localStorage.setItem('noodle.dawHere', DAW.here ? '1' : '0');
-    } catch (e) {}
-    track('daw', DAW.here ? 'phone sound on' : 'phone sound off');
-  };
-  $('tiDaw').onclick = (e) => {
-    const ib = e.target.closest('[data-info]');
-    if (ib) {
-      e.preventDefault();
-      infoPop(ib);
-    }
-  };
-  $('tiDawSet').onclick = () => dawSetup();
-}
-function dawMsText() {
-  return DAW.n
-    ? `Delay on this phone: ${Math.round(DAW.med)} ms (at worst ${Math.round(DAW.worst)} ms)`
-    : 'Play a few notes to see the delay on this phone.';
-}
-/* how to connect: by cable (Mac), by Bluetooth, and a timing test */
-function dawSetup() {
-  native({ type: 'midiState' });
-  track('daw', 'setup');
-  nxSheet(`<h2>Connect to a computer</h2><p class="sub">Connected to: <b id="dawStat">${nxEsc(dawNames())}</b></p>
-    <h3>By cable (Mac)</h3><ol class="daw-steps"><li>Plug the iPhone into the Mac with a USB cable.</li><li>On the Mac, open Audio MIDI Setup. Window → Show MIDI Studio. Click the iPhone, then Enable.</li><li>In your DAW, turn on the iPhone as a MIDI input and arm a MIDI track. Ableton: Settings → Link, Tempo &amp; MIDI → Track.</li></ol>
-    <h3>By Bluetooth</h3><button class="nx-ghost" id="dawBt" type="button">Show Noodle over Bluetooth</button><p class="daw-steps">Then on the Mac: Audio MIDI Setup → MIDI Studio → the Bluetooth button → Connect next to this iPhone.</p>
-    <h3>Timing test${s2Inf('Noodle sends 4 bars of 16th notes at 120 BPM. Record them in your DAW, then zoom in: each note should start on the grid.')}</h3><button class="nx-ghost" id="dawTest" type="button">Play a timing test</button>
-    <p class="sub" id="dawMs">${dawMsText()}</p>`);
-  $('nxSheet').onclick = (e) => {
-    const ib = e.target.closest('[data-info]');
-    if (ib) {
-      e.preventDefault();
-      infoPop(ib);
-      return;
-    }
-    if (e.target.closest('#dawBt')) {
-      native({ type: 'midiBluetooth' });
-      track('daw', 'bluetooth');
-    }
-    if (e.target.closest('#dawTest')) {
-      native({ type: 'midiTest', bpm: 120, bars: 4, note: 60 });
-      track('daw', 'timing test');
-      toast('Sending 4 bars of 16ths at 120 BPM');
-    }
-  };
-}
-/* from the app: what the phone is connected to, and the recent touch-to-send delay */
-window.noodleMidi = (st) => {
-  try {
-    DAW.dests = Array.isArray(st.dests) ? st.dests.map(String) : [];
-    DAW.med = +st.med || 0;
-    DAW.worst = +st.worst || 0;
-    DAW.n = +st.n || 0;
-    const a = $('dawStat');
-    if (a) a.textContent = dawNames();
-    const b = $('dawMs');
-    if (b) b.textContent = dawMsText();
-    if (!DAW.linked && DAW.dests.some((n) => !/^Network Session/i.test(n))) {
-      DAW.linked = true;
-      track('daw', DAW.dests.some((n) => /IDAM/i.test(n)) ? 'connected cable' : 'connected other', DAW.dests.length);
-    }
-    if (DAW.wantMs && DAW.n) {
-      DAW.wantMs = false;
-      track('daw', 'delay ms', Math.round(DAW.med));
-      track('daw', 'delay ms worst', Math.round(DAW.worst));
-    }
-  } catch (e) {}
-};
 function tapKeyName(K) {
   return NOTE_NAMES[K.tonic] + ' ' + (K.set.includes(3) && !K.set.includes(4) ? 'minor' : 'major');
 }
@@ -2673,7 +2525,7 @@ async function tapOpen(kind, laneId) {
     <button class="s2-ib" id="tiPlay" aria-label="Play the take" hidden></button></div>
     <div class="ti-pick s2-g" id="tiPick"></div>
     <div class="ti-sets s2-g" id="tiSets" role="group" aria-label="Pad set"></div><div class="ti-body">${kind === 'xy' ? '<div class="ti-xy" id="tiXY" role="application" aria-label="Play pad: across for notes, up for ${xyModOf(T.xyMod).say}"><canvas></canvas></div>' : kind !== 'rhythm' ? `<div class="ti-pads ti-k-${kind}">${tapPadsHTML(T)}</div>` : '<button class="ti-pad ti-one" id="tiOne" aria-label="Tap pad">Tap</button>'}</div>
-    ${dawOk() && kind !== 'rhythm' ? dawRowHTML() : ''}<div class="s2-edh s2-g" id="tiHint"></div><div class="ti-bar s2-g" id="tiBar"></div>`;
+    <div class="s2-edh s2-g" id="tiHint"></div><div class="ti-bar s2-g" id="tiBar"></div>`;
   el.hidden = false;
   tapPadsWire(el);
   $('tiPick').onchange = (e) => {
@@ -2694,9 +2546,6 @@ async function tapOpen(kind, laneId) {
     const b = e.target.closest('[data-set]');
     if (b && !b.disabled) padSetSet(T, +b.dataset.set);
   };
-  dawRowWire();
-  if (dawOk() && DAW.on) native({ type: 'midiState' });
-  DAW.sent = 0;
   if (kind === 'xy') xyMount(T);
   padYv(T);
   $('tiBack').onclick = () => tapClose();
@@ -2832,7 +2681,7 @@ function tapHit(b, e) {
       padTapEnd(T, h, e);
       stole.push(j);
     });
-  const rel = !dawQuiet() ? tapSound(c) : null;
+  const rel = tapSound(c);
   if (T.kind === 'notes' || T.kind === 'chords') {
     (T.held || (T.held = new Map())).set(k, {
       rel: typeof rel === 'function' ? rel : null,
@@ -2845,7 +2694,6 @@ function tapHit(b, e) {
     });
     padLitSync(T); /* lit while held (owner, 4 Dec) */
   }
-  dawPad(T, c, k, e);
   if ((T.state !== 'take' && T.state !== 'count') || !T.start) return;
   const late = Math.min(
     0.1,
@@ -2898,7 +2746,7 @@ function padBringBack(T, e) {
   if (!g) return;
   g.ducked = false;
   if (g.rel && g.rel.duck) g.rel.duck(false);
-  else if (!g.rel && g.c && !dawQuiet()) {
+  else if (!g.rel && g.c) {
     const r = tapSound(g.c);
     g.rel = typeof r === 'function' ? r : null;
   } /* a sound that couldn't be silenced was ended: play it again */
@@ -2920,9 +2768,6 @@ function padLiftPid(e) {
   [...T.held.entries()]
     .filter(([, h]) => h.pid === e.pointerId)
     .forEach(([k]) => {
-      try {
-        dawOff('p' + k, e);
-      } catch (_) {}
       padLift(k, e);
     });
 }
@@ -2941,9 +2786,6 @@ function padUnhit(T, k) {
     const j = T.taps.indexOf(h.tap);
     if (j >= 0) T.taps.splice(j, 1);
   }
-  try {
-    dawOff('p' + k);
-  } catch (_) {}
   (h.stole || []).forEach((j) => {
     const g = T.held.get(j);
     if (!g || !g.ducked) return;
@@ -3335,14 +3177,7 @@ function tapClose() {
   xyOff(T);
   padLiftAll();
   padDrag = null;
-  dawAllOff();
   padBusClose(T);
-  if (DAW.sent) {
-    track('daw', 'notes ' + T.kind, DAW.sent);
-    DAW.sent = 0;
-    DAW.wantMs = true;
-    native({ type: 'midiState' });
-  }
   if (T.state === 'count' || T.state === 'take' || T.playing) {
     T.playing = false;
     tapHalt();

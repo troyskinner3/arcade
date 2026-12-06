@@ -14,7 +14,6 @@ import MediaPlayer
 import DeviceCheck
 import CoreHaptics
 import CoreMIDI
-import CoreAudioKit
 
 /* Noodle's own pages: the bundled copy (noodle://) or noodle.tuttii.app (3 Dec). The app no longer falls back to a website copy (owner,
    3 Dec: no public web app for now; the architecture review suggested removing the fallback). */
@@ -174,7 +173,7 @@ final class NativeBridge: NSObject, WKScriptMessageHandler {
     c.pauseCommand.addTarget { [weak self] _ in Task { @MainActor in self?.remote("pause") }; return .success }
     c.togglePlayPauseCommand.addTarget { [weak self] _ in Task { @MainActor in self?.remote("toggle") }; return .success }
     UIApplication.shared.beginReceivingRemoteControlEvents()
-    MidiOut.shared.onChange = { Task { @MainActor in NativeBridge.shared.midiState() } }   // a cable or Bluetooth connection came or went
+    MidiOut.shared.onChange = { Task { @MainActor in Ctl.shared.refresh() } }   // a cable or Bluetooth connection came or went
   }
   private func remote(_ cmd: String) { web?.evaluateJavaScript("window.noodleRemote && window.noodleRemote('\(cmd)')") }
   /* Song links: https://<takes service>/s/<id> (universal link) or noodleapp://s/<id> (the listen page's button). Kept until the page says it is ready. */
@@ -185,13 +184,6 @@ final class NativeBridge: NSObject, WKScriptMessageHandler {
     pendingLink = nil
     let s = u.absoluteString.filter { $0.isLetter || $0.isNumber || "-_/:.?=#".contains($0) }   // only URL characters reach the page
     w.evaluateJavaScript("window.noodleOpenLink && window.noodleOpenLink('\(s)')")
-  }
-  /* tells the page what the phone is connected to and the recent touch-to-send delay; also whenever a connection comes or goes */
-  func midiState() {
-    let n = MidiOut.shared.names()
-    let (med, worst, count) = MidiOut.shared.delayStats()
-    let json = (try? JSONSerialization.data(withJSONObject: ["dests": n, "med": med, "worst": worst, "n": count])).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
-    web?.evaluateJavaScript("window.noodleMidi && window.noodleMidi(\(json))")
   }
   func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {   // WebKit calls this on the main thread
     guard fromNoodle(m), let d = m.body as? [String: Any], let type = d["type"] as? String else { return }
@@ -214,22 +206,8 @@ final class NativeBridge: NSObject, WKScriptMessageHandler {
                                  MPNowPlayingInfoPropertyElapsedPlaybackTime: (d["pos"] as? NSNumber)?.doubleValue ?? 0]
       if let dur = (d["dur"] as? NSNumber)?.doubleValue { info[MPMediaItemPropertyPlaybackDuration] = dur }
       MPNowPlayingInfoCenter.default().nowPlayingInfo = info
-    case "midi":   // Send to computer: one MIDI message from the pads; sentMs (the page's clock) and lateMs (since the finger landed) give the delay
-      MidiOut.shared.setUp()
-      if let b = d["b"] as? [NSNumber] { MidiOut.shared.send(b.map { UInt8(clamping: $0.intValue) }) }
-      if let sent = (d["sentMs"] as? NSNumber)?.doubleValue, sent > 0 {
-        MidiOut.shared.noteDelay(Date().timeIntervalSince1970 * 1000 - sent + ((d["lateMs"] as? NSNumber)?.doubleValue ?? 0))
-      }
-    case "midiState": MidiOut.shared.setUp(); midiState()
-    case "midiTest":
-      MidiOut.shared.setUp()
-      MidiOut.shared.test(bpm: (d["bpm"] as? NSNumber)?.doubleValue ?? 120, bars: (d["bars"] as? NSNumber)?.intValue ?? 4, note: UInt8(clamping: (d["note"] as? NSNumber)?.intValue ?? 60))
-    case "midiBluetooth":   // Apple's screen that lets a Mac find the phone over Bluetooth
-      MidiOut.shared.setUp()
-      guard let root = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first?.rootViewController else { return }
-      let nav = UINavigationController(rootViewController: CABTMIDILocalPeripheralViewController())
-      nav.topViewController?.navigationItem.rightBarButtonItem = UIBarButtonItem(systemItem: .done, primaryAction: UIAction { [weak nav, weak self] _ in nav?.dismiss(animated: true); self?.midiState() })
-      root.present(nav, animated: true)
+    case "controller":   // the page's Controller tab (Controller.swift): show or hide the native controller above the bottom bar
+      Ctl.shared.show(d["show"] as? Bool ?? false, navH: CGFloat((d["navH"] as? NSNumber)?.doubleValue ?? 0))
     case "ready": pageReady = true; deliverLink()
     case "dctoken":   // Apple DeviceCheck token for an invite (proves a real iPhone running Noodle); nil where unsupported (Simulator)
       guard DCDevice.current.isSupported else { web?.evaluateJavaScript("window.noodleDeviceToken && window.noodleDeviceToken(null)"); return }
@@ -289,18 +267,16 @@ extension NativeBridge {
   }
 }
 
-/* Send to computer (noodle/DAW.md): the pads' notes go out as MIDI to every MIDI destination the phone can see, so a DAW records them like
-   a keyboard. By cable to a Mac: Audio MIDI Setup → MIDI Studio → the iPhone → Enable (Apple's built-in iPhone-to-Mac MIDI, no driver).
-   By Bluetooth: the phone shows Apple's Bluetooth MIDI screen and the Mac connects in Audio MIDI Setup. Also a virtual source called
-   "Noodle" for apps on the phone. Thread-safe: the timing test sends from its own queue. */
+/* MIDI out for the Controller tab (Controller.swift, noodle/DAW.md): every message goes to every MIDI destination the phone can see, so a
+   DAW records it like a keyboard. By cable to a Mac: Audio MIDI Setup → MIDI Studio → the iPhone → Enable (Apple's built-in iPhone-to-Mac
+   MIDI, no driver). By Bluetooth: Apple's Bluetooth MIDI screen, and the Mac connects in Audio MIDI Setup. Also a virtual source called
+   "Noodle" for apps on the phone. Locked, as CoreMIDI's notices arrive on its own thread. */
 final class MidiOut: @unchecked Sendable {
   static let shared = MidiOut()
   private let lock = NSLock()
   private var client = MIDIClientRef(), port = MIDIPortRef(), source = MIDIEndpointRef(), ready = false
   private var dests: [(MIDIEndpointRef, String)] = []
   var onChange: (@Sendable () -> Void)?
-  /* touch-to-send delay of recent notes (ms): how long from the finger landing to the note leaving the phone */
-  private var delays: [Double] = []
   func setUp() {   // on the main thread only (the bridge); no lock is held while CoreMIDI works, as its notices can arrive at any time
     lock.lock(); let done = ready; lock.unlock()
     guard !done, client == 0 else { return }
@@ -336,24 +312,6 @@ final class MidiOut: @unchecked Sendable {
       MIDIReceivedEventList(src, l)
     }
   }
-  func noteDelay(_ ms: Double) { lock.lock(); delays.append(min(1000, max(0, ms))); if delays.count > 200 { delays.removeFirst(delays.count - 200) }; lock.unlock() }
-  /* median and worst of the recent delays (ms), and how many */
-  func delayStats() -> (Double, Double, Int) {
-    lock.lock(); let d = delays.sorted(); lock.unlock()
-    guard !d.isEmpty else { return (0, 0, 0) }
-    return (d[d.count / 2], d[d.count - 1], d.count)
-  }
-  /* timing test: 16ths at this tempo on one note, sent from a high-priority queue (the page isn't involved), so the recording in the DAW
-     shows how steady the connection itself is */
-  private let testQ = DispatchQueue(label: "noodle.midi.test", qos: .userInteractive)
-  func test(bpm: Double, bars: Int, note: UInt8) {
-    let step = 60 / max(40, min(240, bpm)) / 4, start = DispatchTime.now() + 0.5
-    for i in 0..<max(1, min(16, bars)) * 16 {
-      let t = start + step * Double(i)
-      testQ.asyncAfter(deadline: t) { [weak self] in self?.send([0x90, note, i % 4 == 0 ? 112 : 84]) }
-      testQ.asyncAfter(deadline: t + step * 0.5) { [weak self] in self?.send([0x80, note, 0]) }
-    }
-  }
 }
 
 @main
@@ -370,9 +328,14 @@ struct NoodleWebApp: App {
     try? s.setActive(true)
   }
   var body: some Scene {
-    WindowGroup { NoodleWeb().ignoresSafeArea()   // the page handles the notch and home bar itself (viewport-fit=cover + safe-area insets)
-     .onOpenURL { NativeBridge.shared.openLink($0) }   // a song link: remix it
-     .background(Color(red: 0.07, green: 0.08, blue: 0.09)) }
+    WindowGroup {
+      ZStack {
+        NoodleWeb().ignoresSafeArea()   // the page handles the notch and home bar itself (viewport-fit=cover + safe-area insets)
+        ControllerLayer()   // the Controller tab, over the page and above its bottom bar (Controller.swift)
+      }
+      .onOpenURL { NativeBridge.shared.openLink($0) }   // a song link: remix it
+      .background(Color(red: 0.07, green: 0.08, blue: 0.09))
+    }
   }
 }
 

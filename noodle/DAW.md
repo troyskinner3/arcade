@@ -138,6 +138,40 @@ Sources (checked 6 Dec 2026): libdispatch `dispatch_after` leeway, https://opens
 iPad + new Mac IDAM latency report, https://forum.loopypro.com/discussion/55489/latency-problems-using-ipad-with-new-macs-and-idam ;
 Ableton latency, https://help.ableton.com/hc/en-us/articles/360010545559 and https://help.ableton.com/hc/en-us/articles/209072289-How-to-reduce-latency
 
+## Controller tab: owner's answers and what was built (6 Dec)
+Owner's answers (6 Dec, by number): (1) build the controllers natively in Swift ("i really dont care about the web app right now");
+(2) the tab is called **Controller**; (3) bottom bar **+ → Songs → Controller → More**; (4) all Send to DAW material comes out of the
+Studio: the Controller is a separate part of the app; (5) plugins Mac first, but the controller comes first; (6) plugin framework:
+Claude's pick (JUCE) unless there are serious drawbacks (Claude: none for now; its free Starter licence covers products
+earning under $20k a year, above that a paid licence, for the owner to approve); (7) Pro on a computer: a **link code from the phone** (the phone app is the
+main place for the account; plugins are accessories); (8) a basic plugin at launch would be nice but isn't required: **TBD for launch**,
+possibly a release shortly after (ROADMAP). Copy rule (owner, 6 Dec, now in `STYLE.md`): instructions are terse and mechanical, like a
+tool ("Use wired or built-in speakers for lowest latency.").
+
+Built (6 Dec; `noodle-ios/NoodleWeb/Controller.swift`, the page side in `core.js` `ctlShow`, test `eval/daw_test.js`):
+- The page shows the Controller tab only in the iPhone app. Picking it sends `{type:'controller', show:true, navH}`; the app draws its
+  native screen over the page, above the bottom bar (so the bar still works). Another tab or a song hides it.
+- Home: title, gear (Settings), connection line ("Not connected · Set up" or the destination names), and a 2-wide grid of cards (icon,
+  name, one line). Tapping a card opens that controller full screen: ✕, name, octave − / +, gear; the screen stays awake while open.
+- Controllers (touches handled in UIKit, MIDI sent in the same touch event; every finger is its own note):
+  Play pad (across: the key's notes over 2 octaves, newest finger plays; up: CC 74 brightness or CC 1 mod wheel), Note pads (16 notes
+  in key, bottom left up, slide between pads), Chord pads (8: the key's 7 triads plus ♭VII in major or V in minor), Drum pads (16
+  General MIDI drums on channel 10), Keyboard (2 octaves), Faders (8 on CC 20–27, free in General MIDI, for MIDI mapping).
+  Beatbox and Hum / sing show as "Soon" (need native hit and pitch detection).
+- Settings: connection (names; cable steps; Bluetooth opens Apple's Bluetooth MIDI screen; Mac steps), latency tip, DAW picker with
+  steps for Ableton Live, Logic Pro, GarageBand, FL Studio, Bitwig Studio, Studio One, Reaper, Cubase, Pro Tools; Key, Scale (8),
+  Octave, Channel, Velocity; Play pad up (CC 74 / CC 1). Saved on the phone (`ctl.*` in UserDefaults).
+- Removed: Send to computer on the Studio's pad screens, the timing test, the delay readout, the `midi…` bridge messages. A held note is
+  counted, so two pads sharing a note don't cut each other off; closing a controller sends every note off.
+- DAW steps checked 6 Dec 2026 against: PreSonus Studio One 7 KB (Settings/Preferences → External Devices → Add → New Keyboard → Receive
+  From), Bitwig user guide (Settings → Controllers → Add Controller → Generic MIDI Keyboard), Image-Line FL Studio manual (MIDI Settings →
+  Enable; device detected before opening FL; Rescan), Apple Logic Pro guide (Track inspector MIDI In Port; inputs automatic otherwise).
+  Reaper, Cubase and Pro Tools steps are from general knowledge, not confirmed by a source: **the owner or a tester should check them**.
+  Sources: https://support.presonus.com/hc/en-us/articles/29973355204237 ; https://www.bitwig.com/userguide/latest/midi_controllers ;
+  https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/envsettings_midi.htm ;
+  https://support.apple.com/en-al/guide/logicpro/lgcp4d568779/mac
+- Not compiled here (no Xcode): checked with `swiftc -parse` only. The owner's TestFlight build is the real compile.
+
 ## What the DAW hears (owner's question, 3 Dec)
 Right: Noodle sends only MIDI (notes, and the Play pad's up as CC 74). The DAW plays them with whatever instrument is on the track (a
 synth, a sampler, a Drum Rack); Noodle's own sounds don't travel. Drums use General MIDI note numbers, so most drum kits in a DAW
@@ -201,7 +235,11 @@ Any check can be cracked; the aim is to keep honest people honest, not to fight 
 - Universal purchase between iOS and macOS apps: https://developer.apple.com/forums/thread/751188
 - Sample licences: `noodle/samples/CREDITS.md`
 
-## Analytics (agreed 28 Nov: "the more the merrier"; built with the prototype)
+## Analytics (agreed 28 Nov: "the more the merrier"; Controller labels since 6 Dec)
+- Since 6 Dec (Controller tab): event `daw` with `open` (tab shown), `open <kind>` (a controller opened: xy, notes, chords, drums, keys,
+  faders), `notes <kind>` (value: notes sent while it was open), `setup <daw>` (DAW picked in Settings), `bluetooth`, `connected cable` /
+  `connected other` (value: how many). The app sends them through the page's `window.noodleDaw`, so the usage-stats switch applies.
+  No device names, no notes played. Older labels below were the prototype's.
 - One event, `daw`, with a label: `on` / `off`, `setup`, `bluetooth`, `timing test`, `connected cable` / `connected other` (value: how
   many destinations), `notes <pad kind>` (value: notes sent while the pad screen was open), `delay ms` / `delay ms worst`,
   `phone sound on` / `off`. No device or computer names, no notes played.
@@ -215,10 +253,14 @@ Any check can be cracked; the aim is to keep honest people honest, not to fight 
 - [ ] Owner: run the prototype test (cable, then Bluetooth) and report the five results.
 - [x] Owner: Free or Pro: Send to computer is free (3 Dec).
 - [x] Takes service deployed with `daw` (keen-bardeen, by 2 Dec).
-- [ ] Owner: answer the plugin questions (`sessions/clever-edison.md`).
-- [ ] Owner: the two delay numbers (Set up's delay readout; Ableton's Buffer Size and Overall Latency).
-- [ ] Claude: a native test pad to compare with the web Play pad, then the Controller tab (after the owner's answers).
-- [ ] App session: `PRO.md` line for Send to computer → free, confirmed 3 Dec (their file; asked in `sessions/clever-edison.md`).
+- [x] Owner: answer the plugin and Controller questions (6 Dec, above).
+- [x] Owner: the delay numbers (6 Dec: AirPods; phone 10 ms typical, 40 ms worst).
+- [x] Claude: the Controller tab, native (6 Dec). Skipped the separate test pad: the owner chose native outright.
+- [x] `PRO.md`: the Controller is free (moved to the Free list 6 Dec, with the owner's 3 Dec answer).
+- [ ] **Owner**: TestFlight build; paste any Xcode errors; try each controller in Ableton (cable, then Bluetooth).
+- [ ] **Owner** or a tester: check the Reaper, Cubase and Pro Tools steps in Settings (not confirmed by a source).
+- [ ] Claude: Beatbox and Hum / sing in the Controller (native).
+- [ ] Claude: plugin (Mac first, JUCE), after the controller is solid; TBD for launch (ROADMAP).
 - [ ] Claude: check the LinkKit licence text before phase C.
 - [ ] Claude: add v1 to `ROADMAP.md` once the prototype passes.
 
