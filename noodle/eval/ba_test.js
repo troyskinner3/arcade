@@ -71,7 +71,7 @@ const {chromium,devices}=require('playwright'); const fs=require('fs');
     /* the iPhone app shares the MP4 itself (Save Video): the whole file goes to the app; where it went comes back as one word */
     { const sent=[]; window.webkit={messageHandlers:{noodleNative:{postMessage:m=>sent.push(m)}}}; window.NOODLE_SHARE=1; await shareNow(); await new Promise(q=>setTimeout(q,300));
       const m=sent.find(x=>x.type==='shareFile'); o.nativeShare=m?{name:/\.mp4$/.test(m.name), bytes:atob(m.b64).length===shareFile.size}:null;
-      window.noodleShared(false,''); window.noodleShared(true,'photos'); delete window.webkit; delete window.NOODLE_SHARE; } o.file=shareFile?{name:shareFile.name, type:shareFile.type, mb:+(shareFile.size/1048576).toFixed(2)}:null; o.events=statsSent.concat(statsQ).filter(e=>e.e==='export'||e.e==='x').map(e=>e.p+':'+e.v).join(','); nxClose();
+      $('toast').textContent=''; window.noodleShared(false,''); o.toastCancel=$('toast').textContent; window.noodleShared(true,'photos'); o.toastPhotos=$('toast').textContent; window.noodleShared(true,'other'); o.toastOther=$('toast').textContent; window.noodleShared(false,'photos',true); o.toastFail=$('toast').textContent; delete window.webkit; delete window.NOODLE_SHARE; } o.file=shareFile?{name:shareFile.name, type:shareFile.type, mb:+(shareFile.size/1048576).toFixed(2)}:null; o.events=statsSent.concat(statsQ).filter(e=>e.e==='export'||e.e==='x').map(e=>e.p+':'+e.v).join(','); nxClose();
     return o; });
   for(const k in r.png) fs.writeFileSync(__dirname+'/results/ba_'+k+'.png',Buffer.from(r.png[k].split(',')[1],'base64')); delete r.png;
   const bad=[]; if(!r.kept) bad.push('recording not kept'); if(r.type!=='hum') bad.push('type '+r.type); if(Math.abs(r.cut-r.bar)>0.01) bad.push('cut '+r.cut+' vs bar '+r.bar);
@@ -82,6 +82,7 @@ const {chromium,devices}=require('playwright'); const fs=require('fs');
   if(!r.oldRowGone||r.sheet!=='Starts with'||!/^.+ \(hummed\) Bar 1\|.+ \(beatboxed\) Bar 1$/.test(r.list)||!/beatboxed/.test(r.ticked||'')||!r.pickedBack) bad.push('starts with '+r.oldRowGone+' '+r.sheet+' '+r.list+' '+r.ticked+' '+r.pickedBack);
   if(r.dropSec.how!=='section'||r.dropSec.bar!==4||!r.dropSec.first||r.dropSec.cut!==4||r.dropSec.B!==4-r.dropSec.nb||r.dropWin!=='64-128'||r.dropTag!=='section') bad.push('drop '+JSON.stringify(r.dropSec)+' '+r.dropWin+' '+r.dropTag);
   if(!(r.beforeLeft>20)) bad.push('before not through the track (pan) '+r.beforeLeft); if(!r.dropJump||r.dropJump.how!=='jump'||r.dropJump.bar!==4) bad.push('jump '+JSON.stringify(r.dropJump));
+  if(r.toastCancel!==''||r.toastPhotos!=='Video saved to Photos'||r.toastOther!=='Shared'||!/didn’t save to Photos/.test(r.toastFail||'')) bad.push('saved notice '+r.toastCancel+'/'+r.toastPhotos+'/'+r.toastOther+'/'+r.toastFail);
   if(!r.making||!r.made||!r.startEv) bad.push('make video '+r.making+' '+r.made+' '+r.startEv);
   if(r.aac!=='1190,1210,1190') bad.push('aac config '+r.aac);
   if(r.drawn.type!=='part'||r.drawn.window!=='48-128'||r.drawn.beforeLoud<0.01) bad.push('drawn '+JSON.stringify(r.drawn)); if(r.rows!=='Before and after|Song video|Audio|Link to remix|DAW pack') bad.push('rows '+r.rows);

@@ -83,6 +83,19 @@ round's decisions here and tick action items off. **agreed** = owner confirmed; 
   first, with the preview: good (agreed).
 - Usage event: `export` `video ba cut <section|jump|none>` (where the cut went), with the video's other events.
 
+## Saved / shared notice (owner, 6 Dec; built, held until the owner says to merge)
+- **Owner:** after Save Video the share sheet just closes, so it isn't clear the video went to Photos. Asked for a pop-up like Noodle's
+  others ("Video saved to Photos app"), shown only when the save really happened, and a flag when it didn't.
+- **How it knows:** Apple's share sheet reports back when it closes: whether the action finished, and an error if it failed
+  (`completionWithItemsHandler`: completed + activityError; [Apple docs](https://developer.apple.com/documentation/uikit/uiactivityviewcontroller/completionwithitemshandler),
+  read 6 Dec 2026). For Save Video, "finished" is Apple confirming the video was written to Photos. Checking Photos ourselves would need
+  full Photos access, which Noodle doesn't ask for (it can only add).
+- **Built:** finished → a short toast: "Video saved to Photos", "Saved to Files", "Copied", "Sent with AirDrop", "Sent in Messages",
+  "Sent to TikTok"... ("Shared" when the place isn't known, as on the web). Cancelled → nothing. Failed (an error, or the app couldn't
+  open the sheet) → "The video didn't save to Photos. Check that Noodle can add to Photos in Settings, then try again." (other places:
+  "That didn't go through. Try again."). Usage event `export` `share failed <kind> <where>`; the privacy texts say "whether it went
+  through". Swift: `shareFile` passes `failed` to `window.noodleShared(done, to, failed)`; not compiled here.
+
 ## Silent videos on iPhone (found and fixed 5 Dec)
 - **Owner, 5 Dec:** the first video saved to Photos from TestFlight had no sound.
 - **Finding** (Claude, from the owner's file `Example song before and after.mp4`, 5 Dec, with ffprobe): the MP4 has an audio track with all

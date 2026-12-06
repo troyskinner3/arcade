@@ -1390,3 +1390,7 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
   checks a Verse/Chorus song (cut on bar 5, window 64-128, `section`) and the same song with no sections (`jump`, bar 5). The after ends
   with the song when 2+ bars fit (the hum case's window is now 16-64).
 - Transitions boxes show their shapes; end card "Make the song in your head." (BRAND.md). Frames: `results/ba_drop.png`, `results/ba_end.png`.
+
+## Share video: saved / shared notice (owner, 6 Dec; held from main until the owner says)
+- After the iPhone share sheet closes: a toast only when Apple's sheet reports it finished ("Video saved to Photos" etc.), nothing on
+  cancel, an error toast when it failed (`failed` from Swift). `ba_test` checks cancel / Photos / other / failed. Swift not compiled here.
