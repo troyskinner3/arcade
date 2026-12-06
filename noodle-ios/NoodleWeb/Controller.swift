@@ -374,6 +374,7 @@ final class FadersView: UIView {
 
 // MARK: what each controller plays
 
+@MainActor   // reads Ctl's settings, which live on the main thread
 enum CtlLayout {
   static let drums: [(String, Int)] = [   // General MIDI, channel 10; bottom row first
     ("Kick", 36), ("Snare", 38), ("Clap", 39), ("Rim", 37),

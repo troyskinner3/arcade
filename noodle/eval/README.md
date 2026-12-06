@@ -1403,3 +1403,5 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
   `midi` / `midiState` / `midiTest` / `midiBluetooth` bridge messages). The Studio pads sound as before.
 - `daw_test` rewritten: bar order, no tab in a browser, no Send to computer on a pad screen, show / hide messages and `navH`, events with
   labels only. Swift checked with `swiftc -parse` (Swift 6.1.2 on Linux): syntax only, not compiled against the iOS SDK here.
+- Fix (owner's first Xcode build, 6 Dec: 12 errors, "Main actor-isolated property … can not be referenced from a nonisolated context"):
+  `CtlLayout` in `Controller.swift` is now `@MainActor`, like the `Ctl` settings it reads.
