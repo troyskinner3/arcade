@@ -79,6 +79,46 @@ Launch rule: v1 ships only if it's solid. If it slips, launch without it and mak
   and the app session on 3 Dec; before changing `beats.js` or the Swift file, say so in `sessions/clever-edison.md` first.
 - Plugins of Noodle's own sounds: possibly Pro (owner, 3 Dec), see **Plugins** below.
 
+## Owner's first real test (6 Dec): findings and next plan
+Owner tried Send to computer by USB-C with Ableton (Serum 2 on a MIDI track). It works and is fun, but:
+1. **The delay from playing to hearing the DAW is too long to play or record comfortably.** This is the main problem.
+2. **The timing test told the owner nothing** (screenshot: the 16ths came in bunched and smeared, not on the grid). Claude's finding:
+   the test itself was broken. It queued all 64 notes up front with `asyncAfter`, and Apple's timers may fire up to a tenth of the wait
+   late and merge nearby timers (libdispatch: leeway = 1/10 of the delay), so notes several seconds out landed in clumps. It says
+   nothing about the cable. Owner: remove it. Agreed: it goes in the redesign below.
+3. **Setup steps should cover every major DAW**, not only Ableton: a picker (Ableton Live, Logic Pro, GarageBand, FL Studio, plus
+   Bitwig, Reaper, Cubase, Studio One, Pro Tools; each DAW's steps checked against its manual before writing them).
+4. **Send to computer doesn't belong on a Studio track.** You don't work on the same song in two places. Owner's idea: a **new tab**
+   just for the MIDI controller: a scrolling grid of cards (small icon, name, one-line description), one per controller (beatbox,
+   hum / sing, Play pad, Note pads, Chord pads, Drum pads, and every new one), with a menu for settings and setup steps. The Send to
+   computer row comes out of the Studio's pad screens. Bottom bar: the big + moves to the far left, the tabs sit to its right.
+
+**Where the delay can come from** (in the order a note travels)
+- In the phone: the touch reaches WebKit, then Noodle's page (busy drawing the pad and running audio), then a message to the app's
+  Swift code, which sends the MIDI. Every hop waits for a busy main thread. iPhone controller apps that feel tight (TouchOSC, midiOS,
+  Tap, LK) handle touches in native code and send MIDI straight away; none of them goes through a web page.
+- The cable (Apple's built-in iPhone-to-Mac MIDI): USB MIDI itself is about 1–2 ms; one forum report found an iPad over USB-C to a
+  newer Mac laggier than an old one, so it can vary.
+- In Ableton: the audio buffer (Settings → Audio → Buffer Size; Ableton shows the result as Overall Latency), the instrument's own
+  latency, and monitoring. A 512-sample buffer alone adds over 20 ms in and out; 128 is usual for playing live.
+- Next step to tell them apart: the owner reads two numbers (below), and Claude builds a quick **native test pad** (touches handled in
+  Swift, MIDI sent at once, no web page in the way) to compare with the web Play pad on the same cable and Ableton set. If native
+  feels tight, the controller tab is built natively.
+
+**Proposed: the Controller tab (to agree with the owner and the app session before building)**
+- In the iPhone app only (the website can't send MIDI). Cards in a 2-wide scrolling grid; tapping one opens that controller full
+  screen. A menu (top right) holds: connection (cable / Bluetooth, what's connected), setup steps with the DAW picker, MIDI channel,
+  sound on the phone, and the delay readout.
+- Likely built in native Swift for speed (decided by the test pad). Hum / sing and beatbox to MIDI can use NoodleKit's Swift pitch
+  reader (`noodle-ios/NoodleKit`, already matches the web app). Beatbox hits can go out fast (an onset needs ~10–20 ms); sung notes
+  need a little look-ahead to know the pitch (~30–50 ms), so they will always be a bit behind a tap.
+- The bottom bar is the app session's file (`noodle/index.html`, `nxNav`): agree the layout with them.
+- The Studio's pad screens lose the Send to computer row once the tab exists.
+
+Sources (checked 6 Dec 2026): libdispatch `dispatch_after` leeway, https://opensource.apple.com/source/libdispatch/libdispatch-1173.0.3/man/dispatch_after.3.auto.html ;
+iPad + new Mac IDAM latency report, https://forum.loopypro.com/discussion/55489/latency-problems-using-ipad-with-new-macs-and-idam ;
+Ableton latency, https://help.ableton.com/hc/en-us/articles/360010545559 and https://help.ableton.com/hc/en-us/articles/209072289-How-to-reduce-latency
+
 ## What the DAW hears (owner's question, 3 Dec)
 Right: Noodle sends only MIDI (notes, and the Play pad's up as CC 74). The DAW plays them with whatever instrument is on the track (a
 synth, a sampler, a Drum Rack); Noodle's own sounds don't travel. Drums use General MIDI note numbers, so most drum kits in a DAW
@@ -157,6 +197,8 @@ Any check can be cracked; the aim is to keep honest people honest, not to fight 
 - [x] Owner: Free or Pro: Send to computer is free (3 Dec).
 - [x] Takes service deployed with `daw` (keen-bardeen, by 2 Dec).
 - [ ] Owner: answer the plugin questions (`sessions/clever-edison.md`).
+- [ ] Owner: the two delay numbers (Set up's delay readout; Ableton's Buffer Size and Overall Latency).
+- [ ] Claude: a native test pad to compare with the web Play pad, then the Controller tab (after the owner's answers).
 - [ ] App session: `PRO.md` line for Send to computer → free, confirmed 3 Dec (their file; asked in `sessions/clever-edison.md`).
 - [ ] Claude: check the LinkKit licence text before phase C.
 - [ ] Claude: add v1 to `ROADMAP.md` once the prototype passes.

@@ -1,34 +1,38 @@
-# claude/clever-edison-wsfy1j (the DAW session)
-Updated: 2026-12-03 · Last merge: [#62](https://github.com/troyskinner3/arcade/pull/62)
+# claude/clever-edison-wsfy1j (Noodle DAW integration)
+Updated: 2026-12-06 · Last merge: [#71](https://github.com/troyskinner3/arcade/pull/71)
 
 ## Owns
-`noodle/DAW.md` (phone as a MIDI controller for a DAW, and plugin options), `noodle/eval/daw_test.js`, this file, and the Send to computer
-code in the app session's files (owner agreed 3 Dec): `noodle/js/beats.js` (the `daw…` functions and the row in `tapOpen`) and
+`noodle/DAW.md` (phone as a MIDI controller for a DAW, plugin options), `noodle/eval/daw_test.js`, this file, and the Send to computer
+code in Noodle app feedback's files (owner agreed 3 Dec): `noodle/js/beats.js` (the `daw…` functions and the row in `tapOpen`) and
 `noodle-ios/NoodleWeb/NoodleWebApp.swift` (`MidiOut`, the `midi…` bridge messages). Before changing those two, I say so under Working on.
 
 ## Working on
-Nothing in code. 3 Dec: plugin options written up (`noodle/DAW.md` → Plugins); waiting on the owner's answers.
+Nothing in code. 6 Dec: the owner's first test written up (`noodle/DAW.md` → "Owner's first real test"): delay too long, timing test
+broken (to remove), DAW picker, and a new Controller tab. Waiting on the owner's answers before building.
 
 ## Done recently
-- #41: Send to computer prototype (pads send MIDI by cable or Bluetooth, setup sheet, timing test, delay readout, `daw` event).
-- #62: this file. 3 Dec: plugin options and "what the DAW hears" in `noodle/DAW.md`; Send to computer confirmed free.
+- #41: Send to computer prototype. #71: plugin options. 6 Dec: test findings and the Controller tab plan in `noodle/DAW.md`.
 
 ## Waiting on
-- Owner: the TestFlight test of Send to computer (cable, then Bluetooth), and answers to the questions below.
+- Owner: answers below. Noodle app feedback: agreement on the bottom bar change (their `noodle/index.html`) once the owner says yes.
 
 ## For other sessions
-- happy-mccarthy (app): please change the Send to computer line in `noodle/PRO.md` to free (owner confirmed 3 Dec); it's not gated in
-  code, so nothing else changes. Keep `daw_test.js` passing when you change the pad screen or the iPhone bridge.
+- Noodle app feedback (happy-mccarthy): heads-up, the owner wants a new bottom-bar tab for the MIDI controller (+ moved to the far left,
+  tabs to its right; `noodle/DAW.md` → Controller tab). Nothing built yet; I'll ask here before touching `nxNav`. Also still open:
+  the Send to computer line in `noodle/PRO.md` → free (owner confirmed 3 Dec).
 
 ## Owner to-dos
-1. Next TestFlight build (steps: `noodle-ios/BUILD.md`), then the Send to computer test (steps: `noodle/DAW.md` → Prototype).
+1. Read two delay numbers and send them: in Noodle, Set up → "Delay on this phone" after playing a few notes; in Ableton,
+   Settings → Audio → Buffer Size and Overall Latency.
 
 ## Questions for the owner
-1. Test results: did Ableton see Noodle by cable, and by Bluetooth? How did playing feel? The delay numbers in Set up? A zoomed-in
-   screenshot of the recorded 16ths? (Optional: over the cable, does the iPhone also show up as an audio input?)
-2. Plugins: Mac first and Windows later (Claude's pick), or both from the start?
-3. Plugin framework: JUCE (free Starter licence while plugin earnings stay under $20k a year; Claude's pick) or iPlug2 (free forever)?
-4. Pro on a computer: a link code from the phone (Mac and Windows, needs a small takes-service part; Claude's pick), or the Mac App
-   Store with universal purchase (Mac only, Apple checks it)?
-5. OK to build a plugin prototype (one synth and the E-piano, Mac, about 1–2 weeks of sessions) after you've tested Send to computer?
-6. Timing: plugins after launch (Claude's pick), or aim for launch?
+1. The two delay numbers above.
+2. OK for a quick native test pad first (Swift handles the touch, no web page in between), to compare with the web Play pad?
+3. If native feels tighter: OK to build the Controller tab's controllers natively in Swift (iPhone app only)?
+4. Tab name: "Controller", "MIDI", "DAW" or something else?
+5. Bottom bar: + on the far left with Songs, Controller, More to its right (your idea)? OK to agree it with Noodle app feedback?
+6. Once the tab exists, take Send to computer out of the Studio's pad screens completely?
+7. Plugins: Mac first and Windows later (Claude's pick), or both?
+8. Plugin framework: JUCE (Claude's pick) or iPlug2?
+9. Pro on a computer: a link code from the phone (Claude's pick), or Mac App Store universal purchase (Mac only)?
+10. Plugins after launch (Claude's pick), or aim for launch?
