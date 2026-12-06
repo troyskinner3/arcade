@@ -9,8 +9,8 @@ Updated: 2026-12-06 · Last merge: 6 Dec (Controller handoff: BRAND.md, Owns cel
 ## Working on
 Nothing: waiting for the owner's TestFlight build.
 
-## Done recently (older rounds: `noodle/eval/README.md`)
-- Controller handoff read (6 Dec, owner's OK): `BRAND.md` says Controller; Owns cell in `sessions/README.md`; Play pad label follows the Mod.
+## Done recently
+- (Older rounds: `noodle/eval/README.md`.) Controller handoff read (6 Dec, owner's OK): `BRAND.md` says Controller; Owns cell in `sessions/README.md`; Play pad label follows the Mod.
 - Test as Free / Pro at the bottom of More, TestFlight and Xcode builds (owner, 5 Dec; `noodle/PRO.md`).
 - Play pad Mod: 7 settings and 2 two-in-one, per track; Brightness, Wah, Echo free (owner, 5 Dec; `noodle/PADS.md`).
 - Finish song shapes and Another version; Fill row; held pad comes back; Keys/Pad one chord, Lead/Arp several (5 Dec).

@@ -22,8 +22,18 @@ Copy and paste each line into Terminal on the Mac, one at a time, pressing Retur
    ```
    open noodle-ios/NoodleWeb/Noodle.xcodeproj
    ```
-6. In Xcode: click Noodle at the top of the left sidebar, then the General tab, and raise **Build** by 1. Then Product → Archive, and
-   when it finishes, Distribute App → TestFlight & App Store → Upload.
+6. If the last build failed (red errors): in Xcode's menu bar at the top of the screen, click **Product**, then **Clean Build Folder…**.
+   A box asks "Are you sure you want to clean the build folder for "Noodle"?". Click the blue **Clean** button. This only deletes
+   Xcode's leftover build files, never your code or settings. It takes a few seconds.
+7. Raise the build number: in the left sidebar, click the blue **Noodle** icon at the very top. In the middle area, under **TARGETS**,
+   click **Noodle**. Click the **General** tab at the top. Under **Identity**, find **Build** and change the number to one higher
+   (e.g. 14 → 15). Press Return.
+8. At the top of the window, check the device menu (next to "Noodle") says **Any iOS Device (arm64)**. If not, click it and pick that.
+9. Menu bar: **Product** → **Archive**. Wait (a few minutes). If it fails, a red ✕ count appears at the top: take a screenshot of the
+   left sidebar's errors and send it to Claude. If it works, the **Organizer** window opens with the new archive selected.
+10. In the Organizer, click the blue **Distribute App** button on the right. Choose **TestFlight & App Store**, then click
+   **Distribute** (or Next through the screens, keeping the defaults). Wait for "Uploaded". Close the Organizer.
+11. About 10–30 minutes later the build shows in the TestFlight app on the iPhone; tap **Update** or **Install** there.
 
 ## If a pull says "Your local changes ... would be overwritten"
 Xcode changed the project file on the Mac (a build number or a setting). Save it on a branch so nothing is lost, then tell Claude:
