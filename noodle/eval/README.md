@@ -1405,3 +1405,9 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
   labels only. Swift checked with `swiftc -parse` (Swift 6.1.2 on Linux): syntax only, not compiled against the iOS SDK here.
 - Fix (owner's first Xcode build, 6 Dec: 12 errors, "Main actor-isolated property … can not be referenced from a nonisolated context"):
   `CtlLayout` in `Controller.swift` is now `@MainActor`, like the `Ctl` settings it reads.
+
+## Round 58, after the Controller tab merge (6 Dec)
+- Updated from `main` (clever-edison's Controller tab, owner's OK): `BRAND.md` says Controller; the Owns cell in `sessions/README.md`.
+- Fixed: the Play pad's VoiceOver label read the code text instead of "up for a brighter sound"; it now follows the Mod.
+  `playmod_test` checks it.
+

@@ -20,7 +20,7 @@ const {chromium,devices}=require('playwright');
     o.defaultMod=tapIn.xyMod; o.info=!!document.querySelector('#tiPick .ti-mod .s2-inf, #tiPick .ti-mod button');
     const pick=v=>{ $('tiMod').value=v; $('tiMod').dispatchEvent(new Event('change',{bubbles:true})); };
     pick('wah'); await w(100);
-    o.wahKept=lead.xyMod==='wah'&&tapIn.xyMod==='wah'; padBus(tapIn); o.busKeys=Object.keys(tapIn.bus.mods).join(','); o.hint=$('tiHint').textContent;
+    o.wahKept=lead.xyMod==='wah'&&tapIn.xyMod==='wah'; padBus(tapIn); o.busKeys=Object.keys(tapIn.bus.mods).join(','); o.hint=$('tiHint').textContent; o.aria=$('tiXY').getAttribute('aria-label');
     o.tracked=ev.includes('take play pad mod wah');
     // a take: hold one note, sweep up
     const box=$('tiXY'), R=box.getBoundingClientRect(), pe=(type,y)=>box.dispatchEvent(new PointerEvent(type,{bubbles:true,clientX:R.left+R.width*0.45,clientY:R.top+y*R.height,pointerId:1}));
@@ -65,7 +65,7 @@ const {chromium,devices}=require('playwright');
     wahKept:true, busKeys:'wah', tracked:true, keys:'wah', rises:true, noteTn:false, toEcho:'echo:true', backWah:'wah', kept:true,
     midi:[true,0], ccs:'74,75,1,76,12,77,92', reopen:'wah', tryOnly:true, keepNeedsPro:true, lockedInTake:true, lockedOpen:'tn', proOpen:'drive', combo:'wah+echo:wah,echo', comboLive:0.68, drums:true};
   for(const k in want) if(JSON.stringify(r[k])!==JSON.stringify(want[k])) errs.push(k+': '+JSON.stringify(r[k]));
-  if(!/more wah/.test(r.hint)) errs.push('hint '+r.hint); if(!/wah you played/.test(r.reviewHint)) errs.push('review hint '+r.reviewHint);
+  if(!/up for more wah$/.test(r.aria)) errs.push('pad label '+r.aria); if(!/more wah/.test(r.hint)) errs.push('hint '+r.hint); if(!/wah you played/.test(r.reviewHint)) errs.push('review hint '+r.reviewHint);
   if(!/Vibrato is a Pro mod/.test(r.proHint)) errs.push('pro hint '+r.proHint);
   for(const k in r.diff) if(!(r.diff[k]>0.01)) errs.push('no change from '+k+': '+r.diff[k]);
   if(!(r.driveLevel>0.6&&r.driveLevel<2.2)) errs.push('Drive changes the level too much: '+r.driveLevel);

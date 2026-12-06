@@ -39,7 +39,7 @@ Use it (or a close variant) for search descriptions, link previews and short bio
 ## Names
 - **Noodle**, a music app by **Tuttii** ("Noodle by Tuttii"). The company is Tuttii Inc.; the public site is tuttii.app (Noodle's page:
   tuttii.app/noodle); song and invite links will be on noodle.tuttii.app.
-- Feature names as the app shows them: Play pad, Drum pads, Note pads, Chord pads, Finish song, Send to computer, Noodle Pro.
+- Feature names as the app shows them: Play pad, Drum pads, Note pads, Chord pads, Finish song, Controller (the tab that plays your DAW from the phone; was "Send to computer" until 6 Dec), Noodle Pro.
 
 ## Where the copy lives (update all of it when the message changes)
 - Webflow: tuttii.app/noodle (page title, description, sharing preview, page text). Owner: Noodle app feedback.

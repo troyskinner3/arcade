@@ -1990,6 +1990,7 @@ function padSetMod(T, id) {
     tapPlay();
   }
   if (T.xy && T.xy.draw) T.xy.draw();
+  if ($('tiXY')) $('tiXY').setAttribute('aria-label', 'Play pad: across for notes, up for ' + M.say);
   tapUI();
 }
 /* the Chords | Notes switch: remembered for the track (Record with), the pads open again the other way */
@@ -2524,7 +2525,7 @@ async function tapOpen(kind, laneId) {
     <div class="s2-edt"><b>${nxEsc(s2Name(L))}</b><small>${(kind === 'chords' || kind === 'notes') && padBoth(first.inst) ? '' : TAP_NAMES[kind] + ' · '}${kind === 'drums' ? S.bpm + ' BPM' : tapKeyName(T.K)} · from bar ${T.P + 1}</small></div>
     <button class="s2-ib" id="tiPlay" aria-label="Play the take" hidden></button></div>
     <div class="ti-pick s2-g" id="tiPick"></div>
-    <div class="ti-sets s2-g" id="tiSets" role="group" aria-label="Pad set"></div><div class="ti-body">${kind === 'xy' ? '<div class="ti-xy" id="tiXY" role="application" aria-label="Play pad: across for notes, up for ${xyModOf(T.xyMod).say}"><canvas></canvas></div>' : kind !== 'rhythm' ? `<div class="ti-pads ti-k-${kind}">${tapPadsHTML(T)}</div>` : '<button class="ti-pad ti-one" id="tiOne" aria-label="Tap pad">Tap</button>'}</div>
+    <div class="ti-sets s2-g" id="tiSets" role="group" aria-label="Pad set"></div><div class="ti-body">${kind === 'xy' ? `<div class="ti-xy" id="tiXY" role="application" aria-label="Play pad: across for notes, up for ${xyModOf(T.xyMod).say}"><canvas></canvas></div>` : kind !== 'rhythm' ? `<div class="ti-pads ti-k-${kind}">${tapPadsHTML(T)}</div>` : '<button class="ti-pad ti-one" id="tiOne" aria-label="Tap pad">Tap</button>'}</div>
     <div class="s2-edh s2-g" id="tiHint"></div><div class="ti-bar s2-g" id="tiBar"></div>`;
   el.hidden = false;
   tapPadsWire(el);
