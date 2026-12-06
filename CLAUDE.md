@@ -10,6 +10,9 @@
   Whenever the owner has to run something: every command in its own code block, ready to paste, in the order to run them, starting with
   the folder (`cd ~/arcade`); say in plain words what each does and what to do if it shows an error. Never "run the usual steps": write
   them out each time. The standard build steps are in `noodle-ios/BUILD.md`.
+- **Xcode and every other step the owner takes: full click-by-click instructions** (owner's rule, 6 Dec: first project in Xcode). Say
+  which menu or button, where it is on screen, what each dialog asks and which button to press, what success looks like, and what to do
+  if it fails. Never shorthand like "Clean, then Archive".
 - **Never point the owner back to an earlier message** (owner's rule, 4 Dec): whenever steps, a to-do list or anything the owner needs
   to act on come up again, write them out in full in the new message ("same as before" or "see my earlier message" is not enough).
 - **Session status files** (owner's rule, 2 Dec): several sessions work here at once. Each keeps one status file in `sessions/`, named after
