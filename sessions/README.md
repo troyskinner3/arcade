@@ -12,7 +12,7 @@ The owner sees each session by its title in Claude, not by its branch. **When ta
 |---|---|---|---|
 | Noodle app feedback | `happy-mccarthy.md` | `claude/happy-mccarthy-0uyrk3` | `noodle/`, `noodle-ios/` (the app) |
 | Noodle security review | `keen-bardeen.md` | `claude/keen-bardeen-v4wzje` | `noodle-api/` (the takes service) and its deploy |
-| Noodle DAW integration | `clever-edison.md` | `claude/clever-edison-wsfy1j` | Send to computer |
+| Noodle DAW integration | `clever-edison.md` | `claude/clever-edison-wsfy1j` | the Controller tab (`noodle-ios/NoodleWeb/Controller.swift`, `noodle/DAW.md`) |
 | Noodle share video feature | `sweet-bohr.md` | `claude/sweet-bohr-a3zacx` | the share video |
 | Noodle launch marketing plan | `gifted-tesla.md` | `claude/gifted-tesla-qwxlyf` | growth and marketing (`noodle/GROWTH.md`) |
 | Noodle architecture review | `upbeat-dirac.md` | `claude/upbeat-dirac-abetcf` | the architecture review, the reformat |

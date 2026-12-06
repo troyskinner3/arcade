@@ -1403,3 +1403,9 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
   `midi` / `midiState` / `midiTest` / `midiBluetooth` bridge messages). The Studio pads sound as before.
 - `daw_test` rewritten: bar order, no tab in a browser, no Send to computer on a pad screen, show / hide messages and `navH`, events with
   labels only. Swift checked with `swiftc -parse` (Swift 6.1.2 on Linux): syntax only, not compiled against the iOS SDK here.
+
+## Round 58, after the Controller tab merge (6 Dec)
+- Updated from `main` (clever-edison's Controller tab, owner's OK): `BRAND.md` says Controller; the Owns cell in `sessions/README.md`.
+- Fixed: the Play pad's VoiceOver label read the code text instead of "up for a brighter sound"; it now follows the Mod.
+  `playmod_test` checks it.
+

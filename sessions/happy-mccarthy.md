@@ -1,5 +1,5 @@
 # Noodle app feedback (claude/happy-mccarthy-0uyrk3)
-Updated: 2026-12-05 · Last merge: 5 Dec round (Play pad Mod, Test as Free / Pro, the owner's 5 Dec notes)
+Updated: 2026-12-06 · Last merge: 5 Dec round (Play pad Mod, Test as Free / Pro, the owner's 5 Dec notes)
 
 ## Owns
 `noodle/` and `noodle-ios/` (the app and the iPhone shell), `noodle-web/` and its workflow, `.github/workflows/pages.yml`, their docs
@@ -9,6 +9,7 @@ Updated: 2026-12-05 · Last merge: 5 Dec round (Play pad Mod, Test as Free / Pro
 Nothing new: 5 Dec round (Record under menus, pads, Finish song shapes, fills, Play pad Mod) merged for the next build.
 
 ## Done recently
+- Read clever-edison's handoff (6 Dec, owner's OK): Controller tab changes in my files; `BRAND.md` says Controller, Owns cell updated in `sessions/README.md`.
 - Test as Free / Pro at the bottom of More in TestFlight builds (owner, 5 Dec; `noodle/PRO.md`).
 - Play pad Mod (owner's answers, 5 Dec; `noodle/PADS.md`): the ‹ › arrows gone; Mod row with 7 settings and 2 two-in-one, per track; Brightness, Wah, Echo free, the rest Pro.
 - Finish song: five song shapes (~16 bars), random, Another version; fills placed in the drum editor; the held pad comes back (owner, 5 Dec).
