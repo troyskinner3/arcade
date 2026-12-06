@@ -94,7 +94,7 @@ enum CtlKind: String, CaseIterable, Identifiable {
     case .keys: return "Keyboard"
     case .faders: return "Faders"
     case .beatbox: return "Beatbox"
-    case .hum: return "Hum / sing"
+    case .hum: return "Hum / sing / whistle"
     }
   }
   var sub: String {
@@ -105,7 +105,8 @@ enum CtlKind: String, CaseIterable, Identifiable {
     case .drums: return "16 drums. Channel 10."
     case .keys: return "2 octaves. One row sideways."
     case .faders: return "8 sliders. Map to any knob."
-    case .beatbox, .hum: return "Soon."
+    case .beatbox: return "Mouth drums to kick, snare, hat."
+    case .hum: return "Voice or whistle to notes."
     }
   }
   var icon: String {
@@ -120,8 +121,9 @@ enum CtlKind: String, CaseIterable, Identifiable {
     case .hum: return "music.mic"
     }
   }
-  var ready: Bool { self != .beatbox && self != .hum }
-  var keyed: Bool { self == .xy || self == .notes || self == .chords }   // uses the key and scale
+  var ready: Bool { true }
+  var keyed: Bool { self == .xy || self == .notes || self == .chords || self == .hum }   // uses the key and scale
+  var mic: Bool { self == .beatbox || self == .hum }
 }
 
 // MARK: state
@@ -141,6 +143,9 @@ final class Ctl: ObservableObject {
   @Published var yCC: Int { didSet { put("ycc", yCC) } }   // the Play pad's up: 74 brightness or 1 mod wheel
   @Published var daw: String { didSet { put("daw", daw); if daw != oldValue { track("setup " + daw) } } }
   @Published var drumSet = 0   // Drums or Percussion
+  @Published var snap: Bool { didSet { put("snap", snap) } }   // Hum / sing: notes snap to the key
+  @Published var whistle: Bool { didSet { put("whistle", whistle) } }   // Hum / sing: Voice or Whistle
+  @Published var sens: Int { didSet { put("sens", sens) } }   // Beatbox and Hum: 0 low, 1 medium, 2 high
   private let ud = UserDefaults.standard
   private var linked = false
   var sent = 0   // notes sent since the controller opened
@@ -153,6 +158,14 @@ final class Ctl: ObservableObject {
     velocity = u.object(forKey: "ctl.velocity") as? Int ?? 100
     yCC = u.object(forKey: "ctl.ycc") as? Int ?? 74
     daw = u.string(forKey: "ctl.daw") ?? "ableton"
+    snap = u.object(forKey: "ctl.snap") as? Bool ?? true
+    whistle = u.object(forKey: "ctl.whistle") as? Bool ?? false
+    sens = u.object(forKey: "ctl.sens") as? Int ?? 1
+  }
+  /* the live mic reader's settings for this controller */
+  func voiceCfg(_ k: CtlKind) -> VoiceCfg {
+    VoiceCfg(mode: k == .beatbox ? .beatbox : whistle ? .whistle : .voice, key: key, steps: steps, shift: 12 * octave, snap: snap, ch: ch,
+                gate: [-32.0, -42.0, -52.0][max(0, min(2, sens))])
   }
   private func put(_ k: String, _ v: Any) { ud.set(v, forKey: "ctl." + k) }
   var scaleName: String { (ctlScales.first { $0.id == scale } ?? ctlScales[0]).name }
@@ -185,6 +198,7 @@ final class Ctl: ObservableObject {
     track("open " + k.rawValue)
   }
   func close() {
+    VoiceIn.shared.stop()
     Notes.shared.allOff()
     if let k = open, sent > 0 { track("notes " + k.rawValue, sent) }
     sent = 0
@@ -745,7 +759,7 @@ struct ControllerScreen: View {
   init(kind: CtlKind) { _kind = State(initialValue: kind) }
   private var sub: String {
     switch kind {
-    case .drums: return "Drum pads · Ch 10"
+    case .drums, .beatbox: return "Drums · Ch 10"
     case .keys, .faders: return "Ch \(c.channel)"
     default: return "\(noteNames[c.key]) \(c.scaleName.lowercased()) · Ch \(c.channel)"
     }
@@ -760,7 +774,7 @@ struct ControllerScreen: View {
           Text(sub).font(CtlFont.font(13, .medium)).foregroundColor(.ctlMuted)
         }
         Spacer()
-        if kind == .xy || kind == .keys {
+        if kind == .xy || kind == .keys || kind == .hum {
           CtlDrop(label: "Oct", value: c.octave > 0 ? "+\(c.octave)" : "\(c.octave)", options: ["-2", "-1", "0", "+1", "+2"]) { c.octave = $0 - 2 }
             .frame(width: 96)
         }
@@ -768,7 +782,7 @@ struct ControllerScreen: View {
           .accessibilityLabel("Settings")
       }
       .foregroundColor(.ctlInk)
-      CtlKeyRow(keyed: kind.keyed && kind != .keys)
+      if kind != .beatbox { CtlKeyRow(keyed: kind.keyed && kind != .keys) }
       switch kind {
       case .notes, .chords:
         CtlSwitch(options: ["Chords", "Notes"], at: kind == .chords ? 0 : 1) { i in
@@ -782,6 +796,19 @@ struct ControllerScreen: View {
           CtlDrop(label: "Up", value: c.yCC == 1 ? "Mod wheel (CC 1)" : "Brightness (CC 74)", options: ["Brightness (CC 74)", "Mod wheel (CC 1)"]) { c.yCC = $0 == 0 ? 74 : 1 }
           CtlInfo(title: "Up", text: CtlHelp.up)
         }
+      case .hum:
+        CtlSwitch(options: ["Voice", "Whistle"], at: c.whistle ? 1 : 0) { c.whistle = $0 == 1; c.track(c.whistle ? "whistle" : "voice") }
+        HStack(spacing: 8) {
+          CtlDrop(label: "Snap", value: c.snap ? "To key" : "Off", options: ["To key", "Off"]) { c.snap = $0 == 0 }
+          CtlInfo(title: "Snap", text: CtlHelp.snap)
+          CtlDrop(label: "Mic", value: CtlHelp.sensNames[c.sens], options: CtlHelp.sensNames) { c.sens = $0 }
+          CtlInfo(title: "Mic sensitivity", text: CtlHelp.sens)
+        }
+      case .beatbox:
+        HStack(spacing: 8) {
+          CtlDrop(label: "Mic", value: CtlHelp.sensNames[c.sens], options: CtlHelp.sensNames) { c.sens = $0 }
+          CtlInfo(title: "Mic sensitivity", text: CtlHelp.sens)
+        }
       default: EmptyView()
       }
       surface.frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -791,6 +818,14 @@ struct ControllerScreen: View {
     .foregroundColor(.ctlInk)
     .background(Color.ctlBg.ignoresSafeArea())
     .sheet(isPresented: $settings) { CtlSettings() }
+    .onAppear { voice() }
+    .onChange(of: voiceKey) { _ in voice() }
+    .onDisappear { VoiceIn.shared.stop() }
+  }
+  /* Beatbox and Hum / sing: the mic reader runs while one of them is open, with this screen's settings */
+  private var voiceKey: String { "\(kind.rawValue) \(c.key) \(c.scale) \(c.octave) \(c.channel) \(c.snap) \(c.whistle) \(c.sens)" }
+  private func voice() {
+    if kind.mic { VoiceIn.shared.cfg = c.voiceCfg(kind); VoiceIn.shared.start() } else { VoiceIn.shared.stop() }
   }
   @ViewBuilder private var surface: some View {
     switch kind {
@@ -808,7 +843,8 @@ struct ControllerScreen: View {
       PadsRep(pages: CtlLayout.drumPages(), page: c.drumSet, rowed: false, fontSize: 30, vel: c.vel) { c.drumSet = $0 }
     case .keys: KeysRep(base: 48 + 12 * c.octave, ch: c.ch, vel: c.vel)
     case .faders: FadersRep(ch: c.ch)
-    case .beatbox, .hum: EmptyView()
+    case .beatbox: VoiceSurface(beatbox: true)
+    case .hum: VoiceSurface(beatbox: false)
     }
   }
 }
@@ -827,6 +863,9 @@ struct CtlInfo: View {
 enum CtlHelp {
   static let channel = "MIDI channel for notes, 1–16. Set the DAW track's input to this channel, or to All. Drum pads always use 10."
   static let velocity = "How hard each note hits, 1–127. Same for every tap. Most instruments play louder or brighter higher up."
+  static let snap = "To key: every note lands on the key's notes. Off: the nearest note, any key."
+  static let sens = "How loud a sound must be to count. Low: loud only, for noisy rooms. High: picks up quiet sounds."
+  static let sensNames = ["Low", "Medium", "High"]
   static let up = "What sliding up and down on the Play pad sends.\nBrightness: CC 74. Usually a synth's filter cutoff.\nMod wheel: CC 1. Usually vibrato or the synth's mod wheel target."
 }
 

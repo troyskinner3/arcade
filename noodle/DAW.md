@@ -203,6 +203,32 @@ Open questions (owner):
 1. Faders: keep them, or take them out?
 2. Next: Beatbox and Hum / sing in the Controller? Which first?
 
+## Round 3: Beatbox and Hum / sing / whistle (owner, 6 Dec: "let's add in the beatbox and sing / hum / whistle mode"; keep Keyboard and Faders)
+Built natively (`Voice.swift` mic and screen, `VoiceCore.swift` the maths in plain Swift). The mic is read live on the audio thread and
+MIDI goes out from there at once; nothing is recorded or kept.
+- **Hum / sing / whistle**: Voice | Whistle switch (Voice reads 57–1000 Hz, Whistle 400–4000 Hz), Snap: To key / Off (ⓘ), Mic
+  sensitivity Low / Medium / High (ⓘ), Oct, Key, Scale, Ch. Pitch by YIN as in the web app and NoodleKit (low-pass, 16 kHz, 10 ms
+  frames); a note starts when a pitch holds 2 frames, changes when it moves for 3 (and by more than 0.7 semitone), ends after 40 ms of
+  quiet. Velocity from loudness. The screen shows the note being sent, big, and the input level.
+- **Beatbox**: a hit is 10 dB over the quietest of the last ~27 ms; its first ~16 ms is sorted: mostly below 150 Hz → Kick (36), mostly
+  above 3 kHz → Hat (42), else Snare (38); General MIDI on channel 10, note off ~50 ms later. Three pads light up as hits go out. Mic
+  sensitivity Low / Medium / High. First version: to tune with the owner's own hits.
+- Checked on Linux with made-up sounds (`noodle-ios/VoiceCheck`, `VOICE OK`): hummed A3 → 57 about 40–45 ms after it starts; A3 then
+  C4 → 57, 60; B♭3 snapped in C major → B, unsnapped → B♭; Oct +1; whistled A6 → 93 in ~25 ms; C6 → E6; quiet hiss → nothing;
+  kick, hat, snare → 36, 42, 38, each ~17 ms after the hit. Real voices and mouths will differ: the owner's test decides the thresholds.
+- Usage: `open beatbox`, `open hum`, `notes beatbox` / `notes hum` (count), `voice` / `whistle`. Privacy: the mic is read on the phone
+  only; no sound leaves it (the privacy text already says usage counts only).
+- Free (the Controller is free, owner 3 Dec).
+
+**Owner's question (6 Dec): any benefit to a plain mic option that sends audio instead of MIDI?** Claude's answer: it's possible with
+no extra setup: Apple's iPhone-to-Mac connection (the same Enable in Audio MIDI Setup) also makes the iPhone an audio input on the Mac,
+and the DAW records it like any interface. Noodle would play the mic out live while the tab is open. Benefit: small for producers
+(they have better mics and interfaces; a phone mic adds its own delay). Where it could matter: grabbing a quick idea or sample straight
+into the DAW, and, more interesting, sending **Noodle's own sounds** as audio (play a Noodle instrument on the pads and record its sound,
+not just MIDI): a no-plugin way to use Noodle's sounds in a DAW before plugins exist. Some people report no sound coming through until
+replugging. Sources (6 Dec 2026): https://support.apple.com/kb/PH5176 , https://www.cultofmac.com/?p=615742 ,
+https://developer.apple.com/forums/thread/115882 .
+
 ## What the DAW hears (owner's question, 3 Dec)
 Right: Noodle sends only MIDI (notes, and the Play pad's up as CC 74). The DAW plays them with whatever instrument is on the track (a
 synth, a sampler, a Drum Rack); Noodle's own sounds don't travel. Drums use General MIDI note numbers, so most drum kits in a DAW

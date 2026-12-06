@@ -268,7 +268,8 @@ Draft copy is in `noodle-ios/APP_STORE_LISTING.md`.
 - [x] Controller tab, native (6 Dec): + → Songs → Controller → More; Play pad, Note pads, Chord pads, Drum pads, Keyboard, Faders;
   settings menu with connection, Bluetooth, steps for 9 DAWs, key, scale, octave, channel, velocity. Send to computer taken out of the Studio.
 - [ ] Owner: TestFlight build, test each controller in Ableton (cable, then Bluetooth).
-- [ ] Beatbox and Hum / sing in the Controller (native pitch and hit detection).
+- [x] Beatbox and Hum / sing / whistle in the Controller (native, 6 Dec; tune with the owner's own voice).
+- [ ] Idea (owner's question, 6 Dec): send audio, e.g. Noodle's own sounds, to the Mac over the same cable (`DAW.md`).
 - [ ] Plugin (VST3 / AU, Mac first): TBD for launch, possibly a release shortly after (owner, 6 Dec; `DAW.md` → Plugins).
 
 ## After launch (not blocking)

@@ -1418,3 +1418,8 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
   Drums | Percussion); Play pad drawn like the Studio's; long pad names shrink to fit; Keyboard one row sideways, wider black keys;
   settings regrouped (How to connect: Cable / Bluetooth, DAW setup, MIDI settings and Play pad with ⓘ). Details in `DAW.md`.
 - No web change except the privacy text (key, scale and octave events). Swift checked with `swiftc -parse` only.
+
+## DAW round 5: Beatbox and Hum / sing / whistle in the Controller (owner, 6 Dec)
+- Swift only: `Voice.swift`, `VoiceCore.swift` (added to the project), `Controller.swift` (cards ready, Voice | Whistle, Snap, Mic sensitivity).
+- `noodle-ios/VoiceCheck/main.swift` runs VoiceCore on made-up sounds on Linux: `VOICE OK` (11 cases; hum ~45 ms, whistle ~25 ms,
+  beatbox hits ~17 ms after they start). Command: `cd noodle-ios/VoiceCheck && swiftc -O ../NoodleWeb/VoiceCore.swift main.swift -o /tmp/vc && /tmp/vc`.
