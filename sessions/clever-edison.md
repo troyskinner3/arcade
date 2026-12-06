@@ -1,5 +1,5 @@
 # claude/clever-edison-wsfy1j (Noodle DAW integration)
-Updated: 2026-12-06 · Last merge: [#71](https://github.com/troyskinner3/arcade/pull/71)
+Updated: 2026-12-06 · Last merge: [#101](https://github.com/troyskinner3/arcade/pull/101)
 
 ## Owns
 `noodle/DAW.md` (phone as a MIDI controller for a DAW, plugin options), `noodle/eval/daw_test.js`, this file, and the Send to computer
@@ -7,8 +7,8 @@ code in Noodle app feedback's files (owner agreed 3 Dec): `noodle/js/beats.js` (
 `noodle-ios/NoodleWeb/NoodleWebApp.swift` (`MidiOut`, the `midi…` bridge messages). Before changing those two, I say so under Working on.
 
 ## Working on
-Nothing in code. 6 Dec: the owner's first test written up (`noodle/DAW.md` → "Owner's first real test"): delay too long, timing test
-broken (to remove), DAW picker, and a new Controller tab. Waiting on the owner's answers before building.
+Nothing in code. 6 Dec: the delay was Ableton's output to AirPods (171 ms); off AirPods it's "incredibly responsive". Phone's own delay
+10 ms typical, 40 ms worst. Waiting on the owner's answers about the Controller tab before building.
 
 ## Done recently
 - #41: Send to computer prototype. #71: plugin options. 6 Dec: test findings and the Controller tab plan in `noodle/DAW.md`.
@@ -22,17 +22,14 @@ broken (to remove), DAW picker, and a new Controller tab. Waiting on the owner's
   the Send to computer line in `noodle/PRO.md` → free (owner confirmed 3 Dec).
 
 ## Owner to-dos
-1. Read two delay numbers and send them: in Noodle, Set up → "Delay on this phone" after playing a few notes; in Ableton,
-   Settings → Audio → Buffer Size and Overall Latency.
+None right now.
 
 ## Questions for the owner
-1. The two delay numbers above.
-2. OK for a quick native test pad first (Swift handles the touch, no web page in between), to compare with the web Play pad?
-3. If native feels tighter: OK to build the Controller tab's controllers natively in Swift (iPhone app only)?
-4. Tab name: "Controller", "MIDI", "DAW" or something else?
-5. Bottom bar: + on the far left with Songs, Controller, More to its right (your idea)? OK to agree it with Noodle app feedback?
-6. Once the tab exists, take Send to computer out of the Studio's pad screens completely?
-7. Plugins: Mac first and Windows later (Claude's pick), or both?
-8. Plugin framework: JUCE (Claude's pick) or iPlug2?
-9. Pro on a computer: a link code from the phone (Claude's pick), or Mac App Store universal purchase (Mac only)?
-10. Plugins after launch (Claude's pick), or aim for launch?
+1. Build the new tab's controllers natively in Swift (removes the 40 ms worst cases; iPhone app only), starting with the Play pad?
+2. Tab name: "Controller", "MIDI", "DAW" or something else?
+3. Bottom bar: + on the far left, Songs, the new tab and More to its right? OK to agree it with Noodle app feedback?
+4. Once the tab exists, take Send to computer out of the Studio's pad screens completely?
+5. Plugins: Mac first and Windows later (Claude's pick), or both?
+6. Plugin framework: JUCE (Claude's pick) or iPlug2?
+7. Pro on a computer: a link code from the phone (Claude's pick), or Mac App Store universal purchase (Mac only)?
+8. Plugins after launch (Claude's pick), or aim for launch?
