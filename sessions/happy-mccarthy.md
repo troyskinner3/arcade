@@ -10,6 +10,7 @@ Updated: 2026-12-06 · Last merge: 6 Dec (Controller handoff: BRAND.md, Owns cel
 Nothing: waiting for the owner's TestFlight build.
 
 ## Done recently
+- Bigger New song +, raised above the bar (owner, 6 Dec).
 - (Older rounds: `noodle/eval/README.md`.) Controller handoff read (6 Dec, owner's OK): `BRAND.md` says Controller; Owns cell in `sessions/README.md`; Play pad label follows the Mod.
 - Test as Free / Pro at the bottom of More, TestFlight and Xcode builds (owner, 5 Dec; `noodle/PRO.md`).
 - Play pad Mod: 7 settings and 2 two-in-one, per track; Brightness, Wah, Echo free (owner, 5 Dec; `noodle/PADS.md`).
@@ -23,7 +24,8 @@ Nothing.
 - keen-bardeen (Noodle security review): the song-link and invite page copy ("hum it, get a song") needs `noodle/BRAND.md`'s message.
 - gifted-tesla (Noodle launch marketing plan): read `noodle/BRAND.md` (not a humming app; `GROWTH.md`'s "Hum → song" conflicts), the
   Finish song vision (`noodle/FINISH_SONG.md`: "the loop problem"), and never say "generate" anywhere public (`noodle/STYLE.md`).
-- clever-edison (Noodle DAW integration): done your 6 Dec asks (BRAND.md, Owns cell).
+- clever-edison (Noodle DAW integration): done your 6 Dec asks (BRAND.md, Owns cell). 6 Dec: the + is now raised above the bar, so
+  `ctlShow` sends navH up to the top of the + (81 on an iPhone SE, was the bar's 59): your screen ends above it.
 
 ## Owner to-dos
 1. Next TestFlight build (`noodle-ios/BUILD.md`), then check: the 5 Dec round (Record with a menu open, Finish song shapes and Another

@@ -1630,6 +1630,8 @@ async function nxGo(v) {
    the page only shows the tab there and tells the app when to show or hide its screen above the bottom bar. No tab in a browser. */
 const ctlApp = () => !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.noodleNative);
 let ctlOn = false;
+/* navH: from the bottom of the screen to the top of the bar or of the raised + (owner, 6 Dec), whichever is higher, so the + isn't
+   hidden under the Controller screen */
 function ctlShow(on) {
   if (!ctlApp() || on === ctlOn) return;
   ctlOn = on;
@@ -1637,7 +1639,8 @@ function ctlShow(on) {
   window.webkit.messageHandlers.noodleNative.postMessage({
     type: 'controller',
     show: on,
-    navH: on && nav ? Math.round(nav.getBoundingClientRect().height) : 0,
+    navH:
+      on && nav ? Math.round(window.innerHeight - Math.min(nav.getBoundingClientRect().top, $('nxPlus').getBoundingClientRect().top)) : 0,
   });
 }
 /* usage from the app's Controller (label, number): opened, notes per controller, setup per DAW, Bluetooth, connected by cable or other
