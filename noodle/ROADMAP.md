@@ -262,11 +262,14 @@ Draft copy is in `noodle-ios/APP_STORE_LISTING.md`.
 - [ ] Play pad settings: range, snap off and an arpeggio mode. Pro (owner, 25 Nov): the default pad stays free, changing it needs Pro
   (shown with the Pro preview, like Mix effects).
 
-## Send to computer (phone as a MIDI controller for a DAW; plan in `DAW.md`)
-- [x] Prototype in the app (28 Nov): pads send MIDI by cable or Bluetooth, setup sheet, timing test, delay readout, usage events.
-- [ ] Owner: test on the MacBook with Ableton (cable, then Bluetooth) and report (see `DAW.md` → Prototype).
-- [ ] Owner: Free or Pro; then gate it to match `PRO.md`.
-- [ ] Owner: deploy the takes service so the new `daw` usage event is counted (see `noodle-api/README.md`).
+## Controller tab (phone as a MIDI controller for a DAW; plan in `DAW.md`)
+- [x] Prototype in the app (28 Nov): Send to computer on the pad screens.
+- [x] Owner's test with Ableton by cable (6 Dec): works; the delay was AirPods on the Mac. Free (owner, 3 Dec). Usage event `daw` live (3 Dec).
+- [x] Controller tab, native (6 Dec): + → Songs → Controller → More; Play pad, Note pads, Chord pads, Drum pads, Keyboard, Faders;
+  settings menu with connection, Bluetooth, steps for 9 DAWs, key, scale, octave, channel, velocity. Send to computer taken out of the Studio.
+- [ ] Owner: TestFlight build, test each controller in Ableton (cable, then Bluetooth).
+- [ ] Beatbox and Hum / sing in the Controller (native pitch and hit detection).
+- [ ] Plugin (VST3 / AU, Mac first): TBD for launch, possibly a release shortly after (owner, 6 Dec; `DAW.md` → Plugins).
 
 ## After launch (not blocking)
 Ideas in `noodle/IDEAS.md` (beat pads, strumming, face tracking and more).

@@ -15,6 +15,10 @@ The owner's rules, gathered from reviews. Read this before any UI or copy change
 - **The same word for the same thing everywhere:** song (never project), track, part, note, hit, section, preset, take.
 - **Buttons say what happens:** a verb and its object. "Save kit as a preset", "Delete song", "Keep it", "Mark a section".
   Avoid "Add" where it could mean something else (say "Mark a section", not "Add section").
+- **Instructions read like a tool, not a person** (owner, 6 Dec; repeated in many reviews): terse, mechanical, imperative. No "you",
+  no reasons, no softening, no full conversational sentences. "Use wired or built-in speakers for lowest latency." Not "Bluetooth
+  headphones and speakers add a lot of delay; use the Mac's speakers or wired headphones." Setup steps are fragments with arrows:
+  "Audio MIDI Setup → MIDI Studio → iPhone → Enable."
 - **Short help text.** Editor tips are one line ("Tap to add a hit. Drag to move."). Toasts are one or two short sentences.
 
 ## Look

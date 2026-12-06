@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		A10000000000000000000011 /* NoodleWebApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000001 /* NoodleWebApp.swift */; };
+		A10000000000000000000015 /* Controller.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000006 /* Controller.swift */; };
 		A10000000000000000000012 /* web in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000002 /* web */; };
 		A10000000000000000000013 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000003 /* PrivacyInfo.xcprivacy */; };
 		A10000000000000000000014 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000004 /* Assets.xcassets */; };
@@ -17,6 +18,7 @@
 		9390DD0430AEA5E600D10EED /* Noodle-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Noodle-Info.plist"; sourceTree = "<group>"; };
 		9390DD0530B25AC500D10EED /* Noodle.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Noodle.entitlements; sourceTree = "<group>"; };
 		A10000000000000000000001 /* NoodleWebApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoodleWebApp.swift; sourceTree = "<group>"; };
+		A10000000000000000000006 /* Controller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Controller.swift; sourceTree = "<group>"; };
 		A10000000000000000000002 /* web */ = {isa = PBXFileReference; lastKnownFileType = folder; path = web; sourceTree = "<group>"; };
 		A10000000000000000000003 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A10000000000000000000004 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -40,6 +42,7 @@
 				9390DD0530B25AC500D10EED /* Noodle.entitlements */,
 				9390DD0430AEA5E600D10EED /* Noodle-Info.plist */,
 				A10000000000000000000001 /* NoodleWebApp.swift */,
+				A10000000000000000000006 /* Controller.swift */,
 				A10000000000000000000002 /* web */,
 				A10000000000000000000004 /* Assets.xcassets */,
 				A10000000000000000000003 /* PrivacyInfo.xcprivacy */,
@@ -127,6 +130,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000000000000000000011 /* NoodleWebApp.swift in Sources */,
+				A10000000000000000000015 /* Controller.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

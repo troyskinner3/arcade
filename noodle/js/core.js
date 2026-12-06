@@ -1605,7 +1605,9 @@ async function nxGo(v) {
   }
   nxAt = v;
   $('nxProjects').hidden = v !== 'projects';
+  $('nxCtl').hidden = v !== 'controller';
   $('nxMore').hidden = v !== 'more';
+  ctlShow(v === 'controller');
   $('nxNav').hidden = v === 'studio';
   document.body.classList.toggle('nx-on', v !== 'studio');
   document.body.style.overflow = v === 'studio' ? '' : 'hidden';
@@ -1616,12 +1618,31 @@ async function nxGo(v) {
     document.body.classList.remove('s2-on');
   }
   $('nxTabP').toggleAttribute('aria-current', false);
+  $('nxTabC').toggleAttribute('aria-current', false);
   $('nxTabM').toggleAttribute('aria-current', false);
   if (v === 'projects') $('nxTabP').setAttribute('aria-current', 'page');
+  if (v === 'controller') $('nxTabC').setAttribute('aria-current', 'page');
   if (v === 'more') $('nxTabM').setAttribute('aria-current', 'page');
   if (v === 'projects') await nxRenderProjects();
   if (v === 'studio') window.scrollTo({ top: 0 });
 }
+/* Controller tab (noodle/DAW.md, owner 6 Dec): the phone as a MIDI controller for a DAW. Built natively in the iPhone app (Controller.swift):
+   the page only shows the tab there and tells the app when to show or hide its screen above the bottom bar. No tab in a browser. */
+const ctlApp = () => !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.noodleNative);
+let ctlOn = false;
+function ctlShow(on) {
+  if (!ctlApp() || on === ctlOn) return;
+  ctlOn = on;
+  const nav = $('nxNav');
+  window.webkit.messageHandlers.noodleNative.postMessage({
+    type: 'controller',
+    show: on,
+    navH: on && nav ? Math.round(nav.getBoundingClientRect().height) : 0,
+  });
+}
+/* usage from the app's Controller (label, number): opened, notes per controller, setup per DAW, Bluetooth, connected by cable or other
+   (never device names) */
+window.noodleDaw = (p, v) => track('daw', String(p || '').slice(0, 40), +v || 0);
 const nxSongEmpty = () => !S.title && !S.prompt && !S.tracks.some((t) => !t.ex && !t.guide);
 async function nxNew() {
   if (!nxSongEmpty() || S.tracks.length) await projNew();
@@ -2436,6 +2457,14 @@ function nxInit() {
   $('nxEmail').onclick = nxEmailSheet;
   nxMoreSync();
   $('nxTabP').onclick = () => nxGo('projects');
+  $('nxTabC').hidden = !ctlApp();
+  if (ctlApp())
+    window.webkit.messageHandlers.noodleNative.postMessage({
+      type: 'controller',
+      show: false,
+      navH: 0,
+    }); /* a reloaded page starts without it */
+  $('nxTabC').onclick = () => nxGo('controller');
   $('nxTabM').onclick = () => nxGo('more');
   $('nxPlus').onclick = nxNew;
   $('nxQ').oninput = nxRenderProjects;

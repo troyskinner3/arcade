@@ -17,7 +17,7 @@
 <title>Noodle</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
-<link rel="stylesheet" href="app.css?v=08e4b638a3">
+<link rel="stylesheet" href="app.css?v=a591d1cf18">
 
 
 
@@ -87,6 +87,7 @@
     <div class="nx-sort" id="nxSort" role="group" aria-label="Sort"><button data-s="updatedAt" aria-pressed="true">Recent</button><button data-s="title" aria-pressed="false">Name</button><button data-s="createdAt" aria-pressed="false">Created</button></div></div>
   <div class="nx-list"><div class="nx-g" id="nxList"></div></div>
 </section>
+<section class="nx-view" id="nxCtl" hidden><div class="nx-g nx-top"><h1>Controller</h1></div></section>
 <section class="nx-view" id="nxMore" hidden>
   <div class="nx-g nx-top"><h1>More</h1></div>
   <div class="nx-list"><div class="nx-g">
@@ -129,8 +130,9 @@
 </section>
 <section class="nx-ob" id="nxOb" hidden><div class="in nx-g" id="nxObIn"></div><div class="acts nx-g" id="nxObActs"></div></section>
 <nav class="nx-nav" id="nxNav" aria-label="Main" hidden>
-  <button class="nx-tab" id="nxTabP" aria-current="page"><svg class="nx-ico" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>Songs</button>
   <button class="nx-plus" id="nxPlus" aria-label="New song"><svg class="nx-ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="nx-tab" id="nxTabP" aria-current="page"><svg class="nx-ico" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>Songs</button>
+  <button class="nx-tab" id="nxTabC" hidden><svg class="nx-ico" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Controller</button>
   <button class="nx-tab" id="nxTabM"><svg class="nx-ico" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>More</button>
 </nav>
 <div class="nx-scrim" id="nxScrim" hidden><div class="nx-sheet" id="nxSheet" role="dialog" aria-modal="true"></div></div>
@@ -161,7 +163,7 @@
 
 <link rel="prefetch" href="js/reader-worker.js?v=316872ef32" as="script">
 <script src="js/reader.js?v=50bc6bbde6"></script>
-<script src="js/core.js?v=9935560e5e"></script>
+<script src="js/core.js?v=a8ddbfe2e1"></script>
 <script src="js/studio.js?v=f512410a36"></script>
 <script src="js/dsp.js?v=f7594554f0"></script>
 <script src="js/key.js?v=7aa494b22c"></script>
@@ -170,7 +172,7 @@
 <script src="js/record.js?v=1e44988a37"></script>
 <script src="js/takes.js?v=77a60c9ee0"></script>
 <script src="js/musical.js?v=6e443261bc"></script>
-<script src="js/beats.js?v=022a76dbf9"></script>
+<script src="js/beats.js?v=5464e778a3"></script>
 <script src="js/presets.js?v=b096f3ab73"></script>
 <script src="js/ui.js?v=70c619e517"></script>
 <script src="js/beforeafter.js?v=a22a6230cc"></script>

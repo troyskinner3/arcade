@@ -97,6 +97,7 @@ Status: **confirmed** (owner agreed) or **proposed** (waiting on the owner).
 | Song links: share a song by link; friends listen and remix it in Noodle (growth: always free) | proposed |
 | Invite friends: 3 friends who make a song earn you Noodle Pro (an App Store offer code) | proposed |
 | Free videos end on a 1.5 s Noodle card ("Free on the App Store") and carry the small mark throughout; Pro videos have neither (owner, 28 Nov) | proposed |
+| Controller tab (iPhone app): the phone as a MIDI controller for a DAW (Play pad, Note pads, Chord pads, Drum pads, Keyboard, Faders) by cable or Bluetooth (`DAW.md`). Plugins later may use Pro (`DAW.md` → Plugins) | confirmed (owner, 3 Dec) |
 
 ### Pro
 | Feature | Status |
@@ -106,7 +107,6 @@ Status: **confirmed** (owner agreed) or **proposed** (waiting on the owner).
 | Wavetable sounds: Glass, Chip, Theremin, Vowel pad, Digital pad, Growl | proposed |
 | Coded sounds: Acid, Wobble, String pluck, Chorus pad, Pump pad | proposed |
 | MIDI export, stems (each part as its own file), video without the mark or end card | proposed |
-| Send to computer: play Noodle's pads into a DAW (Ableton, Logic…) by cable or Bluetooth (see `DAW.md`). Built 28 Nov, **not gated yet** (open to everyone in the app while the owner tests); Claude suggests Pro with a Pro try, free is the alternative | proposed |
 | Copy a part to another song (Paste part in Add track) | confirmed |
 | Chords from your melody in the Pulse and Arp styles | proposed |
 | Effects on one track: Echo, Chorus, Drive (in the track's sheet) | proposed |

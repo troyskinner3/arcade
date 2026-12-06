@@ -1338,20 +1338,20 @@ input[type='range']::-moz-range-thumb {
 .nx-tab[aria-current='page'] {
   color: var(--chrome-ink);
 }
+/* + on the far left, tabs to its right (owner, 6 Dec: + → Songs → Controller → More) */
 .nx-plus {
-  width: 58px;
-  height: 58px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   background: var(--lcd-ink);
   color: #1b1608;
-  border: 4px solid var(--bg);
+  border: 0;
   display: grid;
   place-items: center;
-  margin-top: -24px;
 }
 .nx-plus .nx-ico {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   stroke-width: 2.4;
 }
 .nx-scrim {
@@ -4267,32 +4267,6 @@ select.nx-txt {
   border-radius: 8px;
   background: var(--s2-bg, var(--bg));
 }
-/* Send to computer (DAW.md): under the pads, in the iPhone app */
-.ti-daw {
-  padding: 2px 16px 0;
-}
-.ti-dawr {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.ti-daw .nx-chk {
-  padding: 4px 0;
-  font-size: 15px;
-}
-.ti-dawr .nx-chk {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.ti-dawset {
-  flex: none;
-  width: auto;
-  margin: 0;
-  padding: 6px 16px;
-  min-height: 36px;
-}
-.ti-daw .s2-i,
 .ti-mod .s2-i {
   display: inline-grid;
   width: 18px;
@@ -4304,14 +4278,6 @@ select.nx-txt {
   font:
     italic 700 11px Georgia,
     serif;
-}
-.daw-steps {
-  margin: 6px 0 14px;
-  padding-left: 22px;
-  line-height: 1.45;
-}
-.daw-steps li {
-  margin: 4px 0;
 }
 /* the pad screen's Instrument and Sound (PADS.md): one row under the title (owner, 4 Dec: the title was squeezed when they sat beside it),
    Instrument, Sound, then on the Play pad its Mod (owner, 5 Dec: in place of the ‹ › sound arrows); the Drums / Percussion sets */

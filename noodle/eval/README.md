@@ -1394,3 +1394,12 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
 ## Share video: saved / shared notice (owner, 6 Dec; held from main until the owner says)
 - After the iPhone share sheet closes: a toast only when Apple's sheet reports it finished ("Video saved to Photos" etc.), nothing on
   cancel, an error toast when it failed (`failed` from Swift). `ba_test` checks cancel / Photos / other / failed. Swift not compiled here.
+
+## DAW round 3: Controller tab, native (owner's answers, 6 Dec; plan in `DAW.md` → Controller tab)
+- Bottom bar: + → Songs → Controller → More. The Controller tab shows only in the iPhone app; picking it sends `{type:'controller',
+  show:true, navH}` and the app draws its native screen (`Controller.swift`) above the bar. Another tab or a song hides it; a reloaded page
+  hides it too. Usage from the app goes through `window.noodleDaw` → `track('daw', …)`.
+- Send to computer is gone from the Studio's pad screens (the `daw…` code in `beats.js`, its CSS, the timing test, the delay readout, the
+  `midi` / `midiState` / `midiTest` / `midiBluetooth` bridge messages). The Studio pads sound as before.
+- `daw_test` rewritten: bar order, no tab in a browser, no Send to computer on a pad screen, show / hide messages and `navH`, events with
+  labels only. Swift checked with `swiftc -parse` (Swift 6.1.2 on Linux): syntax only, not compiled against the iOS SDK here.
