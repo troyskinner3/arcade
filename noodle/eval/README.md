@@ -1411,3 +1411,10 @@ From the architecture review's "who does what" (`noodle/ARCHITECTURE_REVIEW.md`)
 - Fixed: the Play pad's VoiceOver label read the code text instead of "up for a brighter sound"; it now follows the Mod.
   `playmod_test` checks it.
 
+
+## DAW round 4: Controller looks like the Studio (owner's review on the phone, 6 Dec)
+- Swift only (`Controller.swift`, `NoodleWeb/Fonts` added to the project as a folder): Key, Scale, Channel dropdowns on every screen;
+  Note, Chord and Drum pads drawn and swiped like the Studio's (8 per page, strip and dots, pads follow the finger, Chords | Notes,
+  Drums | Percussion); Play pad drawn like the Studio's; long pad names shrink to fit; Keyboard one row sideways, wider black keys;
+  settings regrouped (How to connect: Cable / Bluetooth, DAW setup, MIDI settings and Play pad with ⓘ). Details in `DAW.md`.
+- No web change except the privacy text (key, scale and octave events). Swift checked with `swiftc -parse` only.

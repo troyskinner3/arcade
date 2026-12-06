@@ -172,6 +172,37 @@ Built (6 Dec; `noodle-ios/NoodleWeb/Controller.swift`, the page side in `core.js
   https://support.apple.com/en-al/guide/logicpro/lgcp4d568779/mac
 - Not compiled here (no Xcode): checked with `swiftc -parse` only. The owner's TestFlight build is the real compile.
 
+## Owner's review of the first Controller build (6 Dec, on the phone; no DAW test yet) and round 2
+Owner's points, and what changed (`Controller.swift`):
+1. **Key selection is too hidden** (in the gear menu): "the users are producers / power users, show more options upfront". Now Key,
+   Scale and Channel are outlined dropdowns on the home screen and on every controller; Octave on the Play pad and Keyboard (the pads
+   swipe for octaves).
+2. **It should look like the Studio's pad screens** ("these options should match what a user sees when recording"). Claude had built new
+   screens from scratch instead of copying the Studio's. Now they match (`beats.js` `tapPadsHTML`, `tapNotePads`, `padChords`, `xyMount`;
+   `app.css` `.s2`, `.ti-pad`, `.ti-xy`): the Studio's colours, the Barlow Semi Condensed font (bundled as TTF in `NoodleWeb/Fonts`, SIL OFL),
+   - Play pad: amber frame, shaded columns (every other note, each key note darker), note names along the bottom, "Brighter" label.
+   - Note pads: 8 big pads (the key over one octave, C4…C5), low half on the bottom, a strip with dots between the halves; swipe for
+     octaves (5 pages, as the Studio), the pads follow the finger. Chords | Notes switch on top, as in the Studio.
+   - Chord pads: the Studio's 8 (the key's 7, "dim" names, one chord from outside the key with the subtle gold tint), same layout and swipe.
+   - Drum pads: 8 big pads in two columns, Drums | Percussion (and swipe) for the other 8; long names shrink to fit (the "Tambourine" overflow).
+3. **Keyboard**: owner: not novel, so not a selling point; fine as an extra. Sideways it's one row of 2 octaves; black keys wider.
+4. **Faders**: owner didn't know what they are (question below).
+5. **Beatbox, hum, sing, whistle**: when, and why not yet (answer below).
+6. **Settings menu** (owner, 6 Dec): Connection (status), then How to connect: Cable, How to connect: Bluetooth; "DAW setup"; "MIDI
+   settings" (Channel, Velocity) with ⓘ; Play pad (Up sends) with ⓘ, also on the Play pad screen.
+
+Answers given to the owner (6 Dec):
+- Faders: 8 sliders that each send a MIDI CC (20–27). In a DAW you MIDI-map one to any knob (filter, reverb send, volume) and move it
+  from the phone, like a hardware controller's faders. Not novel either. Owner to decide: keep or remove (Owner questions below).
+- Beatbox and Hum / sing: no technical blocker. Not built yet because round 1 did the touch controllers first. They need the mic read
+  live in Swift: `noodle-ios/NoodleKit` already has the web app's pitch reader in Swift (YIN, 10 ms frames) and the mouth signals
+  (onset strength), not yet linked into the app; plus turning them into notes live. Beatbox hits can go out in ~10–20 ms; sung or
+  whistled notes need ~30–50 ms to know the pitch, so they'll always be a little behind a tap. Whistle works like hum. About one round each.
+
+Open questions (owner):
+1. Faders: keep them, or take them out?
+2. Next: Beatbox and Hum / sing in the Controller? Which first?
+
 ## What the DAW hears (owner's question, 3 Dec)
 Right: Noodle sends only MIDI (notes, and the Play pad's up as CC 74). The DAW plays them with whatever instrument is on the track (a
 synth, a sampler, a Drum Rack); Noodle's own sounds don't travel. Drums use General MIDI note numbers, so most drum kits in a DAW
