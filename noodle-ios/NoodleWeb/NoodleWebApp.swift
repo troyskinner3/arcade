@@ -253,27 +253,31 @@ final class NativeBridge: NSObject, WKScriptMessageHandler {
 extension NativeBridge {
   /* writes the video to the temp folder and opens the share sheet; when it closes, tells the page whether it was shared and where */
   func shareFile(_ d: [String: Any]) {
-    guard let b64 = d["b64"] as? String, b64.count < 300_000_000, let data = Data(base64Encoded: b64) else { shared(false, ""); return }
+    guard let b64 = d["b64"] as? String, b64.count < 300_000_000, let data = Data(base64Encoded: b64) else { shared(false, "", failed: true); return }
     var name = ((d["name"] as? String ?? "") as NSString).lastPathComponent.filter { $0.isLetter || $0.isNumber || " -_.()".contains($0) }
     if name.isEmpty || name.hasPrefix(".") { name = "Noodle.mp4" }
     if !name.lowercased().hasSuffix(".mp4") { name += ".mp4" }   // only MP4 videos come here; Photos needs the extension
     let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
-    do { try? FileManager.default.removeItem(at: url); try data.write(to: url) } catch { shared(false, ""); return }
+    do { try? FileManager.default.removeItem(at: url); try data.write(to: url) } catch { shared(false, "", failed: true); return }
     guard let root = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first?.rootViewController else {
-      shared(false, ""); return
+      shared(false, "", failed: true); return
     }
     var top = root
     while let p = top.presentedViewController { top = p }
     let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
     sheet.popoverPresentationController?.sourceView = top.view   // iPad: from the bottom middle
     sheet.popoverPresentationController?.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.maxY - 120, width: 1, height: 1)
-    sheet.completionWithItemsHandler = { [weak self] type, done, _, _ in
-      let to = NativeBridge.place(type)
-      Task { @MainActor in self?.shared(done, to) }
+    /* done = Apple's sheet says the action finished (for Save Video: the video is in Photos); an error = it failed (e.g. no Photos access).
+       Cancelled = neither. The web app shows "Video saved to Photos" only when done, and says so when it failed. */
+    sheet.completionWithItemsHandler = { [weak self] type, done, _, err in
+      let to = NativeBridge.place(type), failed = err != nil
+      Task { @MainActor in self?.shared(done && !failed, to, failed: failed) }
     }
     top.present(sheet, animated: true)
   }
-  private func shared(_ done: Bool, _ to: String) { web?.evaluateJavaScript("window.noodleShared && window.noodleShared(\(done), '\(to)')") }
+  private func shared(_ done: Bool, _ to: String, failed: Bool = false) {
+    web?.evaluateJavaScript("window.noodleShared && window.noodleShared(\(done), '\(to)', \(failed))")
+  }
   /* where it went, as one plain word from this list (usage stats: which places matter); anything else is "other" */
   nonisolated static func place(_ t: UIActivity.ActivityType?) -> String {
     guard let r = t?.rawValue.lowercased() else { return "" }

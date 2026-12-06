@@ -486,6 +486,7 @@ async function shareNow() {
     const vid = /^video\//.test(shareFile.type);
     await navigator.share(vid ? { files: [shareFile] } : { files: [shareFile], title: songTitle(), text: 'Made with Noodle' });
     track('export', 'shared ' + shareKind);
+    toast(sharedMsg(''), 3000);
     askRating();
   } catch (e) {
     if (e && e.name !== 'AbortError') toast('Sharing didn’t open. Tap Save to Files instead.');
@@ -508,10 +509,52 @@ const blobB64 = (b) =>
     r.onerror = () => rej(r.error);
     r.readAsDataURL(b);
   });
+/* After the share sheet closes, say where it went (owner, 6 Dec: after Save Video the sheet just closes, so it wasn't clear the video was
+   in Photos). `to` is the app's word for the place; with none (the web's share sheet doesn't say), just "Shared". */
+const SHARED_TO = {
+  photos: 'Video saved to Photos',
+  files: 'Saved to Files',
+  copy: 'Copied',
+  airdrop: 'Sent with AirDrop',
+  messages: 'Sent in Messages',
+  mail: 'Sent by Mail',
+  tiktok: 'Sent to TikTok',
+  instagram: 'Sent to Instagram',
+  youtube: 'Sent to YouTube',
+  capcut: 'Sent to CapCut',
+  whatsapp: 'Sent in WhatsApp',
+  snapchat: 'Sent to Snapchat',
+  facebook: 'Sent to Facebook',
+  discord: 'Sent in Discord',
+  telegram: 'Sent in Telegram',
+};
+const sharedMsg = (to) => SHARED_TO[to] || 'Shared';
 /* the app's share sheet closed: done = shared or saved; to = where, as a plain word the app picks from a short list (photos, messages,
    tiktok, instagram, files, other...), never a name or anything from the phone */
-window.noodleShared = (done, to) => {
+window.noodleShared = (done, to, failed) => {
+  if (failed) {
+    /* it didn't save or send (owner, 6 Dec: say so when it didn't work) */
+    toast(
+      to === 'photos'
+        ? 'The video didn’t save to Photos. Check that Noodle can add to Photos in Settings, then try again.'
+        : 'That didn’t go through. Try again.',
+      6000,
+    );
+    track(
+      'export',
+      'share failed ' +
+        shareKind +
+        (to
+          ? ' ' +
+            String(to)
+              .replace(/[^a-z]/g, '')
+              .slice(0, 12)
+          : ''),
+    );
+    return;
+  }
   if (!done) return;
+  toast(sharedMsg(to), 3000);
   track(
     'export',
     'shared ' +

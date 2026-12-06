@@ -1,5 +1,5 @@
 # Noodle share video feature (claude/sweet-bohr-a3zacx)
-Updated: 2026-12-05 · Last merge: #98
+Updated: 2026-12-05 · Last merge: #99
 
 ## Owns
 The before → after share video: `noodle/js/beforeafter.js`, the video parts of `noodle/js/export.js` (`videoEncodeConfig`,
@@ -8,10 +8,11 @@ The before → after share video: `noodle/js/beforeafter.js`, the video parts of
 these parts and say so before anything else in `noodle/`.
 
 ## Working on
-Owner's round 3 notes (5 Dec): the before goes through the track's effects (`renderMix` in `export.js` gained `only`/`until`), the cut lands on the drop
-(`baDrop`), Transitions shapes in the video, end card from `BRAND.md`. Next: the owner's pick of ideas 2-5 in `noodle/SHARE_VIDEO.md`.
+Saved / shared notice after the share sheet (owner, 6 Dec): built on this branch, **not merged until the owner says** (more feedback
+coming). Touches `export.js` (`noodleShared`, `SHARED_TO`), `NoodleWebApp.swift` (`shareFile` passes `failed`), the privacy texts.
 
 ## Done recently
+- #99: the before through the track's effects, cut on the drop, Transitions shapes, end card from BRAND.md.
 - #98: sound in iPhone videos, Starts with per track before making, timeline picture, From this / To this.
 - #97: Save Video through the iPhone app's own share sheet (owner confirmed videos land in Photos), Photos permission, where-shared event.
 - #65: owner's answers on who works on what. #59: this status file. #53: research sources in `noodle/SHARE_VIDEO.md`.
